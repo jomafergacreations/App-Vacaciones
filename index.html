@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Control Planning</title>
 <meta name="theme-color" content="#E4E9F0">
+<script>/* tema antes de pintar: automático (el del sistema), claro u oscuro */
+(function(){ var t='auto'; try{ t=localStorage.getItem('control-planning-v10-tema')||'auto'; }catch(e){}
+  var o = t==='oscuro' || (t==='auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.classList.toggle('oscuro', o); document.documentElement.dataset.tema = t; })();</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -977,6 +981,84 @@ main.entrando .anim{animation:subir .5s var(--ease) both;animation-delay:calc(va
   .dlg,.dlg.ficha,.dlg.fichaj{border-radius:var(--radius-lg) var(--radius-lg) 0 0}
   .dlg-cab::before{background:var(--surface-2);box-shadow:var(--hundido-s)}
 }
+
+/* =========================================================
+   Modo oscuro (`html.oscuro`): la misma lámina en aluminio anodizado oscuro.
+   El relieve se mantiene con una luz más tenue y una sombra más profunda.
+   ========================================================= */
+html.oscuro{color-scheme:dark;
+  --secondary:#262B34; --secondary-text:#E3E8F0;
+  --bg:#262B34; --surface:#262B34; --surface-2:#1F232B; --input-bg:#262B34;
+  --text:#E3E8F0; --text-muted:#A9B3C4; --primary:#8EA2FF; --primary-hover:#A4B4FF; --accent:#2DD4BF;
+  --border:rgba(255,255,255,.07); --border-strong:rgba(255,255,255,.12);
+  --success:#34B27A; --warning:#D99A3A; --danger:#EF6464; --thumb:#3A404C;
+  --shadow:8px 8px 16px #1B1F25,-8px -8px 16px #313743; --shadow-lg:12px 12px 24px #181B21,-12px -12px 24px #343A47;
+  --btn-shadow:6px 6px 12px #1B1F25,-6px -6px 12px #313743; --focus-ring:0 0 0 3px rgba(142,162,255,.5);
+  --hundido:inset 4px 4px 8px #1B1F25,inset -4px -4px 8px #313743; --hundido-s:inset 2px 2px 4px #1C2026,inset -2px -2px 4px #30363F;
+  --sale-s:3px 3px 6px #1B1F25,-3px -3px 6px #313743;
+  --gris:#AAB4C5; --gris2:#8D97A9; --senal:#9DB0FF; --senal-suave:rgba(142,162,255,.14);
+  --ok:#5CCB97; --ok-suave:rgba(52,178,122,.16); --aviso:#E9B260; --aviso-suave:rgba(217,154,58,.16); --mal:#FF8A8A; --mal-suave:rgba(239,100,100,.15);
+  --c-completo:#9DB0FF; --c-parcial:#C3A6FF; --c-disc:#F3A762;
+}
+html.oscuro body{background:var(--bg)}
+html.oscuro ::selection{background:rgba(142,162,255,.35)}
+html.oscuro header.shell{box-shadow:6px 0 18px #1A1D23}
+html.oscuro .btn.primario{background:#4F6CEB;color:#fff} html.oscuro .btn.primario:hover{background:#5D79F0}
+html.oscuro .btn.primario:active{box-shadow:inset 4px 4px 8px #3651C4,inset -4px -4px 8px #6A85FF}
+html.oscuro .logo svg path{fill:var(--primary)}
+html.oscuro .btn.peligro,html.oscuro .quitar:hover,html.oscuro .aviso{color:var(--mal)}
+html.oscuro input::placeholder,html.oscuro textarea::placeholder{color:#8D97A9}
+html.oscuro .plantilla tbody tr:hover{background:var(--surface-2)}
+html.oscuro .chip.concretada{color:#4FD1C5}
+html.oscuro .neg.gh{background:#2F63C9} html.oscuro .neg.rb{background:#D9600E}
+html.oscuro .pulsador .piloto{background:#3A404C;box-shadow:inset 1px 1px 2px rgba(0,0,0,.4)}
+html.oscuro .aviso-toast,html.oscuro .mover-aviso{background:#E3E8F0;color:#1F232B} html.oscuro .mover-aviso b{color:#3450C8}
+html.oscuro .fondo{background:rgba(10,12,16,.55)}
+html.oscuro .dlg-cab::before{background:var(--surface-2)}
+/* seguimiento y fichas de jornada */
+html.oscuro .segj td.ok,html.oscuro .fj-h.ok{background:rgba(52,178,122,.18);color:#7FDCAF}
+html.oscuro .segj td.bajo,html.oscuro .fj-h.bajo{background:rgba(217,154,58,.18);color:#F0C27A}
+html.oscuro .segj td.alto,html.oscuro .fj-h.alto{background:rgba(239,100,100,.18);color:#FF9F9F}
+html.oscuro .segj td.plan,html.oscuro .leyj i.plan{background:var(--surface-2)}
+html.oscuro .segj td.fut{background:repeating-linear-gradient(135deg,#262B34 0 6px,#2B303A 6px 12px)}
+html.oscuro .segj td.vacia{color:#6B7486}
+html.oscuro .leyj i.ok{background:rgba(52,178,122,.25);border-color:#3E8F68} html.oscuro .leyj i.bajo{background:rgba(217,154,58,.25);border-color:#9C7330} html.oscuro .leyj i.alto{background:rgba(239,100,100,.25);border-color:#A35454} html.oscuro .leyj i.vacia{background:transparent;border-color:#6B7486}
+html.oscuro .fj-sem tr.fut{background:var(--surface-2)}
+html.oscuro .fj-fin{background:var(--text)} html.oscuro .fj-marca{border-left-color:var(--text)}
+html.oscuro .fj-banda{background:repeating-linear-gradient(135deg,rgba(255,255,255,.12) 0 5px,transparent 5px 10px)}
+html.oscuro .fj-marca.prev span{color:#E9B260}
+html.oscuro .fj-graf svg [stroke="#141A24"]{stroke:#E3E8F0}
+html.oscuro .fj-graf svg [stroke="#E3E6EB"]{stroke:#363C48} html.oscuro .fj-graf svg [fill="#E3E6EB"]{fill:#363C48} html.oscuro .fj-graf svg [stroke="#B4BAC4"]{stroke:#5D6576}
+html.oscuro .fj-eje{fill:#A9B3C4} html.oscuro .fj-eje.fuerte{fill:#E3E8F0}
+/* días del cuadrante y de los calendarios */
+html.oscuro .c-t,html.oscuro .vd.c-t{background:var(--bg)}
+html.oscuro .vgrid td.fin.c-t,html.oscuro .vd.fin.c-t{background:#2B303A}
+html.oscuro .c-r{background:#353B47;color:#B9C1CF}
+html.oscuro .c-h{background:#1E8A55;color:#fff}
+html.oscuro .c-f{background:#2C3B6B;color:#B3C3FF}
+html.oscuro .c-x{background:#3D3158;color:#D0B5FF}
+html.oscuro .c-aj{background:#4A3B18;color:#F3CF7A}
+html.oscuro .c-p{background:#4E2739;color:#FFA8CB}
+html.oscuro .c-ina{background:repeating-linear-gradient(135deg,#4B3422 0 4px,#3A2B20 4px 8px);color:#F3A762}
+html.oscuro .c-b{background:#4C2629;color:#FF9A9A}
+html.oscuro .c-nd{background:#2A2F38}
+html.oscuro .c-otro{background:#323844}
+html.oscuro .c-desp{background:rgba(217,154,58,.18);color:#F0C27A}
+html.oscuro .vgrid th,html.oscuro .vgrid td{border-right-color:rgba(255,255,255,.04)}
+html.oscuro .vgrid .m1{border-left-color:#3E4553}
+html.oscuro .vgrid td.cnt.cero{color:#5D6576}
+html.oscuro .vgrid td.mov::after,html.oscuro .vd.mov::after{border-top-color:#E9B260;border-right-color:#E9B260}
+html.oscuro .vgrid td[data-d]:hover,html.oscuro .vd[data-d]:hover{box-shadow:inset 0 0 0 2px #6B7486}
+html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
+html.oscuro .mdia-ops button.grande:first-child{color:var(--ok)}
+html.oscuro .vdato.ok-v b{color:var(--ok)} html.oscuro .vdato.aviso-v b{color:var(--aviso)}
+html.oscuro .banda::before{color:#1F232B}
+/* botón del tema */
+.tema-ico-sol{display:none} html.oscuro .tema-ico-sol{display:block} html.oscuro .tema-ico-luna{display:none}
+@media (max-width:1023px){
+  html.oscuro header.shell{box-shadow:0 6px 16px #1A1D23}
+  html.oscuro .nav{box-shadow:0 -6px 16px #1A1D23}
+}
 @media print{header.shell,.barra-herr,.btn{display:none} main{margin:0}}
 </style>
 </head>
@@ -998,6 +1080,7 @@ main.entrando .anim{animation:subir .5s var(--ease) both;animation-delay:calc(va
     <button class="cabtn" onclick="guardarCopia()" title="Descargar una copia de todos los datos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>Guardar copia</span></button>
     <button class="cabtn" onclick="abrirCopias()" title="Cargar una copia y ver el registro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>Cargar copia</span></button>
     <button class="cabtn" id="syncBtn" onclick="abrirSync()" title="Sincronizar entre tus dispositivos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.2 4.7 4.7 0 0 0 7 18.5z"/></svg><span id="syncTxt">Sincronizar</span><i class="sync-punto" id="syncPunto"></i></button>
+    <button class="cabtn" id="temaBtn" onclick="cambiarTema()" title="Cambiar entre modo claro, oscuro o el del sistema"><svg class="tema-ico-luna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="tema-ico-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg><span id="temaTxt">Modo oscuro</span></button>
     <button class="cabtn" id="novBtn" onclick="abrirNovedades()" title="Qué trae esta versión"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.4 5.2 5.6.6-4.2 3.8 1.2 5.5L12 15.3 7 18.1l1.2-5.5L4 8.8l5.6-.6z"/></svg><span>Novedades</span><i class="nov-punto" hidden></i></button>
     <button class="ver" id="verBtn" onclick="buscarActualizacion()" title="Buscar una versión nueva"><span class="verp">Versión</span><b id="verTxt"></b></button>
   </div>
@@ -1010,9 +1093,15 @@ main.entrando .anim{animation:subir .5s var(--ease) both;animation-delay:calc(va
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.33.0';
+const APP_VERSION = '10.34.0';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
+  '10.34.0': [
+    { titulo:'Modo oscuro', donde:'Menú › Tema',
+      texto:'La app tiene ahora modo oscuro: la misma lámina en relieve, en aluminio oscuro. Con el botón «Tema» del menú (el sol o la luna en el móvil) eliges entre automático, oscuro y claro. En automático sigue al de tu ordenador o tu móvil y cambia solo cuando cambie el del sistema.' },
+    { titulo:'Cada dispositivo, su tema', donde:'Tema',
+      texto:'El tema se guarda en cada dispositivo: puedes tener el ordenador en claro y el móvil en oscuro. No viaja en las copias ni en la sincronización.' },
+  ],
   '10.33.0': [
     { titulo:'Nuevo lenguaje de diseño: Relieve', donde:'Toda la app',
       texto:'La app parece moldeada en una sola lámina de aluminio claro: lo que se puede pulsar sobresale y, al pulsarlo, se hunde; los campos y las opciones elegidas van hundidos. Casi no hay bordes ni colores: el azul piloto marca solo lo encendido y la acción principal. Letra Manrope y cifras en Roboto Mono.' },
@@ -3722,6 +3811,30 @@ function desconectarSync(){
 addEventListener('online', ()=>sincronizar());
 document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') sincronizar(); });
 
+
+/* ---------- modo claro / oscuro (de este dispositivo; no viaja en copias ni sincronización) ---------- */
+const CLAVE_TEMA = CLAVE + '-tema';
+const MQ_OSCURO = matchMedia('(prefers-color-scheme: dark)');
+const temaElegido = () => { try { return localStorage.getItem(CLAVE_TEMA) || 'auto'; } catch(e){ return 'auto'; } };
+function aplicarTema(){
+  const t = temaElegido(), o = t==='oscuro' || (t==='auto' && MQ_OSCURO.matches);
+  document.documentElement.classList.toggle('oscuro', o); document.documentElement.dataset.tema = t;
+  const m = document.querySelector('meta[name="theme-color"]'); if(m) m.content = o ? '#262B34' : '#E4E9F0';
+  const txt = $('#temaTxt'), b = $('#temaBtn');
+  const nom = { auto:'Tema: automático', claro:'Tema: claro', oscuro:'Tema: oscuro' }[t];
+  if(txt) txt.textContent = nom;
+  if(b){ b.title = `${nom}. Pulsa para cambiar (automático sigue al sistema)`; b.setAttribute('aria-label', b.title); }
+}
+/* automático → oscuro → claro → automático; el cambio se funde suavemente */
+function cambiarTema(){
+  const sig = { auto:'oscuro', oscuro:'claro', claro:'auto' }[temaElegido()];
+  try { localStorage.setItem(CLAVE_TEMA, sig); } catch(e){}
+  const hacer = () => { aplicarTema(); marcarNav(); };
+  if(document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(hacer); else hacer();
+  toast({ auto:'Tema automático: sigue el del sistema', oscuro:'Modo oscuro', claro:'Modo claro' }[sig]);
+}
+MQ_OSCURO.addEventListener?.('change', aplicarTema);
+
 /* ---------- arranque ---------- */
 document.addEventListener('keydown', e=>{ if(e.key==='Escape' && !$('#bloqueo') && $('#capa').innerHTML){ UI.edit=null; $('#capa').innerHTML=''; } });
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
@@ -3730,7 +3843,7 @@ puntoNovedades();
 { const v = document.getElementById("verTxt"); if(v) v.textContent = APP_VERSION; }
 comprobarVersion(); setInterval(comprobarVersion, 60*1000);
 pintarSync(); if(SYNC.token) sincronizar();
-iniciarAuto();
+iniciarAuto(); aplicarTema();
 
 if(/[?&]v=/.test(location.search)) history.replaceState(null, '', location.pathname);
 </script>
