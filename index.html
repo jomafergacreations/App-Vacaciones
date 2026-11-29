@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Control Planning</title>
-<meta name="theme-color" content="#0E1B33">
+<meta name="theme-color" content="#16131F">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -12,7 +12,7 @@
 <meta name="application-name" content="Control Planning">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
 /* =========================================================
    Control Planning — diseño corporativo
@@ -20,17 +20,29 @@
    IBM Plex Sans para leer, IBM Plex Sans Condensed para datos densos.
    ========================================================= */
 :root{
-  --noche:#0E1B33; --noche2:#16264A; --noche-linea:#24365C;
-  --fondo:#F3F5F8; --papel:#FFFFFF; --asfalto:#141A24; --gris:#5A6475; --gris2:#8C95A4;
-  --linea:#E1E5EB; --linea2:#EDF0F4; --sombra:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06);
-  --senal:#1E50C8; --senal-osc:#173E9E; --senal-suave:#EAF0FC;
-  --pista:#1E50C8; --ok:#167A49; --ok-suave:#E6F4EC; --aviso:#9A5B00; --aviso-suave:#FDF4E2; --mal:#BE3A2F; --mal-suave:#FCECEA;
-  --c-completo:#1E50C8; --c-parcial:#7647C2; --c-disc:#C0600E;
-  --ctx:var(--senal);
-  --texto:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif; --cond:'IBM Plex Sans Condensed','IBM Plex Sans',system-ui,sans-serif;
-  --r:8px; --r-s:6px;
-  --ease:cubic-bezier(.2,.8,.2,1); --ease-in:cubic-bezier(.4,0,1,1);
-  --lado:228px; --tab:64px;
+  /* lenguaje «Holograma»: plata, escarcha y obsidiana; el color lo pone el holograma */
+  --bg:#EEF0F7; --surface:rgba(255,255,255,.78); --surface-2:#E2E5F0; --input-bg:#FFFFFF;
+  --text:#16131F; --text-muted:#5C5870; --primary:#16131F; --primary-hover:#2B2738; --primary-text:#FFFFFF;
+  --accent:#E0309E; --border:rgba(22,19,31,.10); --border-strong:rgba(22,19,31,.22);
+  --success:#00966F; --warning:#C77700; --danger:#E0284F;
+  --radius-sm:14px; --radius:20px; --radius-lg:28px; --radius-pill:999px;
+  --shadow:0 8px 30px rgba(22,19,31,.08); --shadow-lg:0 20px 50px rgba(120,80,255,.22);
+  --btn-shadow:0 6px 20px rgba(224,48,158,.25); --focus-ring:0 0 0 3px rgba(98,230,255,.75);
+  --font-display:'Syne',system-ui,sans-serif; --font-body:'DM Sans',system-ui,sans-serif; --font-mono:'DM Mono',ui-monospace,monospace;
+  --duration:300ms; --ease:cubic-bezier(.2,.8,.2,1); --ease-in:cubic-bezier(.4,0,1,1);
+  --holo:linear-gradient(100deg,#62E6FF,#B98CFF,#FF4FD8,#FFE36E,#62E6FF);
+  /* nombres que usa el resto de la hoja, apuntando a los del lenguaje */
+  --noche:#16131F; --noche2:#2B2738; --noche-linea:#363145;
+  --fondo:var(--bg); --papel:#FFFFFF; --escarcha:var(--surface); --asfalto:var(--text); --gris:var(--text-muted); --gris2:#8C88A0;
+  --linea:var(--border); --linea2:var(--surface-2); --sombra:var(--shadow);
+  /* fucsia del lenguaje para adornos; en texto pequeño, un fucsia más oscuro que cumple AA */
+  --senal:#B81F80; --senal-osc:#2B2738; --senal-suave:rgba(224,48,158,.12);
+  --pista:#1F5FBF; --ok:#00805F; --ok-suave:rgba(0,150,111,.14); --aviso:#9A5C00; --aviso-suave:rgba(199,119,0,.14); --mal:#CC1F45; --mal-suave:rgba(224,40,79,.12);
+  --c-completo:#2F5BD3; --c-parcial:#7A4BD0; --c-disc:#C46310;
+  --ctx:var(--accent);
+  --texto:var(--font-body); --cond:var(--font-body);
+  --r:var(--radius-sm); --r-s:10px;
+  --lado:250px; --tab:66px;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
@@ -475,12 +487,12 @@ table.vgrid{border-collapse:separate;border-spacing:0;font-size:12.5px;font-vari
 .semana .quitar{height:36px}
 .dlg.ancho{width:min(1000px,100%)}
 .dlg.ficha{width:min(1400px,100%);max-height:calc(100vh - 32px)}
-.ficha-cuerpo{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px 34px;align-items:start}
+.ficha-cuerpo,.dlg-cuerpo.ficha-cuerpo{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px 34px;align-items:start}
 .ficha-cuerpo .col{display:flex;flex-direction:column;gap:20px;min-width:0}
 .ficha-cuerpo .calculo{position:sticky;top:90px;z-index:1}
 .ficha-cuerpo .calculo::before{content:'';position:absolute;left:-10px;right:-10px;top:-24px;height:24px;background:var(--papel)}
 @media (max-height:900px){ .ficha-cuerpo .calculo{position:static} .ficha-cuerpo .calculo::before{display:none} }
-@media (max-width:980px){ .ficha-cuerpo{grid-template-columns:1fr} .ficha-cuerpo .calculo{position:static} }
+@media (max-width:980px){ .ficha-cuerpo,.dlg-cuerpo.ficha-cuerpo{grid-template-columns:1fr} .ficha-cuerpo .calculo{position:static} }
 .sep-lista{display:flex;flex-direction:column;border-top:1px solid var(--linea)}
 .sep-fila{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.4fr);gap:10px;align-items:center;padding:7px 2px;border-bottom:1px solid var(--linea2)}
 .sep-fila.tit{font-weight:600;color:var(--gris);font-size:12.5px}
@@ -633,6 +645,154 @@ table.fj-sem{width:100%;border-collapse:separate;border-spacing:0;font-variant-n
 @media (max-width:1023px){ .sync-punto{left:auto;right:5px;top:auto;bottom:5px} #syncTxt{display:none} }
 @media (max-width:760px){ .sync-dos{grid-template-columns:1fr} }
 
+
+/* =========================================================
+   Lenguaje «Holograma» v1.0 — capa de componentes
+   Base sobria (plata, escarcha, obsidiana); el holograma solo en
+   bordes de botón primario, marcas de selección y la esfera firma.
+   ========================================================= */
+body{font-family:var(--font-body);font-size:16px;line-height:1.6;background:var(--bg) radial-gradient(1200px 600px at 85% -10%,rgba(185,140,255,.16),transparent 60%) fixed,var(--bg)}
+h1,h2,h3{font-family:var(--font-body);font-weight:700;letter-spacing:-.01em}
+:focus-visible{outline:none;box-shadow:var(--focus-ring)!important;border-radius:var(--radius-sm)}
+::selection{background:rgba(185,140,255,.35)}
+@keyframes holo{to{background-position:300% 50%}}
+@keyframes holoBorde{to{background-position:0 0,300% 50%}}
+@keyframes iris{to{filter:hue-rotate(360deg)}}
+
+/* esfera cromada: el efecto firma */
+.esfera{position:relative;border-radius:50%!important;background:radial-gradient(circle at 32% 28%,#fff 0 9%,rgba(255,255,255,.0) 30%),radial-gradient(circle at 70% 78%,rgba(255,227,110,.9),transparent 45%),conic-gradient(from 210deg,#62E6FF,#B98CFF,#FF4FD8,#FFE36E,#62E6FF)!important;box-shadow:inset -6px -8px 14px rgba(22,19,31,.35),inset 4px 5px 10px rgba(255,255,255,.7),0 6px 18px rgba(120,80,255,.35)!important;animation:iris 9s linear infinite}
+.esfera svg{position:relative;filter:drop-shadow(0 1px 1px rgba(22,19,31,.35))}
+.esfera svg path{fill:#16131F!important}
+.esfera.grande{width:64px;height:64px;flex:0 0 auto}
+
+/* lateral de obsidiana */
+header.shell{background:#16131F;padding:20px 14px 16px}
+.logo{width:40px;height:40px}
+.marca h1{font-family:var(--font-display);font-weight:800;font-size:20px;letter-spacing:-.02em;line-height:1.05}
+.marca h1 small{font-family:var(--font-body);font-weight:500;font-size:12px;color:#A9A4BC;letter-spacing:0;margin-top:3px}
+.nav-tit{color:#8F8AA3;font-size:11.5px;letter-spacing:.08em}
+.nav-it{color:#C9C5D8;border-radius:var(--radius-sm);min-height:44px;font-size:15px;font-weight:500}
+.nav-it:hover{color:#fff}
+.nav-ind{border-radius:var(--radius-sm);background:#2B2738;box-shadow:none;height:var(--ih,44px)}
+.nav-ind::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:3px;background:var(--holo);background-size:300% 100%;animation:holo 6s linear infinite}
+.cab-acc{border-top-color:#2E2A3D}
+.cabtn{color:#C9C5D8;border-radius:var(--radius-sm);min-height:40px}
+.cabtn:hover{background:#2B2738}
+.nov-punto{background:var(--accent);box-shadow:0 0 0 2px #16131F}
+.ver{color:#8F8AA3;border-radius:var(--radius-sm)} .ver b{font-family:var(--font-mono);color:#C9C5D8;font-weight:500}
+.sync-punto{box-shadow:0 0 0 2px #16131F}
+
+/* títulos: Syne ancho y pesado (nunca por debajo de 20 px) */
+.portada h2,.ini-cab h2{font-family:var(--font-display);font-weight:700;font-size:30px;line-height:1.1;letter-spacing:-.02em}
+.portada .pict{width:44px;height:44px;border-radius:var(--radius-sm);background:#fff;color:var(--text);box-shadow:var(--shadow);position:relative}
+.portada .pict::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:var(--holo);background-size:300% 100%;animation:holo 6s linear infinite;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.dlg-cab h2{font-family:var(--font-display);font-weight:700;font-size:22px;letter-spacing:-.02em}
+.vnombre{font-family:var(--font-display);font-weight:700;letter-spacing:-.02em}
+.ini-cab{align-items:center}
+.ini-cab>div:first-child{display:flex;align-items:center;gap:16px}
+.caja-cab h2{font-family:var(--font-display);font-weight:800;font-size:26px;letter-spacing:-.02em}
+
+/* cifras en DM Mono */
+.cifra b,.icif b,.vdato b,.calculo b,.fj-tres b,.fj-cifras b,.anio b,.plantilla .anual,.plantilla .hecha,.jcampo input,.semana input,.imp-fila .hf,.cop-num b,.banda-j b,.segj td,.fj-sem td.num,.dif{font-family:var(--font-mono);font-weight:500;letter-spacing:-.01em}
+.cifra b{font-size:26px} .icif b{font-size:22px}
+
+/* tarjetas de escarcha */
+.tarjeta,.cifra,.ini-mods,.ini-pend,.vfiltros,.tabla-escritorio,.seg-scroll,.vgrid-scroll,.vmesc,.tm{background:var(--surface);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.9);box-shadow:var(--shadow)}
+.tarjeta,.ini-mods,.tm{border-radius:var(--radius-lg)}
+.cifra,.ini-pend,.vfiltros,.vmesc{border-radius:var(--radius)}
+.tabla-escritorio,.seg-scroll,.vgrid-scroll{border-radius:var(--radius);border-color:var(--border)}
+.ini-pend{padding:20px 20px 12px}
+.imod{padding:22px 24px;border-bottom-color:var(--border);transition:background var(--duration) var(--ease)}
+.imod:hover{background:rgba(255,255,255,.6)}
+.imod-ico{border-radius:var(--radius-sm);background:#fff;color:var(--text);box-shadow:0 4px 14px rgba(22,19,31,.08);transition:transform var(--duration) var(--ease),box-shadow var(--duration) var(--ease)}
+.imod:hover .imod-ico{background:#fff;color:var(--text);transform:translateY(-2px) scale(1.04);box-shadow:var(--shadow-lg)}
+.imod:hover .imod-ir{color:var(--accent)}
+.icif{border-left-color:var(--border)}
+/* elementos interactivos: se elevan 4 px y la sombra se vuelve lila */
+.cifra.filtra,.tm,.contratos button,.sync-dos button{transition:transform var(--duration) var(--ease),box-shadow var(--duration) var(--ease),border-color var(--duration) var(--ease)}
+.cifra.filtra:hover,.tm:hover,.contratos button:hover,.sync-dos button:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.cifra.filtra.on{border-color:var(--cc);box-shadow:0 0 0 2px var(--cc),var(--shadow-lg)}
+.cifra::before{top:18px;right:16px}
+
+/* botones: píldora, 44 px, DM Sans 700 a 15 px */
+.btn{border-radius:var(--radius-pill);min-height:44px;padding:10px 20px;font-size:15px;font-weight:700;border:1px solid var(--border-strong);background:#fff;color:var(--text);box-shadow:none;transition:transform var(--duration) var(--ease),box-shadow var(--duration) var(--ease),background var(--duration) var(--ease)}
+.btn:hover{background:#fff;border-color:var(--text);box-shadow:var(--shadow)}
+.btn.primario{border:2px solid transparent;color:var(--primary-text);
+  background:linear-gradient(var(--primary),var(--primary)) padding-box,var(--holo) border-box;background-size:100% 100%,300% 100%;
+  box-shadow:var(--btn-shadow);animation:holoBorde 6s linear infinite}
+.btn.primario:hover{background:linear-gradient(var(--primary-hover),var(--primary-hover)) padding-box,var(--holo) border-box;background-size:100% 100%,300% 100%;box-shadow:0 10px 28px rgba(224,48,158,.35);transform:translateY(-1px)}
+.btn.peligro{color:var(--danger);border-color:rgba(224,40,79,.4)} .btn.peligro:hover{background:var(--mal-suave);border-color:var(--danger)}
+.btn.fantasma{background:transparent}
+.quitar,.cerrar{border-radius:var(--radius-pill);min-width:40px;min-height:40px}
+.enlace{color:var(--text);text-decoration-color:var(--accent);text-decoration-thickness:2px}
+
+/* campos */
+input,select,textarea{background:var(--input-bg);border:1px solid var(--border-strong);border-radius:var(--radius-sm);min-height:44px;font-family:var(--font-body)}
+input:focus,select:focus,textarea:focus{border-color:var(--text);box-shadow:var(--focus-ring)}
+.jcampo input,.combo input,.buscar{min-height:44px}
+.jcampo input{min-height:0}
+.check input,.pla-fila input{min-height:0;accent-color:var(--text)}
+
+/* segmentados y pestañas: la opción activa en obsidiana */
+.seg{background:var(--surface-2);border-radius:var(--radius-pill);padding:4px}
+.seg button{border-radius:var(--radius-pill);min-height:36px;padding:6px 14px;font-weight:500;color:var(--text-muted);transition:background var(--duration) var(--ease),color var(--duration) var(--ease)}
+.seg button.on{background:var(--primary);color:#fff;font-weight:700;box-shadow:0 4px 12px rgba(22,19,31,.18)}
+.anio{border-radius:var(--radius-pill);background:#fff;border-color:var(--border-strong);box-shadow:none}
+.anio button{border-radius:var(--radius-pill);width:36px;height:36px}
+
+/* insignias: píldora tintada al 16 % */
+.chip.completo{background:rgba(47,91,211,.16);color:#2448B0} .chip.parcial{background:rgba(122,75,208,.16);color:#5F36AE} .chip.discontinuo{background:rgba(196,99,16,.16);color:#99490A}
+.chip.reducida{background:rgba(199,119,0,.16)} .chip.singar{background:var(--surface-2)} .chip.concretada{background:rgba(0,150,111,.16);color:#00684F}
+.estj,.est,.tramo,.rot-cods span,.imp-res span,.fj-dato{border-radius:var(--radius-pill)}
+.estj.bien,.est.ok{background:rgba(0,150,111,.16)} .estj.falta,.est.duda{background:rgba(199,119,0,.16)} .estj.pasa,.est.no{background:rgba(224,40,79,.16)}
+.est.nuevo{background:var(--holo);background-size:300% 100%;animation:holo 6s linear infinite;color:var(--text);font-weight:700}
+
+/* avisos: tinte al 12 %, radio 20 e icono a la izquierda */
+.banda{background:rgba(199,119,0,.12);border:0;border-radius:var(--radius);padding:14px 18px 14px 50px;position:relative}
+.banda::before{content:"!";position:absolute;left:16px;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;background:var(--warning);color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center}
+.aviso-suave,.fj-frase{border-radius:var(--radius)}
+.fj-frase{background:rgba(98,230,255,.14)}
+
+/* tablas */
+.plantilla th,.vgrid thead th,.segj thead th,.fj-sem thead th,.vgrid tfoot th,.vgrid tfoot td{background:rgba(226,229,240,.7)}
+.plantilla tbody tr:hover,.imod:hover{background:rgba(255,255,255,.7)}
+.vgrid tr.grp th,.vgrid tr.grp td{background:#E7E3F4}
+.vg-org{color:var(--senal)}
+.vgrid th.hoy{box-shadow:inset 0 -3px 0 var(--accent);color:var(--text)}
+.vd{border-radius:8px}
+.vd.hoy{outline-color:var(--accent)}
+.vgrid td.dsel,.vd.dsel{box-shadow:inset 0 0 0 2px var(--text)!important}
+.segj thead th.ult{color:var(--text);box-shadow:inset 0 -3px 0 var(--accent)}
+.fj-sem tr.ult th,.fj-sem tr.ult td{box-shadow:inset 0 -2px 0 var(--accent)}
+
+/* diálogos, menús y avisos flotantes */
+.fondo{background:rgba(22,19,31,.34);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.dlg{border-radius:var(--radius-lg);box-shadow:var(--shadow-lg),0 0 0 1px rgba(255,255,255,.8)}
+.dlg-cab,.dlg-pie{background:rgba(255,255,255,.86)}
+.dlg-cab{border-bottom-color:var(--border)} .dlg-pie{border-top-color:var(--border)}
+.mdia,.combo-lista{border-radius:var(--radius);box-shadow:var(--shadow-lg),0 0 0 1px var(--border)}
+.mdia-ops button,.mdia-desp{border-radius:var(--radius-sm);min-height:40px}
+.calculo{background:#16131F;border-radius:var(--radius)} .calculo .det div{background:#2B2738;border-radius:var(--radius-sm)} .calculo .hq em{color:#C9A8FF}
+.caja{border-radius:var(--radius-lg)} .caja-cab{background:#16131F;position:relative} .caja-cab::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--holo);background-size:300% 100%;animation:holo 6s linear infinite}
+.aviso-toast,.mover-aviso{background:#16131F;border-radius:var(--radius-pill)}
+.mover-aviso b{color:#C9A8FF}
+.org-paso,.imp-ajustes,.fj-bloque,.cop-prev{border-radius:var(--radius)}
+.org-tit span{background:var(--primary)}
+.soltar{border-radius:var(--radius);border-color:var(--border-strong);background:rgba(255,255,255,.6)}
+.soltar:hover,.soltar.encima{border-color:var(--text);background:rgba(98,230,255,.08)}
+.negocios button,.contratos button,.jcampo,.cop-estado>div,.vdato,.sync-estado,.sync-dos button,.semana{border-radius:var(--radius-sm)}
+.jcampo.on{border-color:var(--text);box-shadow:0 0 0 1px var(--text)}
+.contratos button.on{background:#fff}
+
+/* resumen: esfera junto al título */
+.pend{border-radius:var(--radius-sm);min-height:44px}
+.pend.v-info i{background:var(--accent)}
+.prog i{background:var(--success)} .prog.pasa i{background:var(--danger)}
+
+@media (prefers-reduced-motion:reduce){
+  .cifra.filtra:hover,.tm:hover,.contratos button:hover,.sync-dos button:hover,.btn.primario:hover,.imod:hover .imod-ico{transform:none}
+}
+
 /* ---------- movimiento ---------- */
 @keyframes subir{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes subirc{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
@@ -740,13 +900,31 @@ main.entrando .anim{animation:subir .5s var(--ease) both;animation-delay:calc(va
   .fj-cifras{grid-template-columns:repeat(2,minmax(0,1fr))} .fj-cifras b,.fj-cifras .dif{font-size:18px}
   .fj-graf{overflow-x:auto} .fj-graf svg{min-width:640px}
 }
+/* Holograma en tableta y móvil (después de sus reglas de estructura) */
+@media (max-width:1023px){
+  header.shell{background:#16131F}
+  .logo{width:34px;height:34px}
+  .marca h1{font-size:20px}
+  .nav{background:rgba(255,255,255,.82)}
+  .nav-it{color:var(--text-muted);min-height:48px}
+  .nav-it[aria-current="page"]{color:var(--text);font-weight:700}
+  .nav-ind{background:transparent;top:auto;bottom:calc(4px + env(safe-area-inset-bottom));height:3px;border-radius:3px;background:var(--holo);background-size:300% 100%;animation:holo 6s linear infinite}
+  .nav-ind::before{display:none}
+}
+@media (max-width:760px){
+  .portada h2,.ini-cab h2{font-size:24px}
+  .marca h1{font-size:20px}
+  .esfera.grande{width:46px;height:46px}
+  .tm,.tarjeta,.ini-mods{border-radius:var(--radius)}
+  .dlg,.dlg.ficha,.dlg.fichaj{border-radius:var(--radius-lg) var(--radius-lg) 0 0}
+}
 @media print{header.shell,.barra-herr,.btn{display:none} main{margin:0}}
 </style>
 </head>
 <body>
 <header class="shell">
   <button class="marca" onclick="ir('inicio')" aria-label="Ir al resumen">
-    <span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(45 12 12)"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></g></svg></span>
+    <span class="logo esfera"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(45 12 12)"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></g></svg></span>
     <h1>Control Planning<small>Menzies AGP</small></h1>
   </button>
   <nav class="nav" id="nav" aria-label="Módulos">
@@ -773,9 +951,17 @@ main.entrando .anim{animation:subir .5s var(--ease) both;animation-delay:calc(va
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.31.0';
+const APP_VERSION = '10.32.0';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
+  '10.32.0': [
+    { titulo:'Nuevo lenguaje de diseño: Holograma', donde:'Toda la app',
+      texto:'Fondo plateado, tarjetas como escarcha, menú en obsidiana, títulos anchos en Syne, texto en DM Sans y cifras en DM Mono. Los botones son píldoras y las opciones elegidas van en negro.' },
+    { titulo:'El toque holográfico', donde:'Botones principales, menú y Resumen',
+      texto:'El color lo pone el holograma, un degradado cian, lila, fucsia y amarillo que se desplaza despacio: en el borde de los botones principales, en la marca del módulo en el que estás y en la esfera cromada del logo y del Resumen.' },
+    { titulo:'Arreglo en la ficha', donde:'Personal › ficha',
+      texto:'La ficha vuelve a verse en dos columnas en el ordenador, con el cálculo de la jornada fijo a la derecha.' },
+  ],
   '10.31.0': [
     { titulo:'Copia automática en una carpeta', donde:'Cargar copia › Copia automática',
       texto:'Elige una vez una carpeta del ordenador (por ejemplo, una nueva en el Escritorio) y la app guardará ahí sola la copia de seguridad a los pocos segundos de cada cambio: control-planning.json, siempre el mismo y sobrescrito, y una copia por día en la subcarpeta «copias-diarias», donde se quedan las de los últimos 14 días. Funciona en Chrome y Edge del ordenador.' },
@@ -1312,7 +1498,7 @@ function vInicio(){
   const sinCopia = !SYNC.token && AUTO.estado!=='ok' && AUTO.estado!=='permiso' && S.modificado && (!S.ultimaCopia || S.ultimaCopia.el < S.modificado);
   if(ts.length && sinCopia) p.push(['v-info', 'Hay cambios sin copia guardada', S.ultimaCopia ? `Última copia: ${fechaCorta(S.ultimaCopia.el)}` : 'Aún no has guardado ninguna', 'guardarCopia()']);
   const hoy = new Date().toLocaleDateString('es-ES', { weekday:'long', day:'numeric', month:'long' });
-  return `<div class="ini-cab anim"><div><h2>Resumen de ${y}</h2><p>${hoy.charAt(0).toUpperCase()+hoy.slice(1)} · ${ts.length ? `${ts.length} personas en plantilla` : 'todavía no hay personal'}</p></div>
+  return `<div class="ini-cab anim"><div><span class="esfera grande" aria-hidden="true"></span><div><h2>Resumen de ${y}</h2><p>${hoy.charAt(0).toUpperCase()+hoy.slice(1)} · ${ts.length ? `${ts.length} personas en plantilla` : 'todavía no hay personal'}</p></div></div>
       <div class="anio" title="Año"><button onclick="cambiarAnio(-1)" aria-label="Año anterior">‹</button><b>${y}</b><button onclick="cambiarAnio(1)" aria-label="Año siguiente">›</button></div></div>
     <div class="ini-grid">
       <section class="ini-mods anim" style="--i:1" aria-label="Módulos">
