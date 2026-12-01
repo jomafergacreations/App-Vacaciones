@@ -1,7 +1,7 @@
 {
-  "version": "10.42.0",
+  "version": "10.43.0",
   "fecha": "2026-12-01",
   "novedades": [
-    "Desprogramaciones en otro color y vacaciones de más en rojo"
+    "Importar el Excel de rotación y vacaciones hechas a mano"
   ]
 }

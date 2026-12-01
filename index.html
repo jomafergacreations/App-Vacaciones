@@ -789,6 +789,11 @@ html.oscuro .vexc-f{border-color:rgba(236,97,88,.35);border-left-color:var(--dan
   .vatajos{display:none} .vtabs{width:100%} .vtabs button{min-width:0;flex:1;padding-left:6px;padding-right:6px}
   .vres-tabla{max-height:none} .vres-cab .seg{overflow-x:auto;max-width:100%;flex-wrap:nowrap} .vres-cab .seg button{white-space:nowrap}
 }
+/* importar rotación y vacaciones */
+.imp-ajustes{display:flex!important;flex-wrap:wrap;gap:12px 28px} .imp-ajustes>p{flex-basis:100%} .imp-ajustes .negocios{flex-wrap:wrap}
+.rot-cambia{color:var(--aviso)}
+.rot-modo .seg{flex-wrap:wrap;max-width:100%} .rot-modo .seg button{white-space:normal}
+.rot-modo{padding:12px 14px;border-radius:var(--radius);background:var(--surface-2)}
 /* sincronización */
 .sync-punto{position:absolute;left:24px;top:20px;width:8px;height:8px;border-radius:50%;background:#5B6B8C;box-shadow:0 0 0 2px var(--noche);transition:background .3s}
 .sync-punto.ok{background:#3CC47C} .sync-punto.va{background:#6E96F2;animation:latir 1s ease-in-out infinite} .sync-punto.mal{background:#F0645A} .sync-punto.aviso{background:#F5B638}
@@ -1307,9 +1312,17 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.42.0';
+const APP_VERSION = '10.43.0';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
+  '10.43.0': [
+    { titulo:'Importar rotación y vacaciones', donde:'Vacaciones › botón «Importar rotación y vacaciones»',
+      texto:'Sube el Excel de la plantilla con su rotación anual y sus vacaciones, aunque las vacaciones se hayan puesto a mano, y se pasan solas al calendario de cada uno. A quien no esté todavía en la app puedes añadirlo como trabajador nuevo en la revisión.' },
+    { titulo:'Ves qué cambia antes de apuntar', donde:'Revisión del archivo',
+      texto:'Cada persona enseña cuántas vacaciones trae el archivo, cuántas tiene ahora y cuántos días cambian. A los que ya tienen rotación les puedes coger todo (rotación y vacaciones) o solo las vacaciones, para no perder los cambios hechos en su rotación.' },
+    { titulo:'Desprogramaciones al día', donde:'Vacaciones',
+      texto:'Si al importar un día desprogramado se queda sin vacaciones, esa desprogramación se borra y deja de contar.' },
+  ],
   '10.42.0': [
     { titulo:'Desprogramaciones en su propio color', donde:'Vacaciones › Por trabajador y Cuadrante',
       texto:'Los días de vacaciones que llegan por una desprogramación salen en azul petróleo en vez de verde. Siguen contando como vacaciones, pero se distinguen a simple vista. El mismo color se usa en la lista de desprogramaciones y en sus puntos.' },
@@ -2960,7 +2973,7 @@ function vVacaciones(){
       ${tab==='trab' && lista.length ? comboHTML(lista, elegido) : ''}
       <span class="esp"></span>
       ${DESHACER.length ? `<button class="btn" onclick="deshacerDia()" title="Ctrl + Z">↶ Deshacer</button>` : ''}
-      <button class="btn" onclick="abrirRotaciones()">${ICO.calendario} Importar rotaciones</button>
+      <button class="btn" onclick="abrirRotaciones()" title="El Excel con la plantilla, su rotación anual y sus vacaciones (también si se han puesto a mano)">${ICO.subir} Importar rotación y vacaciones</button>
     </div>`;
   const leyenda = tab==='res' ? '' : `<div class="leyv">${LEYENDA_VAC.map(c=>`<span><i class="${DIA_EST[c].cls}">${DIA_EST[c].txt}</i>${DIA_EST[c].nombre}</span>`).join('')}<span><i class="c-t lleno-ley"></i>Ya hay el máximo de su departamento de vacaciones</span><span><i class="c-hd">H</i>Vacaciones desprogramadas</span><span><i class="c-hx">H</i>Vacaciones de más</span></div>`;
   const pasos = tab==='res' ? '' : `<div class="vpasos"><span class="vp"><b>1</b>${tab==='dep'?'Pincha un día de alguien':'Pincha un día'}, o arrastra para coger varios</span><span class="vp"><b>2</b>Elige qué poner en el menú</span><span class="vatajos">Atajos: <kbd>H</kbd> vacaciones · <kbd>Supr</kbd> quitar · <kbd>R</kbd> descanso · <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshacer</span></div>`;
@@ -3563,9 +3576,10 @@ let ROT = null;
 function abrirRotaciones(){
   ROT = null;
   $('#capa').innerHTML = `<div class="fondo" onclick="if(event.target===this)cerrarRot()"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="rTit">
-    <div class="dlg-cab"><h2 id="rTit">Importar rotaciones</h2><button class="cerrar" onclick="cerrarRot()" aria-label="Cerrar">×</button></div>
+    <div class="dlg-cab"><h2 id="rTit">Importar rotación y vacaciones</h2><button class="cerrar" onclick="cerrarRot()" aria-label="Cerrar">×</button></div>
     <div class="dlg-cuerpo">
-      <p style="margin:0">Sube el Excel con la rotación del año: una fila por trabajador y una columna por día, con sus códigos (R, H, F, X, AJ…). Las casillas vacías cuentan como días de trabajo. Lo revisas antes de apuntar nada.</p>
+      <p style="margin:0">Sube el Excel con la plantilla y su rotación del año: una fila por trabajador y una columna por día, con sus códigos (R, H, F, X, AJ…). Las vacaciones (H) que vengan en el archivo, también las puestas a mano, se pasan solas al calendario de cada uno. Las casillas vacías cuentan como días de trabajo. Lo revisas antes de apuntar nada.</p>
+      <p class="muted" style="margin:0;font-size:13px">Las vacaciones tienen que estar escritas en la casilla (H, V o VAC). Si en el Excel solo se marcaron pintando la casilla de color, la app no las puede leer.</p>
       ${orgPaso()}
       <label class="soltar" ondragover="event.preventDefault();this.classList.add('encima')" ondragleave="this.classList.remove('encima')" ondrop="event.preventDefault();this.classList.remove('encima');if(orgListo())leerRotaciones(event.dataTransfer.files[0])">
         <input type="file" accept=".xlsx,.xlsm,.csv,.txt" onchange="leerRotaciones(this.files[0])">
@@ -3623,7 +3637,7 @@ function prepararRot(hojas, archivo){
     const m = emparejarOrg(nombre, num ? [num] : []);
     return { nombre, num, grupo: grupoDe.get(f) || '', dias, trab: dias.filter(c=>!NO_TRABAJO.has(c)).length, vac: dias.filter(c=>COD_VAC.has(c)).length, id:m.id, como:m.como, manual:false };
   }) };
-  ROT.codigos = codigos;
+  ROT.codigos = codigos; ROT.modo = 'todo';
   pintarRot(true);
 }
 function pintarRot(primera){
@@ -3634,14 +3648,18 @@ function pintarRot(primera){
         no = ROT.filas.filter(f=>!f.id).length, nuevos = ROT.filas.filter(f=>f.id==='nuevo').length, repes = Object.values(usados).filter(n=>n>1).length;
   const ya = ROT.filas.filter(f=>f.id && f.id!=='nuevo' && S.trabajadores.find(t=>t.id===f.id)?.rot?.[y]).length;
   const cods = Object.entries(ROT.codigos).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`<span class="${NO_TRABAJO.has(c)?'':'t'}">${c===''?'Vacías':esc(c)}${COD_NOMBRE[c]&&c!==''?` (${COD_NOMBRE[c]})`:''}: ${n}</span>`).join('');
-  const filasHTML = ROT.filas.map((f,i)=>{ const est = f.id==='nuevo' ? 'nuevo' : !f.id ? 'nada' : f.como; const [cls, txt] = ESTADOS[est];
-    return `<div class="imp-fila ${f.id?'':'ign'}"><span class="nf">${esc(f.nombre)}<span class="sub" style="display:block;font-weight:600">${f.grupo?`${esc(f.grupo)} · `:''}${f.num?`Nº ${esc(f.num)} · `:''}${f.trab} días de trabajo · ${f.vac} de vacaciones</span></span><span></span>
+  /* vacaciones que tiene ahora frente a las del archivo */
+  const antes = f => { const t = f.id && f.id!=='nuevo' ? S.trabajadores.find(x=>x.id===f.id) : null; return t && tieneRot(t, y) ? vacEnRot(t, y) : null; };
+  const difDias = f => { const t = f.id && f.id!=='nuevo' ? S.trabajadores.find(x=>x.id===f.id) : null, a = t?.rot?.[y]?.split(','); return a ? f.dias.reduce((n,c,i)=>n + (COD_VAC.has(c)!==COD_VAC.has(a[i]||'') ? 1 : 0), 0) : 0; };
+  const cambianVac = ROT.filas.filter(f=>difDias(f)).length;
+  const filasHTML = ROT.filas.map((f,i)=>{ const est = f.id==='nuevo' ? 'nuevo' : !f.id ? 'nada' : f.como; const [cls, txt] = ESTADOS[est], a = antes(f);
+    return `<div class="imp-fila ${f.id?'':'ign'}"><span class="nf">${esc(f.nombre)}<span class="sub" style="display:block;font-weight:600">${f.grupo?`${esc(f.grupo)} · `:''}${f.num?`Nº ${esc(f.num)} · `:''}${ROT.modo==='vac'?'':`${f.trab} días de trabajo · `}<span class="${difDias(f)?'rot-cambia':''}">${f.vac} de vacaciones${a!=null ? (difDias(f) ? ` · ahora tiene ${a}, cambian ${difDias(f)} día${difDias(f)===1?'':'s'}` : ' · igual que ahora') : ''}</span></span></span><span></span>
       <select aria-label="Trabajador para ${esc(f.nombre)}" onchange="ROT.filas[${i}].id=this.value;ROT.filas[${i}].como='manual';pintarRot()">
         <option value="">No apuntar</option><option value="nuevo">Añadir como trabajador nuevo</option>${opciones}</select>
       <span class="est ${cls}">${f.id && f.id!=='nuevo' && usados[f.id]>1 ? 'Repetido: elige otro' : txt}</span></div>`; }).join('');
   const nAp = ROT.filas.filter(f=>f.id).length;
   $('#capa').innerHTML = `<div class="fondo${primera?'':' quieto'}" onclick="if(event.target===this)cerrarRot()"><div class="dlg ancho" role="dialog" aria-modal="true" aria-labelledby="rTit">
-    <div class="dlg-cab"><h2 id="rTit">Revisa las rotaciones de ${y}</h2><button class="cerrar" onclick="cerrarRot()" aria-label="Cerrar">×</button></div>
+    <div class="dlg-cab"><h2 id="rTit">Revisa la rotación y las vacaciones de ${y}</h2><button class="cerrar" onclick="cerrarRot()" aria-label="Cerrar">×</button></div>
     <div class="dlg-cuerpo">
       <p class="muted" style="margin:0;font-size:14px">${esc(ROT.archivo)} · ${ROT.filas.length} trabajadores${ROT.completo?' · el año entero':' · <b>no trae el año entero</b>: los días que faltan no cuentan como trabajo'}</p>
       <div><p style="margin:0 0 6px;font-size:14px;font-weight:700">Códigos del archivo <span class="muted" style="font-weight:600">· en verde, los que cuentan como día de trabajo</span></p><div class="rot-cods">${cods}</div></div>
@@ -3652,31 +3670,43 @@ function pintarRot(primera){
         <div><label style="margin-bottom:6px">Departamento de este archivo</label>${deptoBtns(ROT.depto, 'ROT.depto', 'pintarRot')}</div>
         <p class="muted" style="margin:0;font-size:13px;grid-column:1/-1">Se les pone a todos los que apuntes (menos a los que ya eran de otro producto o departamento), para que luego puedas filtrar por producto y departamento.</p></div>
       ${ROT.hayNum ? `<label class="check"><input type="checkbox" ${ROT.ponerNum?'checked':''} onchange="ROT.ponerNum=this.checked"> Apuntar también el nº de empleado a quien no lo tenga</label>` : ''}
-      ${ya ? `<p class="muted" style="margin:0;font-size:14px">${ya} ya tenía${ya===1?'':'n'} rotación de ${y}: se sustituye por la del archivo.</p>` : ''}
+      ${ya ? `<div class="rot-modo"><p style="margin:0 0 8px;font-size:14px;font-weight:600">${ya} ya tenía${ya===1?'':'n'} rotación de ${y}${cambianVac?` · a ${cambianVac} le${cambianVac===1?'':'s'} cambian las vacaciones`:''}. ¿Qué cojo del archivo?</p>
+        <div class="seg" role="group" aria-label="Qué se coge del archivo"><button class="${ROT.modo==='todo'?'on':''}" onclick="ROT.modo='todo';pintarRot()">Todo: rotación y vacaciones</button><button class="${ROT.modo==='vac'?'on':''}" onclick="ROT.modo='vac';pintarRot()">Solo las vacaciones</button></div>
+        <p class="muted" style="margin:6px 0 0;font-size:13px">${ROT.modo==='todo' ? 'Su rotación del año se sustituye por la del archivo, vacaciones incluidas.' : 'Se queda con su rotación y solo cambian las vacaciones: se ponen las H del archivo y se quitan las que el archivo no trae. A quien no tenga rotación se le pone la del archivo entera.'}</p></div>` : ''}
       ${repes ? `<p class="aviso" style="margin:0">Hay trabajadores elegidos en dos filas. Cada rotación tiene que ir a una persona distinta.</p>` : ''}
       <div class="imp-filas"><div class="imp-fila tit"><span>En el archivo</span><span></span><span>Trabajador</span><span></span></div>${filasHTML}</div>
     </div>
-    <div class="dlg-pie"><button class="btn" onclick="abrirRotaciones()">Otro archivo</button><button class="btn primario" ${nAp && !repes?'':'disabled'} onclick="guardarRot()">Apuntar ${nAp} rotaci${nAp===1?'ón':'ones'}</button></div></div></div>`;
+    <div class="dlg-pie"><button class="btn" onclick="abrirRotaciones()">Otro archivo</button><button class="btn primario" ${nAp && !repes?'':'disabled'} onclick="guardarRot()">${ROT.modo==='vac' ? `Apuntar las vacaciones de ${nAp}` : `Apuntar ${nAp} rotaci${nAp===1?'ón':'ones'}`}</button></div></div></div>`;
   document.querySelectorAll('#capa .imp-fila select').forEach((s,i)=>{ s.value = ROT.filas[i].id; });
   const d = $('#capa .dlg'); if(d && !primera) d.scrollTop = sc;
 }
 /* un nº de empleado que sale dos veces en el archivo o que ya tiene otro trabajador no se apunta */
 const numRepe = n => ROT.filas.filter(f=>f.num===n).length>1 || S.trabajadores.some(t=>t.num===n);
 function guardarRot(){
-  const y = ROT.y; let n = 0, nums = 0;
+  const y = ROT.y; let n = 0, nums = 0, cambian = 0;
   ROT.filas.filter(f=>f.id).forEach(f=>{
     let t;
     if(f.id==='nuevo'){ t = nuevoTrabajador({ id:uid(), nombre:f.nombre, num:f.num, ...(f.nombre.includes(',') ? separarNombre(f.nombre) : {}) }); t.nombre = nombreCompleto(t); S.trabajadores.push(t); }
     else { t = S.trabajadores.find(x=>x.id===f.id); if(!t) return;
       if(f.como==='posible' || f.como==='otro' || f.como==='manual') S.alias[normNombre(f.nombre)] = t.id;
       if(ROT.ponerNum && f.num && !t.num && !numRepe(f.num)){ t.num = f.num; nums++; } }
-    t.rot = t.rot || {}; t.rot[y] = f.dias.join(','); if(f.grupo) t.grupo = f.grupo;
+    t.rot = t.rot || {};
+    const prev = t.rot[y] ? t.rot[y].split(',') : null, hs = a => a.map((c,i)=>COD_VAC.has(c)?i:'').join(), antesH = prev ? hs(prev) : null;
+    if(ROT.modo==='vac' && prev){
+      /* solo vacaciones: H donde el archivo las trae; donde ya no, lo que diga el archivo para ese día */
+      t.rot[y] = prev.map((c,i)=>{ const nv = f.dias[i]; return COD_VAC.has(nv) ? nv : COD_VAC.has(c) ? (nv==='?' ? '' : nv) : c; }).join(',');
+    } else t.rot[y] = f.dias.join(',');
+    if(antesH!=null && hs(t.rot[y].split(','))!==antesH) cambian++;
+    /* las desprogramaciones cuyo día ya no tiene vacaciones dejan de existir */
+    if(desprogDe(t, y).length){ const a = t.rot[y].split(','); t.desprog[y] = desprogDe(t, y).filter(m=>COD_VAC.has(a[idxDia(m.a)])); }
+    if(f.grupo) t.grupo = f.grupo;
     /* a quien ya era de otro producto o departamento no se le cambia: se ve en la revisión */
     if(f.como!=='otro'){ if(ROT.negocio) t.negocio = ROT.negocio; if(ROT.depto) t.depto = ROT.depto; } n++;
   });
   const dup = [...new Set(ROT.filas.filter(f=>f.num && ROT.filas.filter(g=>g.num===f.num).length>1).map(f=>f.num))];
-  S.anio = y; guardar(); cerrarRot(); pintar();
-  toast(`Rotación de ${y} apuntada a ${n} trabajador${n===1?'':'es'}${nums?` · ${nums} nº de empleado nuevos`:''}${dup.length?` · el nº ${dup.join(', ')} sale repetido en el archivo: ponlo a mano`:''}`);
+  const ROT_MODO = ROT.modo; S.anio = y; guardar(); cerrarRot(); pintar();
+  if(UI.vista==='vacaciones') UI.vacTab = 'res';
+  toast(`${ROT_MODO==='vac'?'Vacaciones':'Rotación y vacaciones'} de ${y} apuntadas a ${n} trabajador${n===1?'':'es'}${cambian?` · a ${cambian} le${cambian===1?'':'s'} cambian las vacaciones`:''}${nums?` · ${nums} nº de empleado nuevos`:''}${dup.length?` · el nº ${dup.join(', ')} sale repetido en el archivo: ponlo a mano`:''}`);
 }
 
 /* =========================================================
