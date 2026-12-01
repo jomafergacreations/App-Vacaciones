@@ -1,7 +1,7 @@
 {
-  "version": "10.34.0",
-  "fecha": "2026-11-29",
+  "version": "10.35.0",
+  "fecha": "2026-12-01",
   "novedades": [
-    "Modo oscuro"
+    "Modificar desprogramaciones: cambiar el día, deshacer o quitar el apunte"
   ]
 }

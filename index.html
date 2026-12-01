@@ -632,6 +632,21 @@ table.fj-sem{width:100%;border-collapse:separate;border-spacing:0;font-variant-n
 .auto-caja h3{font-size:16px}
 .auto-caja p{margin:0}
 .auto-que{font-size:13.5px}
+
+/* desprogramaciones */
+.dlg.desprogs{width:min(720px,100%)}
+.dlg.desprogs .dlg-cab span.muted{display:block;font-size:13px}
+.dsp-lista{display:flex;flex-direction:column;gap:10px}
+.dsp-fila{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:var(--radius);background:var(--bg);box-shadow:var(--sale-s)}
+.dsp-n{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--bg);box-shadow:var(--hundido-s);font-family:var(--font-mono);font-weight:500;flex:0 0 auto}
+.dsp-txt{flex:1 1 220px;display:flex;flex-direction:column}
+.dsp-txt small{color:var(--gris);font-size:12.5px}
+.dsp-acc{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dsp-ayuda{margin:0;padding-left:18px;color:var(--gris);font-size:13.5px;display:flex;flex-direction:column;gap:4px}
+.vtramos .btn{margin-top:4px;min-height:38px;padding:7px 14px;font-size:14px}
+.mdia-desp-mod{cursor:default}
+.mdia-desp-mod span{display:flex;gap:8px;margin-top:8px}
+.mdia-desp-mod .btn{min-height:36px;padding:6px 12px;font-size:13.5px;flex:1}
 /* sincronización */
 .sync-punto{position:absolute;left:24px;top:20px;width:8px;height:8px;border-radius:50%;background:#5B6B8C;box-shadow:0 0 0 2px var(--noche);transition:background .3s}
 .sync-punto.ok{background:#3CC47C} .sync-punto.va{background:#6E96F2;animation:latir 1s ease-in-out infinite} .sync-punto.mal{background:#F0645A} .sync-punto.aviso{background:#F5B638}
@@ -898,7 +913,7 @@ main.entrando .anim{animation:subir .5s var(--ease) both;animation-delay:calc(va
   .nav-ind{left:0;right:auto;top:6px;width:var(--iw,60px);height:calc(100% - 12px - env(safe-area-inset-bottom));background:var(--senal-suave);box-shadow:none;transform:translateX(var(--ix,0))}
   main{margin-left:0;padding:22px 18px calc(var(--tab) + 40px + env(safe-area-inset-bottom));min-height:auto}
   .aviso-toast{bottom:calc(var(--tab) + 18px + env(safe-area-inset-bottom))}
-  .mover-aviso{bottom:calc(var(--tab) + 14px + env(safe-area-inset-bottom))}
+  .mover-aviso{bottom:calc(var(--tab) + 14px + env(safe-area-inset-bottom));left:12px;right:12px;transform:none;max-width:none;justify-content:space-between;animation:none}
   .ini-grid{grid-template-columns:1fr}
   .imod{grid-template-columns:auto minmax(0,1fr) auto;gap:14px 16px}
   .imod-cifras{grid-column:1/-1;grid-row:2}
@@ -1093,9 +1108,17 @@ html.oscuro .banda::before{color:#1F232B}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.34.0';
+const APP_VERSION = '10.35.0';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
+  '10.35.0': [
+    { titulo:'Modificar desprogramaciones', donde:'Vacaciones › Por trabajador, y la ficha',
+      texto:'Debajo de las desprogramaciones de cada trabajador está el botón «Modificar desprogramaciones». Ahí ves todas las del año y, en cada una, puedes cambiar el día al que se movió (la vacación pasa al nuevo día y sigue contando como la misma, no suma otra), deshacerla (vuelve al día original y deja de contar) o quitar solo el apunte si se hizo por error.' },
+    { titulo:'Desde el propio día', donde:'Vacaciones, al pinchar un día desprogramado',
+      texto:'Al pinchar el día al que llegó una desprogramación (el de la esquina amarilla), el menú ofrece directamente «Cambiar el día» o «Deshacer».' },
+    { titulo:'Sin marcas sueltas', donde:'Vacaciones',
+      texto:'Si quitas a mano la vacación de un día desprogramado, la desprogramación desaparece con ella: pierde la esquina y deja de contar para el tope de 3.' },
+  ],
   '10.34.0': [
     { titulo:'Modo oscuro', donde:'Menú › Tema',
       texto:'La app tiene ahora modo oscuro: la misma lámina en relieve, en aluminio oscuro. Con el botón «Tema» del menú (el sol o la luna en el móvil) eliges entre automático, oscuro y claro. En automático sigue al de tu ordenador o tu móvil y cambia solo cuando cambie el del sistema.' },
@@ -1912,7 +1935,7 @@ function bloqueVacaciones(e){
       <span class="muted" style="font-size:13.5px;padding-bottom:12px">Si lo dejas vacío, ${vacDefecto(e)}: 24 en tiempo completo y parcial, 20 en fijo discontinuo.</span></div>
     ${dt ? `<p class="${enRot!==vacDe(e)?'aviso-suave':'muted'}" style="margin:8px 0 0;font-size:13.5px">Rotación de ${S.anio}: <b>${dt.length} días de trabajo</b> y <b>${enRot} de vacaciones</b>${enRot!==vacDe(e)?` (le corresponden ${vacDe(e)})`:''}.
       <button type="button" class="enlace" onclick="if(confirm('¿Quitar la rotación de ${S.anio}?')){delete UI.edit.rot['${S.anio}'];pintarFicha()}">Quitar rotación</button></p>` : ''}
-    <p class="muted" style="margin:6px 0 0;font-size:13.5px">Desprogramaciones de ${S.anio}: <b>${desprogDe(e).length} de ${DESPROG}</b>${desprogDe(e).length?` (${desprogDe(e).map(m=>`${fCorto(m.de)} → ${fCorto(m.a)}`).join(', ')})`:''}. Se hacen en Vacaciones, pinchando un día de vacaciones.</p>
+    <p class="muted" style="margin:6px 0 0;font-size:13.5px">Desprogramaciones de ${S.anio}: <b>${desprogDe(e).length} de ${DESPROG}</b>${desprogDe(e).length?` (${desprogDe(e).map(m=>`${fCorto(m.de)} → ${fCorto(m.a)}`).join(', ')})`:''}. Se hacen en Vacaciones, pinchando un día de vacaciones.${desprogDe(e).length ? ` <button type="button" class="enlace" onclick="abrirDesprogs('${e.id}')">Modificar desprogramaciones</button>` : ''}</p>
   </div>`;
 }
 /* bajas: periodos a mano que descuentan su parte de la jornada */
@@ -2707,7 +2730,7 @@ function vacTrabajador(lista, t, y, filtros=''){
       ${n.B ? dato('Baja', `${n.B} días`, '') : ''}
     </div>
     <div class="vtramos">
-      ${desprogDe(t, y).length ? `<div><b>Desprogramaciones</b>${desprogDe(t, y).map((m,k)=>`<span class="tramo c-desp">${fCorto(m.de)} → ${fCorto(m.a)} <button type="button" title="Deshacer esta desprogramación" onclick="quitarDesprog('${t.id}',${y},${k})">×</button></span>`).join('')}</div>` : ''}
+      ${desprogDe(t, y).length ? `<div><b>Desprogramaciones</b>${desprogDe(t, y).map((m,k)=>`<span class="tramo c-desp">${fCorto(m.de)} → ${fCorto(m.a)}</span>`).join('')}<button type="button" class="btn" onclick="abrirDesprogs('${t.id}',${y})">Modificar desprogramaciones</button></div>` : ''}
       <div><b>Vacaciones asignadas</b>${vacs.length ? vacs.map(p=>`<span class="tramo c-h">${tramoTxt(p)} <em>${p.h} H</em></span>`).join('') : '<span class="muted">Ninguna en la rotación</span>'}</div>
       ${t.contrato==='discontinuo' ? `<div><b>Inactividad</b>${inas.length ? inas.map(p=>`<span class="tramo c-ina">${tramoTxt(p)} <em>${diasTramo(p)} días</em></span>`).join('') : '<span class="muted">Sin periodos</span>'}</div>` : ''}
     </div>
@@ -2783,7 +2806,9 @@ function abrirMenuDia(){
   const k = (t.cese||[]).findIndex(p=>p.desde<=b && a<=p.hasta);
   if(t.contrato==='discontinuo' && k>=0) m.innerHTML = menuCese(t, k, a, b, n);
   else m.innerHTML = `<div class="mdia-cab"><div><b>${esc(t.nombre)}</b><span>${a===b ? fmt(a) : `${fCorto(a)} – ${fmt(b)}`} · ${n} día${n===1?'':'s'}</span></div><button class="cerrar" onclick="cerrarMenuDia()" aria-label="Cerrar">×</button></div>
-    ${a===b && COD_VAC.has(codigoDia(t, a)||'') ? `<button type="button" class="mdia-desp" onclick="empezarDesprog()"><b>Desprogramar</b>: pasar este día de vacaciones a otra fecha <small>${desprogDe(t, Number(a.slice(0,4))).length} de ${DESPROG} usadas</small></button>` : ''}
+    ${a===b && movidoA(t, a) ? (()=>{ const yy = Number(a.slice(0,4)), kk = desprogDe(t, yy).indexOf(movidoA(t, a)), m = movidoA(t, a);
+        return `<div class="mdia-desp mdia-desp-mod"><b>Desprogramación</b>: esta vacación venía del ${fCorto(m.de)}.<span><button type="button" class="btn" onclick="cambiarDesprog('${t.id}',${yy},${kk})">Cambiar el día</button><button type="button" class="btn" onclick="cerrarMenuDia();quitarDesprog('${t.id}',${yy},${kk})">Deshacer</button></span></div>`; })()
+      : a===b && COD_VAC.has(codigoDia(t, a)||'') ? `<button type="button" class="mdia-desp" onclick="empezarDesprog()"><b>Desprogramar</b>: pasar este día de vacaciones a otra fecha <small>${desprogDe(t, Number(a.slice(0,4))).length} de ${DESPROG} usadas</small></button>` : ''}
     <div class="mdia-ops">${OPS_DIA.map(([k,txt,cls],i)=>`<button type="button" class="${i<2?'grande':''}" onclick="aplicarDia('${k}')"${k==='H'&&!trab?' disabled title="Ningún día de trabajo en lo elegido"':''}><i class="${cls}">${k==='-H'?'—':k==='T'?'':k}</i>${txt}${k==='H'&&trab<n?` <small>${trab ? `${trab} día${trab===1?'':'s'}` : 'no se puede'}</small>`:''}</button>`).join('')}</div>
     <p class="mdia-pie">Lleva <b>${h} de ${vacDe(t)}</b> días de vacaciones. Las vacaciones solo van en días de trabajo: ni descansos, ni festivos${t.contrato==='discontinuo'?', ni inactividad':''}. ${SEL.tactil?'Toca':'Pincha'} otro día suyo para alargar${SEL.tactil?'':', o arrastra'}.</p>`;
   const nuevo = !m.parentNode; if(nuevo) document.body.appendChild(m);
@@ -2880,10 +2905,14 @@ function aplicarDia(cod){
     if(nuevo!==cur){ arr[i] = nuevo; cambiados++; }
   }
   if(!cambiados){ toast(cod==='H' ? (enCese(t, a) || enCese(t, b) ? 'En su periodo de inactividad no se pueden poner vacaciones' : 'No hay días de trabajo en lo que has elegido (descansos y festivos no cuentan)') : cod==='-H' ? 'No había vacaciones en esos días' : 'Esos días ya estaban así'); return; }
-  DESHACER.push({ id:t.id, y, antes });
+  DESHACER.push({ id:t.id, y, antes, desprog: JSON.stringify(t.desprog || {}) });
   if(DESHACER.length > 50) DESHACER.shift();
   t.rot[y] = arr.join(',');
+  /* una desprogramación cuyo día nuevo se queda sin vacaciones ya no existe: deja de contar y pierde su marca */
+  const sueltas = desprogDe(t, y).filter(m=>!COD_VAC.has(arr[idxDia(m.a)]));
+  if(sueltas.length){ t.desprog[y] = desprogDe(t, y).filter(m=>COD_VAC.has(arr[idxDia(m.a)])); }
   guardar(); cerrarMenuDia(); pintar();
+  if(sueltas.length){ setTimeout(()=>toast(`Se ha quitado ${sueltas.length===1?'la desprogramación':`${sueltas.length} desprogramaciones`} de ${sueltas.map(m=>fCorto(m.a)).join(', ')}: ya no cuenta para el tope`), 1800); }
   const h = vacEnRot(t, y), v = vacDe(t), nombre = OPS_DIA.find(o=>o[0]===cod)[1].toLowerCase();
   toast(cod==='H' ? `${cambiados} día${cambiados===1?'':'s'} de vacaciones · lleva ${h} de ${v}${h>v?` (se pasa en ${h-v})`:''}`
       : cod==='-H' ? `${cambiados} día${cambiados===1?'':'s'} de vacaciones quitado${cambiados===1?'':'s'} · lleva ${h} de ${v}`
@@ -2905,7 +2934,10 @@ function pintarMover(){
   $('#moverAviso')?.remove(); if(!MOVER) return;
   const t = S.trabajadores.find(x=>x.id===MOVER.t), y = Number(MOVER.desde.slice(0,4));
   const d = document.createElement('div'); d.id = 'moverAviso'; d.className = 'mover-aviso';
-  d.innerHTML = `<span><b>Desprogramación ${desprogDe(t, y).length + 1} de ${DESPROG}</b> · ${esc(t.nombre)}: ${UI.vista==='vacaciones'?'pincha':'elige'} el día de trabajo al que pasa el ${fCorto(MOVER.desde)}.</span><button class="btn" onclick="cancelarMover()">Cancelar</button>`;
+  const m = MOVER.k!=null ? desprogDe(t, y)[MOVER.k] : null;
+  d.innerHTML = m
+    ? `<span><b>Cambiar el día</b> · ${UI.vista==='vacaciones'?'Pincha':'Elige'} el nuevo día para la vacación del ${fCorto(m.de)} (ahora el ${fCorto(m.a)}). No suma otra.</span><button class="btn" onclick="cancelarMover()">Cancelar</button>`
+    : `<span><b>Desprogramación ${desprogDe(t, y).length + 1} de ${DESPROG}</b> · ${esc(t.nombre)}: ${UI.vista==='vacaciones'?'pincha':'elige'} el día de trabajo al que pasa el ${fCorto(MOVER.desde)}.</span><button class="btn" onclick="cancelarMover()">Cancelar</button>`;
   document.body.appendChild(d);
   document.querySelectorAll('.dorig').forEach(x=>x.classList.remove('dorig'));
   document.querySelector(`[data-t="${MOVER.t}"][data-d="${MOVER.desde}"]`)?.classList.add('dorig');
@@ -2918,6 +2950,20 @@ function terminarDesprog(c){
   if(a===de){ cancelarMover(); return; }
   if(Number(a.slice(0,4))!==y){ toast(`Tiene que ser un día de ${y}`); return; }
   const arr = t.rot[y].split(','), i = idxDia(a), cur = arr[i];
+  /* cambiar el día de una desprogramación que ya existe: la vacación pasa del día actual al nuevo y el registro se actualiza (no suma) */
+  if(MOVER.k!=null){
+    const k = MOVER.k, m = desprogDe(t, y)[k]; if(!m){ cancelarMover(); return; }
+    if(a===m.de){ cancelarMover(); quitarDesprog(t.id, y, k, true); return; }
+    if(enCese(t, a)){ toast('Ese día está en su periodo de inactividad: no puede tener vacaciones'); return; }
+    if(!(cur==='' || cur==='?')){ toast('Elige un día de trabajo: ese no lo es'); return; }
+    DESHACER.push({ id:t.id, y, antes:t.rot[y], desprog: JSON.stringify(t.desprog || {}) });
+    if(COD_VAC.has(arr[idxDia(m.a)])) arr[idxDia(m.a)] = '';
+    arr[i] = 'H'; t.rot[y] = arr.join(',');
+    const viejo = m.a; t.desprog[y] = desprogDe(t, y).map((x,j)=> j===k ? { ...x, a, cambio: hoyIso() } : x);
+    cancelarMover(); guardar(); pintar();
+    toast(`Desprogramación ${k + 1} cambiada: ${fCorto(m.de)} → ${fCorto(a)} (antes ${fCorto(viejo)})`);
+    return;
+  }
   if(enCese(t, a)){ toast('Ese día está en su periodo de inactividad: no puede tener vacaciones'); return; }
   if(!(cur==='' || cur==='?')){ toast('Elige un día de trabajo: ese no lo es'); return; }
   DESHACER.push({ id:t.id, y, antes:t.rot[y], desprog: JSON.stringify(t.desprog || {}) });
@@ -2927,15 +2973,51 @@ function terminarDesprog(c){
   cancelarMover(); guardar(); pintar();
   toast(`Desprogramación ${n} de ${DESPROG}: ${fCorto(de)} → ${fCorto(a)}${n>DESPROG?` (se pasa en ${n-DESPROG})`:''}`);
 }
-function quitarDesprog(id, y, k){
+function quitarDesprog(id, y, k, sinPreguntar){
   const t = S.trabajadores.find(x=>x.id===id), m = desprogDe(t, y)[k]; if(!m) return;
-  if(!confirm(`¿Deshacer la desprogramación del ${fCorto(m.de)} al ${fCorto(m.a)}? Las vacaciones vuelven al ${fCorto(m.de)}.`)) return;
+  if(!sinPreguntar && !confirm(`¿Deshacer la desprogramación del ${fCorto(m.de)} al ${fCorto(m.a)}? Las vacaciones vuelven al ${fCorto(m.de)} y deja de contar para el tope.`)) return;
   const arr = t.rot[y].split(',');
   DESHACER.push({ id:t.id, y, antes:t.rot[y], desprog: JSON.stringify(t.desprog || {}) });
   if(COD_VAC.has(arr[idxDia(m.a)])) arr[idxDia(m.a)] = '';
   if(admiteVac(t, m.de, arr[idxDia(m.de)])) arr[idxDia(m.de)] = 'H';
   t.rot[y] = arr.join(','); t.desprog[y] = desprogDe(t, y).filter((_,i)=>i!==k);
-  guardar(); pintar(); toast('Desprogramación deshecha');
+  guardar(); pintar(); if($('#capa .desprogs')) abrirDesprogs(id, y, true);
+  toast(`Desprogramación deshecha: la vacación vuelve al ${fCorto(m.de)}`);
+}
+/* quitar solo el apunte (para errores): el calendario se queda como está */
+function borrarApunteDesprog(id, y, k){
+  const t = S.trabajadores.find(x=>x.id===id), m = desprogDe(t, y)[k]; if(!m) return;
+  if(!confirm(`¿Quitar el apunte de la desprogramación ${fCorto(m.de)} → ${fCorto(m.a)}? El calendario no cambia; solo deja de contar para el tope y pierde su marca.`)) return;
+  DESHACER.push({ id:t.id, y, antes:t.rot?.[y] ?? null, desprog: JSON.stringify(t.desprog || {}) });
+  t.desprog[y] = desprogDe(t, y).filter((_,i)=>i!==k);
+  guardar(); pintar(); abrirDesprogs(id, y, true); toast('Apunte quitado');
+}
+/* cambiar el día nuevo de una desprogramación: se va a su calendario y se elige el día */
+function cambiarDesprog(id, y, k){
+  const t = S.trabajadores.find(x=>x.id===id), m = desprogDe(t, y)[k]; if(!m) return;
+  cerrarMenuDia(); vaciarCapa();
+  if(UI.vista!=='vacaciones' || UI.vacTab!=='trab' || UI.vacTrab!==id || S.anio!==y){ S.anio = y; UI.vacTab = 'trab'; UI.vacTrab = id; UI.vista = 'vacaciones'; pintar(true); }
+  MOVER = { t:id, desde:m.de, k }; pintarMover();
+  document.querySelector(`[data-t="${id}"][data-d="${m.a}"]`)?.scrollIntoView({ block:'center', behavior:'smooth' });
+}
+/* lista de las desprogramaciones de un trabajador, para revisarlas y cambiarlas */
+function abrirDesprogs(id, y=S.anio, quieto){
+  const t = S.trabajadores.find(x=>x.id===id); if(!t) return;
+  const ls = desprogDe(t, y), arr = t.rot?.[y]?.split(',') || [];
+  $('#capa').innerHTML = `<div class="fondo${quieto?' quieto':''}" onclick="if(event.target===this)vaciarCapa()"><div class="dlg desprogs" role="dialog" aria-modal="true" aria-label="Desprogramaciones">
+    <div class="dlg-cab"><div><h2>Desprogramaciones de ${y}</h2><span class="muted">${esc(t.nombre)} · ${ls.length} de ${DESPROG} usadas</span></div><button class="cerrar" onclick="vaciarCapa()" aria-label="Cerrar">×</button></div>
+    <div class="dlg-cuerpo">
+      ${ls.length ? `<div class="dsp-lista">${ls.map((m,k)=>{ const ok = COD_VAC.has(arr[idxDia(m.a)]);
+        return `<div class="dsp-fila"><span class="dsp-n">${k+1}</span>
+          <span class="dsp-txt"><b>${fmt(m.de)} → ${fmt(m.a)}</b><small>Apuntada el ${fCorto(m.el)}${m.cambio?` · cambiada el ${fCorto(m.cambio)}`:''}${ok?'':' · <span class="de-mas">ese día ya no tiene vacaciones</span>'}</small></span>
+          <span class="dsp-acc"><button class="btn" onclick="cambiarDesprog('${t.id}',${y},${k})">Cambiar el día</button><button class="btn" onclick="quitarDesprog('${t.id}',${y},${k})" title="La vacación vuelve al día original">Deshacer</button><button class="quitar" onclick="borrarApunteDesprog('${t.id}',${y},${k})" title="Quitar solo el apunte, sin tocar el calendario" aria-label="Quitar solo el apunte">×</button></span></div>`; }).join('')}</div>`
+        : `<p class="muted" style="margin:0">No tiene desprogramaciones en ${y}.</p>`}
+      <ul class="dsp-ayuda">
+        <li><b>Cambiar el día:</b> la vacación pasa del día nuevo actual al que elijas. Sigue siendo la misma desprogramación: no suma otra.</li>
+        <li><b>Deshacer:</b> la vacación vuelve al día original y la desprogramación deja de contar.</li>
+        <li><b>×</b> quita solo el apunte, por si se apuntó por error; el calendario no cambia.</li>
+      </ul>
+    </div></div></div>`;
 }
 
 function deshacerDia(){
