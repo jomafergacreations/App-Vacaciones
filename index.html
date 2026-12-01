@@ -304,6 +304,9 @@ table.vgrid{border-collapse:separate;border-spacing:0;font-size:12.5px;font-vari
 .vgrid td.fin.c-t,.vd.fin.c-t{background:#F5F7FA}
 .c-r{background:#E6E9EE;color:#5B6270}
 .c-h{background:#1A7F4D;color:#fff;font-weight:600}
+/* vacaciones desprogramadas (llegadas a ese día) y vacaciones de más (pasan de las que le tocan) */
+.c-hd{background:#0E7490;color:#fff;font-weight:600}
+.c-hx{background:#C62828;color:#fff;font-weight:700}
 .c-f{background:#DFE8FB;color:#1E50C8;font-weight:600}
 .c-x{background:#ECE3F8;color:#6B3FA0;font-weight:600}
 .c-aj{background:#FDF1D3;color:#7A5000;font-weight:600}
@@ -312,7 +315,7 @@ table.vgrid{border-collapse:separate;border-spacing:0;font-size:12.5px;font-vari
 .c-b{background:#FBE3E0;color:var(--mal);font-weight:600}
 .c-nd{background:#FAFBFC}
 .c-otro{background:#F1F3F6;font-weight:600}
-.c-desp{background:var(--aviso-suave);color:var(--aviso)}
+.c-desp{background:#E3F3F8;color:#0B6079}
 .leyv{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:12.5px;color:var(--gris)}
 .leyv span{display:inline-flex;align-items:center}
 .leyv i{display:inline-grid;place-items:center;min-width:24px;height:20px;border-radius:5px;margin-right:6px;font-style:normal;font-size:10.5px;border:1px solid #DDE1E7;font-family:var(--cond)}
@@ -712,7 +715,7 @@ html.oscuro .fd-op.on .fd-caja{background:#3F63DB;border-color:#3F63DB}
 .vbar.grande{gap:12px} .vbar.grande .vbar-n b{font-size:22px} .vbar.grande .vbar-n{font-size:14px} .vbar.grande .vbar-pista{height:10px} .vbar.grande .vbar-txt{font-size:13.5px}
 .vgrid tbody th .vbar{grid-template-columns:auto 44px;margin-top:3px} .vgrid tbody th .vbar-txt{display:none}
 .vdsp{display:inline-flex;gap:3px} .vdsp i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--border-strong)}
-.vdsp i.on{background:var(--warning);border-color:var(--warning)}
+.vdsp i.on{background:#0E7490;border-color:#0E7490}
 .vres-cifras{grid-template-columns:repeat(4,1fr)}
 .vres-cifras .cifra:disabled{cursor:default;opacity:1}
 .vres{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start;margin-bottom:16px}
@@ -770,6 +773,7 @@ kbd{display:inline-block;min-width:18px;padding:0 5px;border:1px solid var(--bor
 .vprog-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px} .vprog-cab b{font-size:14.5px}
 .vprog-est{font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px}
 .vprog-est.ok{background:var(--ok-suave);color:var(--ok)} .vprog-est.falta{background:var(--aviso-suave);color:var(--aviso)} .vprog-est.pasa{background:var(--mal-suave);color:var(--mal)}
+.vprog-nota{margin:8px 0 0;font-size:12.5px;color:var(--mal)} .vprog-nota span{padding:0 5px;border-radius:3px}
 .vprog-dsp{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--fino);font-size:13px;color:var(--gris)} .vprog-dsp b{color:var(--text);font-weight:600}
 .vprog-dsp .enlace{margin-left:auto;font-size:13px}
 .vmas{margin:0 0 14px} .vmas summary{cursor:pointer;font-size:13.5px;font-weight:500;color:var(--primary);padding:6px 0;list-style:none} .vmas summary::-webkit-details-marker{display:none}
@@ -1254,6 +1258,8 @@ html.oscuro .c-t,html.oscuro .vd.c-t{background:var(--surface)}
 html.oscuro .vgrid td.fin.c-t,html.oscuro .vd.fin.c-t{background:#1E2126}
 html.oscuro .c-r{background:#2D323A;color:#B7BEC9}
 html.oscuro .c-h{background:#1E8A55;color:#fff}
+html.oscuro .c-hd{background:#1690B3;color:#fff}
+html.oscuro .c-hx{background:#D64545;color:#fff}
 html.oscuro .c-f{background:#22346B;color:#B3C3FF}
 html.oscuro .c-x{background:#3D3158;color:#D0B5FF}
 html.oscuro .c-aj{background:#4A3B18;color:#F3CF7A}
@@ -1262,7 +1268,7 @@ html.oscuro .c-ina{background:repeating-linear-gradient(135deg,#4B3422 0 4px,#3A
 html.oscuro .c-b{background:#4C2629;color:#FF9A9A}
 html.oscuro .c-nd{background:#1C1F24}
 html.oscuro .c-otro{background:#262A31}
-html.oscuro .c-desp{background:rgba(224,162,58,.16);color:#F0BE62}
+html.oscuro .c-desp{background:rgba(22,144,179,.18);color:#7FD3EA}
 html.oscuro .vgrid td.mov::after,html.oscuro .vd.mov::after{border-top-color:#F0BE62;border-right-color:#F0BE62}
 html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
 /* botón del tema */
@@ -1301,9 +1307,15 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.41.0';
+const APP_VERSION = '10.42.0';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
+  '10.42.0': [
+    { titulo:'Desprogramaciones en su propio color', donde:'Vacaciones › Por trabajador y Cuadrante',
+      texto:'Los días de vacaciones que llegan por una desprogramación salen en azul petróleo en vez de verde. Siguen contando como vacaciones, pero se distinguen a simple vista. El mismo color se usa en la lista de desprogramaciones y en sus puntos.' },
+    { titulo:'Vacaciones de más en rojo', donde:'Vacaciones › Por trabajador y Cuadrante',
+      texto:'Si alguien tiene más vacaciones de las que le tocan, los días que sobran se marcan en rojo: son los últimos del año a partir del que pasa de su número. Debajo de su barra de vacaciones se indica cuántos son.' },
+  ],
   '10.41.0': [
     { titulo:'Nueva pestaña «Resumen»', donde:'Vacaciones',
       texto:'Al entrar en Vacaciones ves primero cómo va todo: cuántos tienen días por poner, cuántos se pasan y cuántos lo tienen completo. Debajo hay una lista con cada trabajador, sus vacaciones puestas en una barra (por ejemplo «18 de 24, faltan 6»), sus periodos y sus desprogramaciones. Las cifras de arriba y los botones de la lista sirven para filtrar, y al pinchar a alguien se abre su calendario.' },
@@ -2829,6 +2841,18 @@ const DIA_EST = {
   INA:{cls:'c-ina', txt:'', nombre:'Inactividad (fijo discontinuo)'}, B:{cls:'c-b', txt:'B', nombre:'Baja'}, '?':{cls:'c-nd', txt:'', nombre:'Sin dato'},
 };
 const LEYENDA_VAC = ['T','R','H','F','X','AJ','PR','INA','B'];
+/* días de vacaciones que pasan de las que le tocan: los últimos del año, a partir del que hace vacDe + 1 */
+let _EXC = { k:null, v:new Map() };
+function excesoVac(t, y){
+  const k = `${y}|${S.modificado||''}`; if(_EXC.k!==k) _EXC = { k, v:new Map() };
+  if(_EXC.v.has(t.id)) return _EXC.v.get(t.id);
+  const out = new Set(), v = vacDe(t); let n = 0;
+  if(tieneRot(t, y)) diasDelAnio(y).forEach(d=>{ if(COD_VAC.has(diaDe(t, d)||'')){ n++; if(n>v) out.add(d); } });
+  _EXC.v.set(t.id, out); return out;
+}
+/* clase del día: las vacaciones desprogramadas y las de más llevan su color */
+const clsVac = (t, d, c, e) => !COD_VAC.has(c||'') ? e.cls : excesoVac(t, Number(d.slice(0,4))).has(d) ? 'c-hx' : movidoA(t, d) ? 'c-hd' : e.cls;
+const notaVac = (t, d, c) => COD_VAC.has(c||'') && excesoVac(t, Number(d.slice(0,4))).has(d) ? ' · de más: pasa de las que le tocan' : '';
 const DIAS_SEM = ['L','M','X','J','V','S','D'];
 const MESES_L = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 /* qué tiene un trabajador un día: inactividad y baja mandan; si no, su rotación (null si no hay) */
@@ -2938,7 +2962,7 @@ function vVacaciones(){
       ${DESHACER.length ? `<button class="btn" onclick="deshacerDia()" title="Ctrl + Z">↶ Deshacer</button>` : ''}
       <button class="btn" onclick="abrirRotaciones()">${ICO.calendario} Importar rotaciones</button>
     </div>`;
-  const leyenda = tab==='res' ? '' : `<div class="leyv">${LEYENDA_VAC.map(c=>`<span><i class="${DIA_EST[c].cls}">${DIA_EST[c].txt}</i>${DIA_EST[c].nombre}</span>`).join('')}<span><i class="c-t lleno-ley"></i>Ya hay el máximo de su departamento de vacaciones</span><span><i class="c-h mov"></i>Desprogramado (movido aquí)</span></div>`;
+  const leyenda = tab==='res' ? '' : `<div class="leyv">${LEYENDA_VAC.map(c=>`<span><i class="${DIA_EST[c].cls}">${DIA_EST[c].txt}</i>${DIA_EST[c].nombre}</span>`).join('')}<span><i class="c-t lleno-ley"></i>Ya hay el máximo de su departamento de vacaciones</span><span><i class="c-hd">H</i>Vacaciones desprogramadas</span><span><i class="c-hx">H</i>Vacaciones de más</span></div>`;
   const pasos = tab==='res' ? '' : `<div class="vpasos"><span class="vp"><b>1</b>${tab==='dep'?'Pincha un día de alguien':'Pincha un día'}, o arrastra para coger varios</span><span class="vp"><b>2</b>Elige qué poner en el menú</span><span class="vatajos">Atajos: <kbd>H</kbd> vacaciones · <kbd>Supr</kbd> quitar · <kbd>R</kbd> descanso · <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshacer</span></div>`;
   if(!conRot.length) return cab + `<div class="tarjeta anim" style="--i:1">${barra}
     <div class="vacio"><h3>Todavía no hay rotaciones de ${y}</h3><p>Importa el Excel de la rotación anual y aquí verás el calendario de todos y las vacaciones de cada uno.</p>
@@ -3050,7 +3074,7 @@ function vacDepartamento(ts, y){
   const celda = (t, d) => { const c = diaDe(t, d); if(c==null) return `<td class="c-nd${cls(d)}" data-t="${t.id}" data-d="${d}"></td>`; const e = estDia(c);
     const mv = movidoA(t, d);
     const tp = topeDe(orgClave(t)), ov = tp ? ocupDia(t, d) : 0, ll = tp && (COD_VAC.has(c) ? ov>tp : (c==='T' && ov>=tp));
-    return `<td class="${e.cls}${cls(d)}${mv?' mov':''}${ll?' lleno':''}" data-t="${t.id}" data-d="${d}"${conTexto?` title="${fCorto(d)}: ${e.nombre}${mv?` (desprogramado del ${fCorto(mv.de)})`:''}"`:''}>${conTexto?e.txt:''}</td>`; };
+    return `<td class="${clsVac(t, d, c, e)}${cls(d)}${mv?' mov':''}${ll?' lleno':''}" data-t="${t.id}" data-d="${d}"${conTexto?` title="${fCorto(d)}: ${e.nombre}${mv?` (desprogramado del ${fCorto(mv.de)})`:''}${notaVac(t, d, c)}"`:''}>${conTexto?e.txt:''}</td>`; };
   const fila = t => { const n = cuentasDe(t, y), h = (n.H||0)+(n.V||0)+(n.VAC||0);
     return `<tr><th scope="row" onclick="UI.vacTab='trab';UI.vacTrab='${t.id}';pintar()" title="Ver su calendario"><span class="vn">${esc(t.nombre)}</span>
       ${barraVac(t, y)}</th>${dias.map(d=>celda(t, d)).join('')}</tr>`; };
@@ -3083,7 +3107,7 @@ function vacTrabajador(lista, t, y, filtros=''){
       <div class="vcal">${DIAS_SEM.map(x=>`<span class="ds">${x}</span>`).join('')}${'<span></span>'.repeat(diaSem(p))}
       ${ds.map(d=>{ const c = diaDe(t, d), e = c==null ? DIA_EST['?'] : estDia(c);
         const mv = movidoA(t, d), tp = topeDe(orgClave(t)), ov = tp && c ? ocupDia(t, d) : 0, ll = tp && c && (COD_VAC.has(c) ? ov>tp : (c==='T' && ov>=tp));
-        return `<span class="vd ${e.cls}${e.txt?'':' sin'}${diaSem(d)>=5?' fin':''}${d===hoy?' hoy':''}${mv?' mov':''}${ll?' lleno':''}" data-t="${t.id}" data-d="${d}" title="${fCorto(d)}: ${e.nombre}${mv?` (desprogramado del ${fCorto(mv.de)})`:''}${ll?` · ya hay ${ov} de vacaciones (máx. ${tp})`:''}"><i>${Number(d.slice(8))}</i>${e.txt}</span>`; }).join('')}</div></div>`; };
+        return `<span class="vd ${clsVac(t, d, c, e)}${e.txt?'':' sin'}${diaSem(d)>=5?' fin':''}${d===hoy?' hoy':''}${mv?' mov':''}${ll?' lleno':''}" data-t="${t.id}" data-d="${d}" title="${fCorto(d)}: ${e.nombre}${mv?` (desprogramado del ${fCorto(mv.de)})`:''}${notaVac(t, d, c)}${ll?` · ya hay ${ov} de vacaciones (máx. ${tp})`:''}"><i>${Number(d.slice(8))}</i>${e.txt}</span>`; }).join('')}</div></div>`; };
   return `<div class="vtrab"><aside class="vlado">${filtros}
     <div class="vbarra vcab">
       <div class="vsel"><button class="btn" onclick="UI.vacTrab='${lista[(i-1+lista.length)%lista.length].id}';pintar()" aria-label="Anterior" title="Anterior">‹</button>
@@ -3094,6 +3118,7 @@ function vacTrabajador(lista, t, y, filtros=''){
     <div class="vprog">
       <div class="vprog-cab"><b>Vacaciones de ${y}</b>${tieneRot(t, y) ? `<span class="vprog-est ${estadoVac(t, y)}">${estadoVac(t, y)==='ok'?'Todo puesto':estadoVac(t, y)==='falta'?`Le faltan ${vacDe(t)-h} días`:`Tiene ${h-vacDe(t)} de más`}</span>` : ''}</div>
       ${barraVac(t, y, true)}
+      ${estadoVac(t, y)==='pasa' ? `<p class="vprog-nota">Los ${h-vacDe(t)} días de más salen en <span class="c-hx">rojo</span> en el calendario (los últimos del año).</p>` : ''}
       <div class="vprog-dsp"><span>Desprogramaciones</span><span class="vdsp">${Array.from({length:DESPROG},(_,k)=>`<i class="${k<desprogDe(t, y).length?'on':''}"></i>`).join('')}</span><b>${desprogDe(t, y).length} de ${DESPROG}</b>${desprogDe(t, y).length ? `<button type="button" class="enlace" onclick="abrirDesprogs('${t.id}',${y})">Modificar</button>` : ''}</div>
     </div>
     <div class="vtramos">
