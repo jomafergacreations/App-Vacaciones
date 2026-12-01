@@ -647,29 +647,54 @@ table.fj-sem{width:100%;border-collapse:separate;border-spacing:0;font-variant-n
 .mdia-desp-mod span{display:flex;gap:8px;margin-top:8px}
 .mdia-desp-mod .btn{min-height:36px;padding:6px 12px;font-size:13.5px;flex:1}
 
-/* filtros: etiqueta arriba, opciones como fichas con su recuento; la elegida, en azul lleno */
-.filtros-bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 28px;padding:12px 14px;margin:0 0 14px;background:var(--surface-2);border-radius:var(--radius)}
-.fgrupo{display:flex;flex-direction:column;gap:6px;min-width:0}
-.fg-lab{font-size:12px;font-weight:600;color:var(--gris)}
-.fchips{display:flex;flex-wrap:wrap;gap:6px}
-.fchip{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--text);font-size:13.5px;font-weight:500;cursor:pointer;white-space:nowrap;transition:background var(--duration) var(--ease),border-color var(--duration) var(--ease),color var(--duration) var(--ease)}
-.fchip:hover{border-color:var(--gris2)}
-.fchip i{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
-.fchip small{font-size:12px;color:var(--gris);font-weight:500;font-variant-numeric:tabular-nums;min-width:1ch}
-.fchip.on{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}
-.fchip.on small{color:rgba(255,255,255,.85)}
-.fchip.on i{box-shadow:0 0 0 2px #fff}
-.fchip.cero{color:var(--gris2)} .fchip.cero small{color:var(--gris2)}
-.fpie{display:flex;align-items:center;gap:14px;margin-left:auto;align-self:center}
-.fquitar{border:0;background:none;color:var(--primary);font-weight:600;font-size:13.5px;cursor:pointer;padding:6px 4px;border-radius:var(--radius-sm)}
+/* filtros: desplegables con casillas (se pueden marcar varias opciones); el que tiene algo elegido, en azul */
+.filtros-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 14px}
+.fb-tit{font-size:13px;font-weight:600;color:var(--gris);margin-right:2px}
+.fdesp{position:relative}
+.fdesp-btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px 0 12px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font-size:13.5px;cursor:pointer;max-width:320px;transition:border-color var(--duration) var(--ease),background var(--duration) var(--ease)}
+.fdesp-btn:hover{border-color:var(--gris2)}
+.fd-lab{color:var(--gris);font-weight:500;white-space:nowrap}
+.fd-lab::after{content:":"}
+.fd-val{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.fdesp-btn svg{width:16px;height:16px;color:var(--gris);flex:0 0 auto;transition:transform var(--duration) var(--ease)}
+.fdesp.abierto .fdesp-btn svg{transform:rotate(180deg)}
+.fdesp.activo .fdesp-btn{background:var(--senal-suave);border-color:var(--primary)}
+.fdesp.activo .fd-val,.fdesp.activo .fdesp-btn svg{color:var(--primary)}
+.fdesp.abierto .fdesp-btn{border-color:var(--primary);box-shadow:var(--focus-ring)}
+.fdesp-panel{display:none;position:absolute;left:0;top:calc(100% + 6px);z-index:45;min-width:240px;padding:6px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg)}
+.fdesp.abierto .fdesp-panel{display:block;animation:caer .16s var(--ease)}
+.fd-op{display:flex;align-items:center;gap:9px;width:100%;min-height:36px;padding:6px 10px;border:0;border-radius:var(--radius-sm);background:none;color:var(--text);font-size:13.5px;text-align:left;cursor:pointer}
+.fd-op:hover,.fd-op:focus-visible{background:var(--surface-2)}
+.fd-todos{border-bottom:1px solid var(--fino);border-radius:var(--radius-sm) var(--radius-sm) 0 0;margin-bottom:4px;font-weight:500}
+.fd-caja{width:16px;height:16px;flex:0 0 auto;border:1.5px solid var(--border-strong);border-radius:4px;background:var(--surface);display:grid;place-items:center}
+.fd-op.on .fd-caja{background:var(--primary);border-color:var(--primary)}
+.fd-op.on .fd-caja::after{content:"";width:8px;height:4px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:translateY(-1px) rotate(-45deg)}
+.fd-todos.on .fd-caja{border-radius:50%}
+.fd-todos.on .fd-caja::after{width:6px;height:6px;border:0;border-radius:50%;background:#fff;transform:none}
+.fd-op i{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+.fd-txt{flex:1 1 auto}
+.fd-op small{color:var(--gris);font-size:12.5px;font-variant-numeric:tabular-nums}
+.fd-op.cero{color:var(--gris2)}
+.fpie{display:flex;align-items:center;gap:12px;margin-left:auto}
+.fquitar{border:0;background:none;color:var(--primary);font-weight:600;font-size:13.5px;cursor:pointer;padding:6px 6px;border-radius:var(--radius-sm)}
 .fquitar:hover{background:var(--senal-suave)}
 .fres{font-size:13px;color:var(--gris);white-space:nowrap} .fres b{color:var(--text)}
 .vfiltros{display:block;padding:0;border:0;background:none;box-shadow:none;margin:0 0 14px}
 .vfiltros>.buscar{margin:0 0 10px;max-width:340px}
-.vlado .vfiltros .filtros-bar{flex-direction:column;align-items:stretch;gap:12px;margin:0}
-.vlado .vfiltros .fpie{margin:0;justify-content:space-between}
-html.oscuro .fchip.on{background:#3F63DB;border-color:#3F63DB}
-@media (max-width:760px){ .filtros-bar{gap:12px;padding:10px} .fgrupo{width:100%} .fpie{margin:0;width:100%;justify-content:space-between} .fchip{height:36px} }
+.vlado .vfiltros .filtros-bar{flex-direction:column;align-items:stretch;gap:8px;margin:0}
+.vlado .fdesp-btn{width:100%;max-width:none}
+.vlado .fd-val{flex:1;text-align:left}
+.vlado .fdesp-panel{left:0;right:0}
+.vlado .fpie{margin:0;justify-content:space-between}
+html.oscuro .fd-op.on .fd-caja{background:#3F63DB;border-color:#3F63DB}
+@media (max-width:760px){
+  .filtros-bar{gap:8px} .fb-tit{display:none}
+  .fdesp{flex:1 1 calc(50% - 8px);min-width:0} .fdesp-btn{width:100%;max-width:none;height:40px} .fd-val{flex:1;text-align:left}
+  .fdesp-panel{min-width:0;width:max(100%,240px)}
+  .fdesp:nth-child(odd) .fdesp-panel{left:auto;right:0}
+  .fpie{margin:0;width:100%;justify-content:space-between}
+  .fd-op{min-height:42px}
+}
 /* sincronización */
 .sync-punto{position:absolute;left:24px;top:20px;width:8px;height:8px;border-radius:50%;background:#5B6B8C;box-shadow:0 0 0 2px var(--noche);transition:background .3s}
 .sync-punto.ok{background:#3CC47C} .sync-punto.va{background:#6E96F2;animation:latir 1s ease-in-out infinite} .sync-punto.mal{background:#F0645A} .sync-punto.aviso{background:#F5B638}
@@ -1139,9 +1164,15 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.38.0';
+const APP_VERSION = '10.39.0';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
+  '10.39.0': [
+    { titulo:'Filtros en desplegables', donde:'Personal, Control de jornada y Vacaciones',
+      texto:'Cada filtro (Contrato, Estado, Producto, Departamento) es ahora un desplegable. Al abrirlo puedes marcar varias opciones a la vez, por ejemplo Parcial y Fijo discontinuo, y el desplegable sigue abierto hasta que pinchas fuera. Cada opción dice cuántos trabajadores tiene. El botón del filtro enseña lo que has elegido y se pone en azul cuando filtra algo.' },
+    { titulo:'Quitar filtros', donde:'A la derecha de los filtros',
+      texto:'«Quitar filtros» vuelve a mostrarlos todos, y al lado ves cuántos se están mostrando del total. Dentro de cada desplegable, «Todos» quita lo marcado solo en ese filtro.' },
+  ],
   '10.38.0': [
     { titulo:'Filtros más claros', donde:'Personal, Control de jornada y Vacaciones',
       texto:'Los filtros van ahora en su propia franja, cada uno con su nombre encima (Contrato, Estado, Producto, Departamento) y las opciones como botones redondeados. El elegido se pone en azul. Cada opción dice cuántos trabajadores saldrían con ella y las que no tienen a nadie salen en gris.' },
@@ -1462,29 +1493,51 @@ const normDepto = v => { const s = String(v||'').trim().replace(/\s+/g,' ');
   return /^(pasaje|pax)$/i.test(s) ? 'Pasaje' : /^(rampa|ramp)$/i.test(s) ? 'Rampa' : /^(ops|operaciones)$/i.test(s) ? 'Operaciones' : s; };
 /* «GroundHandling · Pasaje»: producto y departamento juntos */
 const orgTxt = t => [NEGOCIOS[t.negocio]?.nombre, t.depto].filter(Boolean).join(' · ') || 'Sin producto ni departamento';
+/* filtros de selección múltiple: cada campo de UI es una lista de valores elegidos; vacía = todos */
+const fsel = campo => Array.isArray(UI[campo]) ? UI[campo] : [];
+const fpasa = (campo, v) => { const a = fsel(campo); return !a.length || a.includes(v); };
 /* filtro de producto y departamento, común a Personal y Control de jornada */
-const enOrg = t => (UI.fProd==='todos' || t.negocio===UI.fProd) && (UI.fDep==='todos' || t.depto===UI.fDep);
-/* filtros: cada grupo con su etiqueta arriba y las opciones como fichas; la elegida, en azul lleno.
-   Cada ficha dice cuántos saldrían con ella (con el resto de filtros como están) */
+const enOrg = t => fpasa('fProd', t.negocio) && fpasa('fDep', t.depto);
+/* cuántos saldrían con cada opción, con el resto de filtros como están */
 function contador(lista, preds){
-  return campo => k => lista.filter(t=>Object.entries(preds).every(([c,p])=>{ const v = c===campo ? k : (UI[c]||'todos'); return v==='todos' || p(t, v); })).length;
+  return campo => k => lista.filter(t=>Object.entries(preds).every(([c,p])=>{ const a = c===campo ? [k] : fsel(c); return !a.length || a.some(v=>p(t, v)); })).length;
 }
+/* desplegable de filtro: el botón dice qué hay elegido; dentro, casillas para marcar una o varias opciones */
+const CHEVRON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 function filtroGrupo(lab, campo, ops, n){
-  const val = UI[campo] || 'todos';
-  return `<div class="fgrupo"><span class="fg-lab">${lab}</span><div class="fchips" role="group" aria-label="${lab}">${ops.map(([k,txt,col])=>{ const c = n ? n(k) : null;
-    return `<button type="button" class="fchip${val===k?' on':''}${c===0&&val!==k?' cero':''}" aria-pressed="${val===k}" onclick="UI.${campo}='${k}';pintar()">${col?`<i style="background:${col}"></i>`:''}${txt}${c!=null?`<small>${c}</small>`:''}</button>`; }).join('')}</div></div>`;
+  const sel = fsel(campo), abierto = UI.fAbierto===campo;
+  const nombre = k => (ops.find(o=>o[0]===k)||[k,k])[1];
+  const resumen = !sel.length ? 'Todos' : sel.length<=2 ? sel.map(nombre).join(', ') : `${sel.length} elegidos`;
+  return `<div class="fdesp${abierto?' abierto':''}${sel.length?' activo':''}" data-campo="${campo}">
+    <button type="button" class="fdesp-btn" aria-haspopup="true" aria-expanded="${abierto}" onclick="abrirFiltro('${campo}')"><span class="fd-lab">${lab}</span><span class="fd-val">${esc(resumen)}</span>${CHEVRON}</button>
+    <div class="fdesp-panel" role="group" aria-label="${lab}">
+      <button type="button" class="fd-op fd-todos${!sel.length?' on':''}" role="checkbox" aria-checked="${!sel.length}" onclick="UI.${campo}=[];pintar()"><span class="fd-caja"></span>Todos</button>
+      ${ops.map(([k,txt,col])=>{ const on = sel.includes(k), c = n ? n(k) : null;
+        return `<button type="button" class="fd-op${on?' on':''}${c===0&&!on?' cero':''}" role="checkbox" aria-checked="${on}" onclick="alternaFiltro('${campo}','${k}')"><span class="fd-caja"></span>${col?`<i style="background:${col}"></i>`:''}<span class="fd-txt">${txt}</span>${c!=null?`<small>${c}</small>`:''}</button>`; }).join('')}
+    </div></div>`;
 }
-const OPS_CONTRATO = () => [['todos','Todos'],['completo','Completo','var(--c-completo)'],['parcial','Parcial','var(--c-parcial)'],['discontinuo','Fijo discontinuo','var(--c-disc)']];
-const OPS_PROD = () => [['todos','Todos'], ...Object.entries(NEGOCIOS).map(([k,x])=>[k,x.nombre,x.color])];
-const OPS_DEP = () => [['todos','Todos'], ...DEPTOS.map(d=>[d,d])];
+function abrirFiltro(campo){
+  const el = document.querySelector(`.fdesp[data-campo="${campo}"]`);
+  const abrir = UI.fAbierto!==campo;
+  document.querySelectorAll('.fdesp.abierto').forEach(d=>{ d.classList.remove('abierto'); d.querySelector('.fdesp-btn').setAttribute('aria-expanded','false'); });
+  UI.fAbierto = abrir ? campo : null;
+  if(abrir && el){ el.classList.add('abierto'); el.querySelector('.fdesp-btn').setAttribute('aria-expanded','true'); el.querySelector('.fd-op')?.focus({preventScroll:true}); }
+}
+function alternaFiltro(campo, k){
+  const a = fsel(campo).slice(), i = a.indexOf(k);
+  if(i>=0) a.splice(i,1); else a.push(k);
+  UI[campo] = a; pintar();
+  setTimeout(()=>document.querySelector(`.fdesp[data-campo="${campo}"] .fd-op[onclick*="'${k}'"]`)?.focus({preventScroll:true}), 0);
+}
+/* el desplegable se cierra al pinchar fuera o con Esc */
+document.addEventListener('pointerdown', e=>{ if(UI.fAbierto && !e.target.closest('.fdesp')){ UI.fAbierto = null; document.querySelectorAll('.fdesp.abierto').forEach(d=>d.classList.remove('abierto')); } });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && UI.fAbierto){ const c = UI.fAbierto; abrirFiltro(c); document.querySelector(`.fdesp[data-campo="${c}"] .fdesp-btn`)?.focus(); e.stopPropagation(); } }, true);
+const OPS_CONTRATO = () => [['completo','Completo','var(--c-completo)'],['parcial','Parcial','var(--c-parcial)'],['discontinuo','Fijo discontinuo','var(--c-disc)']];
+const OPS_PROD = () => Object.entries(NEGOCIOS).map(([k,x])=>[k,x.nombre,x.color]);
+const OPS_DEP = () => DEPTOS.map(d=>[d,d]);
 function barraFiltros(grupos, campos, mostrando, total){
-  const activos = campos.filter(c=>(UI[c]||'todos')!=='todos').length;
-  return `<div class="filtros-bar">${grupos.join('')}<div class="fpie">${activos?`<button type="button" class="fquitar" onclick="${campos.map(c=>`UI.${c}='todos'`).join(';')};pintar()">× Quitar filtros${activos>1?` (${activos})`:''}</button>`:''}<span class="fres">${mostrando===total?`${total} en total`:`Mostrando <b>${mostrando}</b> de ${total}`}</span></div></div>`;
-}
-function filtrosOrg(){
-  const b = (campo, k, txt) => `<button class="${UI[campo]===k?'on':''}" onclick="UI.${campo}='${k}';pintar()">${txt}</button>`;
-  return `<div class="filtros2"><span class="flab">Producto</span><div class="seg" role="group" aria-label="Producto">${b('fProd','todos','Todos')}${Object.entries(NEGOCIOS).map(([k,n])=>b('fProd',k,n.nombre)).join('')}</div>
-    <span class="flab">Departamento</span><div class="seg" role="group" aria-label="Departamento">${b('fDep','todos','Todos')}${DEPTOS.map(d=>b('fDep',d,d)).join('')}</div></div>`;
+  const activos = campos.filter(c=>fsel(c).length).length;
+  return `<div class="filtros-bar"><span class="fb-tit">Filtrar</span>${grupos.join('')}<div class="fpie">${activos?`<button type="button" class="fquitar" onclick="${campos.map(c=>`UI.${c}=[]`).join(';')};UI.fAbierto=null;pintar()">× Quitar filtros</button>`:''}<span class="fres">${mostrando===total?`${total} en total`:`Mostrando <b>${mostrando}</b> de ${total}`}</span></div></div>`;
 }
 /* botones de departamento (ficha y Añadir desde Excel) */
 const deptoBtns = (valor, asigna, repinta) => `<div class="seg" role="group" aria-label="Departamento">${DEPTOS.map(d=>`<button type="button" class="${valor===d?'on':''}" onclick="${asigna}=${asigna}==='${d}'?'':'${d}';${repinta}()">${d}</button>`).join('')}${valor && !DEPTOS.includes(valor) ? `<button type="button" class="on" title="Quitar" onclick="${asigna}='';${repinta}()">${esc(valor)} ×</button>` : ''}</div>`;
@@ -1551,7 +1604,7 @@ let S;
 try { S = normalizar(JSON.parse(localStorage.getItem(CLAVE))); } catch(e){ S = estadoInicial(); }
 /* cada cambio apunta la hora (para comparar con las copias); guardar(false) guarda sin marcar */
 const guardar = (marca=true) => { if(marca) S.modificado = new Date().toISOString(); try { localStorage.setItem(CLAVE, JSON.stringify(S)); } catch(e){ toast('No se ha podido guardar en este navegador'); } if(marca){ programarSync(); programarAuto(); } };
-let UI = { vista:'inicio', buscar:'', filtro:'todos', filtroJ:'todos', segJ:'semana', fProd:'todos', fDep:'todos', vacTab:'dep', vacZoom:'mes', vacMes:null, vacTrab:null, vacQ:'', vacCon:'todos', vacProd:'todos', vacDep:'todos', edit:null, fichaJ:null, fjVer:'semana' };
+let UI = { vista:'inicio', buscar:'', filtro:[], filtroJ:[], fAbierto:null, segJ:'semana', fProd:[], fDep:[], vacTab:'dep', vacZoom:'mes', vacMes:null, vacTrab:null, vacQ:'', vacCon:[], vacProd:[], vacDep:[], edit:null, fichaJ:null, fjVer:'semana' };
 try { const u = JSON.parse(sessionStorage.getItem('cp-ui')||'{}'); if(u.vista) UI.vista=u.vista; } catch(e){}
 
 /* =========================================================
@@ -1797,7 +1850,7 @@ function vPersonal(){
   const total = todos.reduce((a,t)=>a+(computoDe(t)||0),0), nSinG = todos.filter(conBanda).length;
   const totalHechas = todos.reduce((a,t)=>a+hechasDe(t),0);
   const q = UI.buscar.trim().toLowerCase();
-  const ts = todos.filter(t=>(UI.filtro==='todos'||t.contrato===UI.filtro) && (!q || t.nombre.toLowerCase().includes(q) || String(t.num).includes(q)))
+  const ts = todos.filter(t=>fpasa('filtro', t.contrato) && (!q || t.nombre.toLowerCase().includes(q) || String(t.num).includes(q)))
     .sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
   const avisos = t => faltaJornada(t) ? '<span class="aviso">Falta la jornada</span>' : faltaActividad(t) ? `<span class="aviso">Sin actividad en ${S.anio}</span>` : '';
   const avisoFD = t => t.contrato==='discontinuo' && diasInactivo(t) < MIN_INACTIVO ? `<div><span class="aviso">Para ${diasInactivo(t)} días: mínimo ${MIN_INACTIVO}</span></div>` : '';
@@ -1815,8 +1868,7 @@ function vPersonal(){
   const tarjetas = ts.map(t=>`<button class="tm" onclick="abrirFicha('${t.id}')"><div class="l1"><b>${esc(t.nombre)}</b><span class="chip ${t.contrato}">${CONTRATOS[t.contrato].corto}</span></div>${t.negocio||t.depto?`<div class="l0">${negocioChip(t)}${t.depto?` ${esc(t.depto)}`:''}</div>`:''}
       <div class="l2"><span>${conBanda(t)?(sinGarantia(t)?'Sin garantía · ':`${nh(mesesFD(t))} meses · `)+bandaPct():`${semanaEf(t)==null?'—':nh(semanaEf(t))+' h/sem'} · ${pctEf(t)==null?'—':nh(pctEf(t))+' %'}`}${t.reducido?' · reducida':''}${t.concretado?' · '+esc(horarioTxt(t)):''}</span>${avisos(t) || `<b>${conBanda(t)?entre(rangoDe(t).min, rangoDe(t).max):nh(computoDe(t))+' h'}</b>`}</div>
       ${faltaJornada(t)||faltaActividad(t) ? '' : `<div class="l3"><span>Hechas <b>${nh(hechasDe(t))} h</b></span><span>${quedanCelda(t, true)}</span></div>${barra(t)}`}</button>`).join('');
-  const fb = (k,t) => `<button class="${UI.filtro===k?'on':''}" onclick="UI.filtro='${k}';pintar()">${t}</button>`;
-  return cab + `<div class="resumen anim" style="--i:1">
+    return cab + `<div class="resumen anim" style="--i:1">
       <div class="cifra"><b>${todos.length}</b><span>trabajadores${[todos.filter(t=>t.reducido).length && `${todos.filter(t=>t.reducido).length} con reducción`, todos.filter(t=>t.concretado).length && `${todos.filter(t=>t.concretado).length} con horario concretado`].filter(Boolean).map(x=>', '+x).join('')}</span></div>
       <div class="cifra" style="--cc:var(--c-completo)"><b>${cuenta('completo')}</b><span>tiempo completo</span></div>
       <div class="cifra" style="--cc:var(--c-parcial)"><b>${cuenta('parcial')}</b><span>tiempo parcial</span></div>
@@ -2322,8 +2374,8 @@ function vJornada(){
     <div class="fila" style="justify-content:center"><button class="btn primario" onclick="ir('personal')">Ir a Personal</button></div></div>`;
   const todosJ = S.trabajadores.map(t=>seguimientoDe(t, y, corte)), todos = todosJ.filter(r=>enOrg(r.t));
   const hayRot = todos.some(r=>r.rot);
-  const q = UI.buscar.trim().toLowerCase(), fj = UI.filtroJ || 'todos';
-  const rs = todos.filter(r=>(fj==='todos' || grupoJ(r.estado)===fj) && (!q || r.t.nombre.toLowerCase().includes(q) || String(r.t.num).includes(q)))
+  const q = UI.buscar.trim().toLowerCase(), fj = fsel('filtroJ');
+  const rs = todos.filter(r=>fpasa('filtroJ', grupoJ(r.estado)) && (!q || r.t.nombre.toLowerCase().includes(q) || String(r.t.num).includes(q)))
     .sort((a,b)=>a.t.nombre.localeCompare(b.t.nombre,'es'));
   const n = k => todos.filter(r=>grupoJ(r.estado)===k).length;
   const faltan = todos.filter(r=>r.faltan).length;
@@ -2360,8 +2412,7 @@ function vJornada(){
       ${inc||!corte ? '' : `<div class="l3"><span>Debería llevar <b>${entre(r.espMin, r.espMax)}</b></span><span>${r.semanas?`<b class="dif ${difCls(r)}">${conSigno(r.dif)}</b>`:''}</span></div>
       <div class="l3"><span>Previsión <b>${r.semanas&&r.prevision!=null?nh(Math.round(r.prevision))+' h':'—'}</b></span><span>${r.rot?'':planCelda(r, true)}</span></div>`}
       ${avisoF(r)||avisoS(r)?`<div style="margin-top:6px">${avisoF(r)} ${avisoS(r)}</div>`:''}</button>`; }).join('');
-  const fb = k => `<button class="${fj===k?'on':''}" onclick="UI.filtroJ='${k}';pintar()">${FILTRO_J[k]}</button>`;
-  const cifra = (k, txt, cc) => `<button class="cifra filtra ${fj===k?'on':''}" style="--cc:${cc}" onclick="UI.filtroJ=UI.filtroJ==='${k}'?'todos':'${k}';pintar()"><b>${n(k)}</b><span>${txt}</span></button>`;
+    const cifra = (k, txt, cc) => `<button class="cifra filtra ${fj.length===1&&fj[0]===k?'on':''}" style="--cc:${cc}" onclick="UI.filtroJ=fsel('filtroJ').length===1&&fsel('filtroJ')[0]==='${k}'?[]:['${k}'];pintar()"><b>${n(k)}</b><span>${txt}</span></button>`;
   return cab + `<div class="resumen anim" style="--i:1">
       <div class="cifra" style="--cc:var(--asfalto)"><b>${corte ? 'Semana ' + numSemana(corte.ultima) : '—'}</b><span>${corte ? `datos hasta el ${fmt(corte.hasta)}` : `sin turnos importados en ${y}`}</span></div>
       ${cifra('bien','van a llegar','var(--ok)')}${cifra('falta','no van a llegar','#C98A00')}${cifra('pasa','se pasan o se van a pasar','var(--mal)')}${cifra('sin','sin horas'+(faltan?` · a ${faltan} les faltan semanas`:''),'#9AA1AD')}
@@ -2376,7 +2427,7 @@ function vJornada(){
       </div>
       ${(()=>{ const nn = contador(todosJ, { filtroJ:(r,v)=>grupoJ(r.estado)===v, fProd:(r,v)=>r.t.negocio===v, fDep:(r,v)=>r.t.depto===v });
         const col = { pasa:'var(--danger)', bien:'var(--success)', falta:'var(--warning)', sin:'var(--gris2)' };
-        return barraFiltros([filtroGrupo('Estado','filtroJ',Object.entries(FILTRO_J).map(([k,txt])=>[k,txt,col[k]]),nn('filtroJ')), filtroGrupo('Producto','fProd',OPS_PROD(),nn('fProd')), filtroGrupo('Departamento','fDep',OPS_DEP(),nn('fDep'))], ['filtroJ','fProd','fDep'], rs.length, todosJ.length); })()}
+        return barraFiltros([filtroGrupo('Estado','filtroJ',Object.entries(FILTRO_J).filter(([k])=>k!=='todos').map(([k,txt])=>[k,txt,col[k]]),nn('filtroJ')), filtroGrupo('Producto','fProd',OPS_PROD(),nn('fProd')), filtroGrupo('Departamento','fDep',OPS_DEP(),nn('fDep'))], ['filtroJ','fProd','fDep'], rs.length, todosJ.length); })()}
       ${!corte ? `<p class="muted" style="margin:4px 0 14px">Todavía no hay turnos de ${y}. Importa el archivo de una semana para empezar el seguimiento.</p>` : ''}
       ${rs.length ? `<div class="tabla-escritorio"><table class="plantilla jtab"><thead><tr><th>Trabajador</th><th class="num">Cómputo ${y}</th><th class="num">Días de trabajo</th><th class="num">Lleva</th><th class="num">Diferencia</th><th class="num">Previsión a fin de año</th><th class="num">Plan para llegar</th><th>Estado</th></tr></thead><tbody>${filas}</tbody></table></div>
         <div class="tarjetas-movil">${tarjetas}</div>` : '<p class="muted" style="margin:10px 0">Nadie coincide con el filtro.</p>'}
@@ -2668,8 +2719,7 @@ function vVacaciones(){
   if(MOVER) setTimeout(pintarMover, 0);
   const y = S.anio, tab = UI.vacTab || 'dep';
   /* filtros propios del módulo: nombre, contrato y producto */
-  const con = UI.vacCon || 'todos', prod = UI.vacProd || 'todos', dep = UI.vacDep || 'todos';
-  const todos = S.trabajadores.filter(t=>(con==='todos' || t.contrato===con) && (prod==='todos' || t.negocio===prod) && (dep==='todos' || t.depto===dep));
+  const todos = S.trabajadores.filter(t=>fpasa('vacCon', t.contrato) && fpasa('vacProd', t.negocio) && fpasa('vacDep', t.depto));
   const conRot = S.trabajadores.filter(t=>enVacaciones(t, y));
   const ws = normNombre(UI.vacQ || '').split(' ').filter(Boolean);
   const ts = tab==='dep' ? todos.filter(t=>{ const n = normNombre(t.nombre); return ws.every(w=>n.includes(w)); }) : todos;

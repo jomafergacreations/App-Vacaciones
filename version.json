@@ -1,7 +1,7 @@
 {
-  "version": "10.38.0",
+  "version": "10.39.0",
   "fecha": "2026-12-01",
   "novedades": [
-    "Filtros más claros, con recuento y botón para quitarlos"
+    "Filtros en desplegables, con varias opciones a la vez"
   ]
 }
