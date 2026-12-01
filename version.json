@@ -1,7 +1,7 @@
 {
-  "version": "10.37.0",
+  "version": "10.38.0",
   "fecha": "2026-12-01",
   "novedades": [
-    "Diseño propio más claro: lo importante destaca y los calendarios se leen mejor"
+    "Filtros más claros, con recuento y botón para quitarlos"
   ]
 }
