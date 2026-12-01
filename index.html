@@ -698,6 +698,93 @@ html.oscuro .fd-op.on .fd-caja{background:#3F63DB;border-color:#3F63DB}
   .fpie{margin:0;width:100%;justify-content:space-between}
   .fd-op{min-height:42px}
 }
+
+/* ---------- vacaciones: resumen, barras, ocupación y tope ---------- */
+.vtabs button{min-width:96px}
+.vbar{display:grid;grid-template-columns:auto minmax(60px,1fr) auto;align-items:center;gap:8px;font-size:12.5px;min-width:0}
+.vbar-n{white-space:nowrap;color:var(--gris)} .vbar-n b{color:var(--text);font-size:13.5px}
+.vbar-pista{height:6px;border-radius:99px;background:var(--surface-3);overflow:hidden}
+.vbar-pista i{display:block;height:100%;border-radius:99px;background:var(--success)}
+.vbar.falta .vbar-pista i{background:var(--warning)} .vbar.pasa .vbar-pista i{background:var(--danger)}
+.vbar-txt{white-space:nowrap;font-weight:600;font-size:12px}
+.vbar.ok .vbar-txt{color:var(--ok)} .vbar.falta .vbar-txt{color:var(--aviso)} .vbar.pasa .vbar-txt{color:var(--mal)}
+.vbar.sin{display:block;font-size:12px}
+.vbar.grande{gap:12px} .vbar.grande .vbar-n b{font-size:22px} .vbar.grande .vbar-n{font-size:14px} .vbar.grande .vbar-pista{height:10px} .vbar.grande .vbar-txt{font-size:13.5px}
+.vgrid tbody th .vbar{grid-template-columns:auto 44px;margin-top:3px} .vgrid tbody th .vbar-txt{display:none}
+.vdsp{display:inline-flex;gap:3px} .vdsp i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--border-strong)}
+.vdsp i.on{background:var(--warning);border-color:var(--warning)}
+.vres-cifras{grid-template-columns:repeat(4,1fr)}
+.vres-cifras .cifra:disabled{cursor:default;opacity:1}
+.vres{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start;margin-bottom:16px}
+.vres-lista{border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;background:var(--surface)}
+.vres-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--border)}
+.vres-cab h3{margin:0}
+.vres-tabla{max-height:560px;overflow:auto}
+.vres-f{display:grid;grid-template-columns:minmax(180px,1.3fr) minmax(200px,1.2fr) minmax(150px,1fr) 60px;gap:14px;align-items:center;width:100%;padding:9px 14px;border:0;border-bottom:1px solid var(--fino);background:none;text-align:left;color:var(--text);font:inherit;cursor:pointer}
+.vres-f:hover{background:#F7F9FD}
+.vres-th{position:sticky;top:0;z-index:1;background:#E9EFF8;color:#44506A;font-size:12px;font-weight:600;cursor:default;padding-top:7px;padding-bottom:7px}
+.vres-th:hover{background:#E9EFF8}
+.vres-n{display:flex;flex-direction:column;min-width:0} .vres-n b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .vres-n small{color:var(--gris);font-size:12px}
+.vres-p{display:flex;flex-wrap:wrap;gap:4px;font-size:12px} .vres-p span{background:var(--ok-suave);color:var(--ok);border-radius:99px;padding:1px 8px;white-space:nowrap} .vres-p small{color:var(--gris)}
+.vres-lado{display:flex;flex-direction:column;gap:16px}
+.vres-caja{border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px;background:var(--surface)}
+.vres-caja h3{margin:0 0 6px} .vres-caja>p{font-size:13px;margin:0 0 10px}
+.vres-cifras .cifra{text-align:left}
+.vtope{display:flex!important;flex-direction:row!important;text-align:left;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--fino);font-size:13.5px;color:var(--text);font-weight:500}
+.vtope input{width:110px;text-align:right}
+.vexc{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto}
+.vexc-f{display:grid;grid-template-columns:1fr auto;gap:0 10px;text-align:left;padding:8px 10px;border:1px solid #F3C9C5;border-left:3px solid var(--danger);border-radius:var(--radius-sm);background:var(--mal-suave);color:var(--text);font:inherit;cursor:pointer}
+.vexc-f b{font-size:13.5px} .vexc-f span{font-size:12px;color:var(--gris);text-align:right} .vexc-f em{grid-column:1/-1;font-style:normal;font-size:12.5px;color:var(--mal);font-weight:500}
+.vexc-ok{color:var(--ok);font-weight:500;margin:4px 0 0}
+.voc{border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px;background:var(--surface);margin-bottom:16px}
+.voc-cab{display:flex;align-items:baseline;justify-content:space-between;gap:6px 14px;flex-wrap:wrap;margin-bottom:10px} .voc-cab h3{margin:0} .voc-cab .muted{font-size:12.5px}
+.voc-g{overflow-x:auto}
+.voc-f{display:grid;grid-template-columns:44px repeat(31,minmax(22px,1fr));gap:2px;margin-bottom:2px;min-width:760px}
+.voc-num span{font-size:10.5px;color:var(--gris2);text-align:center}
+.voc-m{border:0;background:none;font:inherit;font-size:12px;font-weight:600;color:var(--gris);text-align:left;cursor:pointer;padding:0} .voc-m:hover{color:var(--primary)}
+.voc-d{height:24px;border-radius:4px;display:grid;place-items:center;font-size:11px;font-weight:600;cursor:pointer;color:#0F3D24;
+  background:color-mix(in srgb, #2FA866 calc(var(--o) * 100%), var(--surface-2))}
+.voc-d.fin{outline:1px solid var(--fino);outline-offset:-1px}
+.voc-d.no{background:none;cursor:default}
+.voc-d.lleno{box-shadow:inset 0 0 0 2px var(--warning)}
+.voc-d.sobre{background:var(--danger);color:#fff}
+.voc-d.hoy{outline:2px solid var(--primary);outline-offset:-1px}
+.voc-d:hover{filter:brightness(.95)}
+.voc-ley{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px} .voc-ley.sobre{background:var(--danger)} .voc-ley.lleno{box-shadow:inset 0 0 0 2px var(--warning)}
+/* cuadrante: máximo por departamento */
+.vgrid th.dia.sobre{background:var(--mal-suave)!important;color:var(--mal)!important;box-shadow:inset 0 -3px 0 var(--danger)}
+.vgrid tfoot td.sobre{background:var(--danger);color:#fff;font-weight:700}
+.vgrid tfoot td.lleno{background:var(--aviso-suave);color:var(--aviso);font-weight:700}
+.vgrid tr.ftope th small{color:var(--gris);font-weight:500}
+.vgrid td.lleno,.vd.lleno{background-image:linear-gradient(var(--danger),var(--danger));background-size:100% 3px;background-position:bottom;background-repeat:no-repeat}
+.leyv i.lleno-ley{background-image:linear-gradient(var(--danger),var(--danger));background-size:100% 3px;background-position:bottom;background-repeat:no-repeat}
+.leyv i.mov{position:relative} .leyv i.mov::after{content:"";position:absolute;top:0;right:0;border-top:7px solid #E0A100;border-left:7px solid transparent}
+/* pasos para editar */
+.vpasos{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:8px 12px;margin:0 0 12px;border-radius:var(--radius);background:var(--senal-suave);font-size:13px;color:var(--text)}
+.vp{display:inline-flex;align-items:center;gap:7px}
+.vp b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--primary);color:#fff;font-size:11.5px}
+.vatajos{margin-left:auto;color:var(--gris);font-size:12.5px}
+kbd{display:inline-block;min-width:18px;padding:0 5px;border:1px solid var(--border-strong);border-bottom-width:2px;border-radius:4px;background:var(--surface);font:500 11.5px var(--font-body);text-align:center;color:var(--text)}
+/* por trabajador: bloque de vacaciones arriba y cuentas plegadas */
+.vprog{border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px;margin-bottom:14px;background:var(--surface)}
+.vprog-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px} .vprog-cab b{font-size:14.5px}
+.vprog-est{font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px}
+.vprog-est.ok{background:var(--ok-suave);color:var(--ok)} .vprog-est.falta{background:var(--aviso-suave);color:var(--aviso)} .vprog-est.pasa{background:var(--mal-suave);color:var(--mal)}
+.vprog-dsp{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--fino);font-size:13px;color:var(--gris)} .vprog-dsp b{color:var(--text);font-weight:600}
+.vprog-dsp .enlace{margin-left:auto;font-size:13px}
+.vmas{margin:0 0 14px} .vmas summary{cursor:pointer;font-size:13.5px;font-weight:500;color:var(--primary);padding:6px 0;list-style:none} .vmas summary::-webkit-details-marker{display:none}
+.vmas summary::before{content:"▸ ";color:var(--gris)} .vmas[open] summary::before{content:"▾ "}
+.vmas .vdatos{margin-top:8px}
+.mdia-tope{margin:8px 0 0;padding:8px 10px;border-radius:var(--radius-sm);background:var(--mal-suave);color:var(--mal);font-size:12.5px;font-weight:500;border-left:3px solid var(--danger)}
+html.oscuro .vres-th,html.oscuro .vres-th:hover{background:#1E2430;color:var(--gris)} html.oscuro .vres-f:hover{background:#1D2026}
+html.oscuro .voc-d{color:#E8FFF1;background:color-mix(in srgb, #2FA866 calc(var(--o) * 100%), var(--surface-2))}
+html.oscuro .vexc-f{border-color:rgba(236,97,88,.35);border-left-color:var(--danger)}
+@media (max-width:1180px){ .vres{grid-template-columns:1fr} .vres-cifras{grid-template-columns:repeat(2,1fr)} }
+@media (max-width:760px){
+  .vres-f{grid-template-columns:1fr auto;gap:6px 10px} .vres-f .vbar{grid-column:1/-1} .vres-p{display:none} .vres-th{display:none}
+  .vatajos{display:none} .vtabs{width:100%} .vtabs button{min-width:0;flex:1;padding-left:6px;padding-right:6px}
+  .vres-tabla{max-height:none} .vres-cab .seg{overflow-x:auto;max-width:100%;flex-wrap:nowrap} .vres-cab .seg button{white-space:nowrap}
+}
 /* sincronización */
 .sync-punto{position:absolute;left:24px;top:20px;width:8px;height:8px;border-radius:50%;background:#5B6B8C;box-shadow:0 0 0 2px var(--noche);transition:background .3s}
 .sync-punto.ok{background:#3CC47C} .sync-punto.va{background:#6E96F2;animation:latir 1s ease-in-out infinite} .sync-punto.mal{background:#F0645A} .sync-punto.aviso{background:#F5B638}
@@ -1214,9 +1301,19 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.40.0';
+const APP_VERSION = '10.41.0';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
+  '10.41.0': [
+    { titulo:'Nueva pestaña «Resumen»', donde:'Vacaciones',
+      texto:'Al entrar en Vacaciones ves primero cómo va todo: cuántos tienen días por poner, cuántos se pasan y cuántos lo tienen completo. Debajo hay una lista con cada trabajador, sus vacaciones puestas en una barra (por ejemplo «18 de 24, faltan 6»), sus periodos y sus desprogramaciones. Las cifras de arriba y los botones de la lista sirven para filtrar, y al pinchar a alguien se abre su calendario.' },
+    { titulo:'Máximo de personas de vacaciones a la vez', donde:'Vacaciones › Resumen',
+      texto:'Puedes poner cuántos pueden estar de vacaciones a la vez en cada producto y departamento. La app te avisa de los días que se pasan, en una lista y en rojo en el cuadrante. En el calendario de cada persona, los días en que ya se ha llegado al máximo llevan una raya roja abajo. Al poner vacaciones, el menú también te avisa.' },
+    { titulo:'Vacaciones por día de todo el año', donde:'Vacaciones › Resumen',
+      texto:'Un cuadro con los 12 meses enseña cuántos están de vacaciones cada día. Cuanto más verde, más gente fuera; en rojo, los días que pasan del máximo. Al pinchar un día se abre ese mes en el cuadrante.' },
+    { titulo:'Cuadrante y calendario más fáciles de leer', donde:'Vacaciones › Cuadrante y Por trabajador',
+      texto:'Junto a cada nombre sale una barra con sus vacaciones puestas. Arriba hay dos pasos que explican cómo cambiar días, junto con los atajos de teclado. En «Por trabajador» lo primero es cuántas vacaciones lleva y cuántas le faltan; el resto de cuentas está plegado en «Cuentas del año».' },
+  ],
   '10.40.0': [
     { titulo:'Un poco más de color', donde:'Toda la app',
       texto:'El menú lateral (y la barra de arriba en el móvil) pasa a azul marino y el fondo tiene ahora un tono azulado muy suave. Las cabeceras de las tablas también llevan un azul claro.' },
@@ -1655,6 +1752,7 @@ function normalizar(d){
     bajas: Array.isArray(t.bajas) ? t.bajas.filter(b=>b && b.desde && b.hasta) : [],
     horas: Object.fromEntries(Object.entries(t.horas && typeof t.horas==='object' ? t.horas : {}).filter(([k,v])=>/^\d{4}-\d{2}-\d{2}$/.test(k) && typeof v==='number' && isFinite(v)).map(([k,v])=>[lunesDe(k), v])) }));
   const ids = new Set(d.trabajadores.map(t=>t.id));
+  d.topesVac = Object.fromEntries(Object.entries(d.topesVac && typeof d.topesVac==='object' ? d.topesVac : {}).filter(([k,v])=>k.includes('|') && Number.isInteger(v) && v>0));
   d.alias = Object.fromEntries(Object.entries(d.alias && typeof d.alias==='object' ? d.alias : {}).filter(([k,id])=>ids.has(id)));
   return d;
 }
@@ -1662,7 +1760,7 @@ let S;
 try { S = normalizar(JSON.parse(localStorage.getItem(CLAVE))); } catch(e){ S = estadoInicial(); }
 /* cada cambio apunta la hora (para comparar con las copias); guardar(false) guarda sin marcar */
 const guardar = (marca=true) => { if(marca) S.modificado = new Date().toISOString(); try { localStorage.setItem(CLAVE, JSON.stringify(S)); } catch(e){ toast('No se ha podido guardar en este navegador'); } if(marca){ programarSync(); programarAuto(); } };
-let UI = { vista:'inicio', buscar:'', filtro:[], filtroJ:[], fAbierto:null, segJ:'semana', fProd:[], fDep:[], vacTab:'dep', vacZoom:'mes', vacMes:null, vacTrab:null, vacQ:'', vacCon:[], vacProd:[], vacDep:[], edit:null, fichaJ:null, fjVer:'semana' };
+let UI = { vista:'inicio', buscar:'', filtro:[], filtroJ:[], fAbierto:null, segJ:'semana', fProd:[], fDep:[], vacTab:'res', vacZoom:'mes', vacMes:null, vacTrab:null, vacQ:'', vacCon:[], vacProd:[], vacDep:[], edit:null, fichaJ:null, fjVer:'semana' };
 try { const u = JSON.parse(sessionStorage.getItem('cp-ui')||'{}'); if(u.vista) UI.vista=u.vista; } catch(e){}
 
 /* =========================================================
@@ -2773,6 +2871,46 @@ const enVacaciones = (t, y) => tieneRot(t, y) || (t.contrato==='discontinuo' && 
 const grupoTxt = t => t.grupo || 'Sin grupo';
 const ordenGrupo = (a, b) => (a==='Sin grupo') - (b==='Sin grupo') || a.localeCompare(b, 'es', {numeric:true});
 
+/* ---------- estado de las vacaciones de cada uno y tope diario por producto y departamento ---------- */
+const orgClave = t => `${t.negocio||''}|${t.depto||''}`;
+const orgClaveTxt = k => { const [n, d] = k.split('|'); return [NEGOCIOS[n]?.nombre, d].filter(Boolean).join(' · ') || 'Sin producto ni departamento'; };
+const topeDe = k => { const v = S.topesVac?.[k]; return v>0 ? v : null; };
+/* ok: tiene puestas las que le tocan · falta · pasa · sin: no tiene rotación */
+function estadoVac(t, y){ const h = vacEnRot(t, y); if(h==null) return 'sin'; const v = vacDe(t); return h===v ? 'ok' : h<v ? 'falta' : 'pasa'; }
+const EST_VAC = { ok:'Todo puesto', falta:'Le faltan días', pasa:'Se pasa', sin:'Sin rotación' };
+/* cuántos de cada producto y departamento están de vacaciones cada día (cuenta a todos, filtren o no) */
+let _OCUP = { k:null, v:null };
+function ocupacion(y){
+  const k = `${y}|${S.modificado||''}|${S.trabajadores.length}`; if(_OCUP.k===k) return _OCUP.v;
+  const ds = diasDelAnio(y), out = {};
+  S.trabajadores.forEach(t=>{ if(!tieneRot(t, y)) return; const a = out[orgClave(t)] || (out[orgClave(t)] = new Array(ds.length).fill(0));
+    ds.forEach((d,i)=>{ if(COD_VAC.has(diaDe(t, d)||'')) a[i]++; }); });
+  _OCUP = { k, v:out }; return out;
+}
+const ocupDia = (t, d) => { const a = ocupacion(Number(d.slice(0,4)))[orgClave(t)]; return a ? a[idxDia(d)] : 0; };
+/* tramos de días en que un producto y departamento pasa de su tope */
+function excesos(y, claves){
+  const oc = ocupacion(y), ds = diasDelAnio(y), out = [];
+  claves.forEach(k=>{ const tp = topeDe(k), a = oc[k]; if(!tp || !a) return; let ini = null, mx = 0;
+    a.forEach((n,i)=>{ if(n>tp){ if(ini==null){ ini = i; mx = 0; } mx = Math.max(mx, n); }
+      if((n<=tp || i===a.length-1) && ini!=null){ const fin = n>tp ? i : i-1; out.push({ k, desde:ds[ini], hasta:ds[fin], max:mx, tope:tp, dias:fin-ini+1 }); ini = null; } }); });
+  return out.sort((a,b)=>a.desde.localeCompare(b.desde));
+}
+function ponerTope(k, v){
+  const n = Math.round(Number(String(v).replace(',','.')));
+  S.topesVac = { ...(S.topesVac||{}) }; if(n>0) S.topesVac[k] = n; else delete S.topesVac[k];
+  guardar(); pintar(); toast(n>0 ? `Máximo de ${n} a la vez en ${orgClaveTxt(k)}` : `${orgClaveTxt(k)} sin máximo`);
+}
+const irDia = d => { UI.vacTab = 'dep'; UI.vacZoom = 'mes'; UI.vacMes = Number(d.slice(5,7))-1; pintar(); };
+const irTrab = id => { UI.vacTab = 'trab'; UI.vacTrab = id; pintar(); window.scrollTo({top:0, behavior:'smooth'}); };
+/* barra de vacaciones puestas frente a las que le tocan */
+function barraVac(t, y, grande){
+  const h = vacEnRot(t, y), v = vacDe(t); if(h==null) return `<span class="vbar sin"><span class="muted">sin rotación</span></span>`;
+  const e = estadoVac(t, y), pc = Math.min(100, Math.round(h/v*100));
+  const txt = e==='ok' ? 'completo' : e==='falta' ? `faltan ${v-h}` : `sobran ${h-v}`;
+  return `<span class="vbar ${e}${grande?' grande':''}"><span class="vbar-n"><b>${h}</b> de ${v}</span><span class="vbar-pista"><i style="width:${pc}%"></i></span><span class="vbar-txt">${txt}</span></span>`;
+}
+
 function vVacaciones(){
   if(MOVER) setTimeout(pintarMover, 0);
   const y = S.anio, tab = UI.vacTab || 'dep';
@@ -2780,7 +2918,7 @@ function vVacaciones(){
   const todos = S.trabajadores.filter(t=>fpasa('vacCon', t.contrato) && fpasa('vacProd', t.negocio) && fpasa('vacDep', t.depto));
   const conRot = S.trabajadores.filter(t=>enVacaciones(t, y));
   const ws = normNombre(UI.vacQ || '').split(' ').filter(Boolean);
-  const ts = tab==='dep' ? todos.filter(t=>{ const n = normNombre(t.nombre); return ws.every(w=>n.includes(w)); }) : todos;
+  const ts = tab!=='trab' ? todos.filter(t=>{ const n = normNombre(t.nombre); return ws.every(w=>n.includes(w)); }) : todos;
   const sinRot = todos.filter(t=>!tieneRot(t, y)).length;
   const lista = todos.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
   const elegido = lista.find(x=>x.id===UI.vacTrab) || lista.find(x=>tieneRot(x, y)) || lista[0] || null;
@@ -2793,21 +2931,75 @@ function vVacaciones(){
   const cab = `<div class="portada m-vacaciones anim"><h2><span class="pict">${ICO.calendario}</span>Vacaciones</h2>
     <p>La rotación de ${y} y las vacaciones de cada uno: todo el departamento de un vistazo, o una persona con su calendario del año.</p></div>`;
   const barra = `<div class="barra-herr">
-      <div class="seg" role="group" aria-label="Vista"><button class="${tab==='dep'?'on':''}" onclick="UI.vacTab='dep';pintar()">Departamento</button><button class="${tab==='trab'?'on':''}" onclick="UI.vacTab='trab';pintar()">Por trabajador</button></div>
+      <div class="seg vtabs" role="tablist" aria-label="Vista"><button role="tab" aria-selected="${tab==='res'}" class="${tab==='res'?'on':''}" onclick="UI.vacTab='res';pintar()">Resumen</button><button role="tab" aria-selected="${tab==='dep'}" class="${tab==='dep'?'on':''}" onclick="UI.vacTab='dep';pintar()">Cuadrante</button><button role="tab" aria-selected="${tab==='trab'}" class="${tab==='trab'?'on':''}" onclick="UI.vacTab='trab';pintar()">Por trabajador</button></div>
       <div class="anio" title="Año"><button onclick="cambiarAnio(-1)" aria-label="Año anterior">‹</button><b>${y}</b><button onclick="cambiarAnio(1)" aria-label="Año siguiente">›</button></div>
-      <span class="muted vayuda">Pincha un día, o arrastra para coger varios, y elige qué poner.</span>
       ${tab==='trab' && lista.length ? comboHTML(lista, elegido) : ''}
       <span class="esp"></span>
       ${DESHACER.length ? `<button class="btn" onclick="deshacerDia()" title="Ctrl + Z">↶ Deshacer</button>` : ''}
       <button class="btn" onclick="abrirRotaciones()">${ICO.calendario} Importar rotaciones</button>
     </div>`;
-  const leyenda = `<div class="leyv">${LEYENDA_VAC.map(c=>`<span><i class="${DIA_EST[c].cls}">${DIA_EST[c].txt}</i>${DIA_EST[c].nombre}</span>`).join('')}</div>`;
+  const leyenda = tab==='res' ? '' : `<div class="leyv">${LEYENDA_VAC.map(c=>`<span><i class="${DIA_EST[c].cls}">${DIA_EST[c].txt}</i>${DIA_EST[c].nombre}</span>`).join('')}<span><i class="c-t lleno-ley"></i>Ya hay el máximo de su departamento de vacaciones</span><span><i class="c-h mov"></i>Desprogramado (movido aquí)</span></div>`;
+  const pasos = tab==='res' ? '' : `<div class="vpasos"><span class="vp"><b>1</b>${tab==='dep'?'Pincha un día de alguien':'Pincha un día'}, o arrastra para coger varios</span><span class="vp"><b>2</b>Elige qué poner en el menú</span><span class="vatajos">Atajos: <kbd>H</kbd> vacaciones · <kbd>Supr</kbd> quitar · <kbd>R</kbd> descanso · <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshacer</span></div>`;
   if(!conRot.length) return cab + `<div class="tarjeta anim" style="--i:1">${barra}
     <div class="vacio"><h3>Todavía no hay rotaciones de ${y}</h3><p>Importa el Excel de la rotación anual y aquí verás el calendario de todos y las vacaciones de cada uno.</p>
     <div class="fila" style="justify-content:center"><button class="btn primario" onclick="abrirRotaciones()">${ICO.calendario} Importar rotaciones</button></div></div></div>`;
   const aviso = sinRot ? `<div class="banda anim" style="--i:1"><span><b>${sinRot} de ${todos.length} trabajadores</b> no tienen rotación de ${y}: sus días salen en blanco. Importa el Excel de su rotación para ver sus vacaciones.</span><button class="btn" onclick="abrirRotaciones()">${ICO.calendario} Importar rotaciones</button></div>` : '';
   const nadie = `<p class="muted" style="margin:14px 0">Nadie coincide con la búsqueda o los filtros.</p>`;
-  return cab + aviso + `<div class="tarjeta anim" style="--i:2">${barra}${tab==='dep' ? filtros + (ts.length ? vacDepartamento(ts, y) : nadie) : (elegido ? vacTrabajador(lista, elegido, y, filtros) : filtros + nadie)}${leyenda}</div>`;
+  const cuerpo = tab==='res' ? filtros + (ts.length ? vacResumen(ts, y) : nadie)
+    : tab==='dep' ? filtros + pasos + (ts.length ? vacDepartamento(ts, y) : nadie)
+    : (elegido ? pasos + vacTrabajador(lista, elegido, y, filtros) : filtros + nadie);
+  return cab + aviso + `<div class="tarjeta anim" style="--i:2">${barra}${cuerpo}${leyenda}</div>`;
+}
+
+/* ---------- resumen: cómo va cada uno, días con demasiada gente y ocupación del año ---------- */
+function vacResumen(ts, y){
+  const est = t => estadoVac(t, y), n = k => ts.filter(t=>est(t)===k).length;
+  const faltanDias = ts.filter(t=>est(t)==='falta').reduce((a,t)=>a + vacDe(t) - vacEnRot(t, y), 0);
+  const claves = [...new Set(ts.filter(t=>tieneRot(t, y)).map(orgClave))].sort((a,b)=>orgClaveTxt(a).localeCompare(orgClaveTxt(b),'es'));
+  const exc = excesos(y, claves), diasExc = exc.reduce((a,e)=>a+e.dias, 0);
+  const sinTope = claves.filter(k=>!topeDe(k)).length;
+  const cifra = (num, txt, cc, onclick) => `<button class="cifra${onclick?' filtra':''}" style="--cc:${cc}" ${onclick?`onclick="${onclick}"`:'disabled'}><b>${num}</b><span>${txt}</span></button>`;
+  const orden = { falta:0, pasa:1, ok:2, sin:3 };
+  const filtroE = UI.vacEst || '';
+  const filas = ts.filter(t=>!filtroE || est(t)===filtroE).sort((a,b)=>orden[est(a)]-orden[est(b)] || ((vacEnRot(a,y)??0)-vacDe(a)) - ((vacEnRot(b,y)??0)-vacDe(b)) || a.nombre.localeCompare(b.nombre,'es'));
+  const dsp = t => { const k = desprogDe(t, y).length; return `<span class="vdsp" title="${k} de ${DESPROG} desprogramaciones">${Array.from({length:DESPROG},(_,i)=>`<i class="${i<k?'on':''}"></i>`).join('')}</span>`; };
+  const lista = `<div class="vres-lista"><div class="vres-cab"><h3>Cómo va cada uno</h3>
+      <div class="seg" role="group" aria-label="Mostrar">${[['','Todos'],['falta','Les faltan'],['pasa','Se pasan'],['ok','Completos'],['sin','Sin rotación']].map(([k,t])=>`<button class="${filtroE===k?'on':''}" onclick="UI.vacEst='${k}';pintar()">${t}</button>`).join('')}</div></div>
+    <div class="vres-tabla" role="table">
+      <div class="vres-f vres-th" role="row"><span role="columnheader">Trabajador</span><span role="columnheader">Vacaciones puestas</span><span role="columnheader">Periodos</span><span role="columnheader" title="Desprogramaciones">Desprog.</span></div>
+      ${filas.length ? filas.map(t=>{ const ps = tieneRot(t, y) ? periodosVac(t, y) : [];
+        return `<button class="vres-f" role="row" onclick="irTrab('${t.id}')" title="Ver su calendario">
+          <span class="vres-n"><b>${esc(t.nombre)}</b><small>${esc(orgTxt(t))}${t.contrato==='discontinuo'?' · FD':''}</small></span>
+          ${barraVac(t, y)}
+          <span class="vres-p">${ps.length ? ps.slice(0,2).map(p=>`<span>${tramoTxt(p)}</span>`).join('') + (ps.length>2?`<small>y ${ps.length-2} más</small>`:'') : '<small class="muted">—</small>'}</span>
+          ${dsp(t)}</button>`; }).join('') : '<p class="muted" style="margin:12px">Nadie en este grupo.</p>'}
+    </div></div>`;
+  const topes = `<div class="vres-caja"><h3>Máximo de personas de vacaciones a la vez</h3>
+      <p class="muted">Por producto y departamento. Si un día se pasa, sale en rojo en el resumen y en el cuadrante. Déjalo vacío si no hay máximo.</p>
+      ${claves.length ? claves.map(k=>`<label class="vtope"><span>${esc(orgClaveTxt(k))}</span><input type="number" min="0" step="1" inputmode="numeric" placeholder="Sin máximo" value="${topeDe(k)||''}" onchange="ponerTope('${k}', this.value)" aria-label="Máximo a la vez en ${esc(orgClaveTxt(k))}"></label>`).join('') : '<p class="muted">Nadie tiene rotación todavía.</p>'}</div>`;
+  const excHTML = `<div class="vres-caja"><h3>Días con demasiada gente fuera</h3>
+      ${!claves.some(topeDe) ? '<p class="muted">Pon el máximo de cada departamento (abajo) para que la app te avise.</p>'
+        : exc.length ? `<div class="vexc">${exc.map(e=>`<button class="vexc-f" onclick="irDia('${e.desde}')" title="Ver en el cuadrante"><b>${e.desde===e.hasta?fmt(e.desde):`${fCorto(e.desde)} – ${fmt(e.hasta)}`}</b><span>${esc(orgClaveTxt(e.k))}</span><em>hasta ${e.max} de vacaciones · máx. ${e.tope}</em></button>`).join('')}</div>`
+        : '<p class="vexc-ok">Ningún día se pasa del máximo.</p>'}</div>`;
+  return `<div class="resumen vres-cifras">
+      ${cifra(n('falta'), `les faltan días por poner${faltanDias?` · ${faltanDias} días en total`:''}`, 'var(--warning)', "UI.vacEst='falta';pintar()")}
+      ${cifra(n('pasa'), 'tienen más de las que les tocan', 'var(--danger)', "UI.vacEst='pasa';pintar()")}
+      ${cifra(n('ok'), 'tienen todo puesto', 'var(--success)', "UI.vacEst='ok';pintar()")}
+      ${cifra(claves.some(topeDe) ? diasExc : '—', claves.some(topeDe) ? `día${diasExc===1?'':'s'} por encima del máximo` : 'sin máximo fijado', diasExc ? 'var(--danger)' : 'var(--success)', '')}
+    </div>
+    <div class="vres">${lista}<div class="vres-lado">${excHTML}${topes}</div></div>
+    ${claves.map(k=>ocupacionHTML(k, y)).join('')}`;
+}
+/* ocupación del año de un producto y departamento: un renglón por mes, un cuadro por día con cuántos están de vacaciones */
+function ocupacionHTML(k, y){
+  const a = ocupacion(y)[k]; if(!a) return '';
+  const tp = topeDe(k), mx = Math.max(1, ...a), hoy = hoyIso();
+  const meses = MESES_L.map((nm, m)=>{ const p = `${y}-${String(m+1).padStart(2,'0')}-01`, dn = new Date(Date.UTC(y, m+1, 0)).getUTCDate();
+    return `<div class="voc-f"><button class="voc-m" onclick="irDia('${p}')">${MESES[m]}</button>${Array.from({length:31},(_,i)=>{ if(i>=dn) return '<span class="voc-d no"></span>';
+      const d = sumaDias(p, i), v = a[idxDia(d)], cls = tp && v>tp ? ' sobre' : tp && v===tp ? ' lleno' : '';
+      return `<span class="voc-d${cls}${diaSem(d)>=5?' fin':''}${d===hoy?' hoy':''}" style="--o:${v? (0.18 + 0.82*v/mx).toFixed(2) : 0}" title="${fmt(d)}: ${v} de vacaciones${tp?` (máx. ${tp})`:''}" onclick="irDia('${d}')">${v||''}</span>`; }).join('')}</div>`; }).join('');
+  return `<div class="voc"><div class="voc-cab"><h3>Vacaciones por día · ${esc(orgClaveTxt(k))}</h3><span class="muted">${tp?`Máximo ${tp} a la vez · <span class="voc-ley sobre"></span> se pasa · <span class="voc-ley lleno"></span> en el máximo`:'Sin máximo fijado'} · pincha un día para verlo en el cuadrante</span></div>
+    <div class="voc-g"><div class="voc-f voc-num"><span class="voc-m"></span>${Array.from({length:31},(_,i)=>`<span>${i+1}</span>`).join('')}</div>${meses}</div></div>`;
 }
 
 /* ---------- buscador de trabajador: se escribe y sale la lista filtrada por nombre ---------- */
@@ -2857,20 +3049,25 @@ function vacDepartamento(ts, y){
   const meses = []; dias.forEach(d=>{ const m = Number(d.slice(5,7))-1; if(!meses.length || meses[meses.length-1].m!==m) meses.push({m, n:0}); meses[meses.length-1].n++; });
   const celda = (t, d) => { const c = diaDe(t, d); if(c==null) return `<td class="c-nd${cls(d)}" data-t="${t.id}" data-d="${d}"></td>`; const e = estDia(c);
     const mv = movidoA(t, d);
-    return `<td class="${e.cls}${cls(d)}${mv?' mov':''}" data-t="${t.id}" data-d="${d}"${conTexto?` title="${fCorto(d)}: ${e.nombre}${mv?` (desprogramado del ${fCorto(mv.de)})`:''}"`:''}>${conTexto?e.txt:''}</td>`; };
+    const tp = topeDe(orgClave(t)), ov = tp ? ocupDia(t, d) : 0, ll = tp && (COD_VAC.has(c) ? ov>tp : (c==='T' && ov>=tp));
+    return `<td class="${e.cls}${cls(d)}${mv?' mov':''}${ll?' lleno':''}" data-t="${t.id}" data-d="${d}"${conTexto?` title="${fCorto(d)}: ${e.nombre}${mv?` (desprogramado del ${fCorto(mv.de)})`:''}"`:''}>${conTexto?e.txt:''}</td>`; };
   const fila = t => { const n = cuentasDe(t, y), h = (n.H||0)+(n.V||0)+(n.VAC||0);
     return `<tr><th scope="row" onclick="UI.vacTab='trab';UI.vacTrab='${t.id}';pintar()" title="Ver su calendario"><span class="vn">${esc(t.nombre)}</span>
-      <span class="vs">${t.contrato==='discontinuo'?'FD · ':''}${tieneRot(t, y) ? `H ${h} de ${vacDe(t)}${desprogDe(t, y).length?` · D ${desprogDe(t, y).length}/${DESPROG}`:''}` : 'sin rotación'}</span></th>${dias.map(d=>celda(t, d)).join('')}</tr>`; };
+      ${barraVac(t, y)}</th>${dias.map(d=>celda(t, d)).join('')}</tr>`; };
+  const oc = ocupacion(y), claves = [...new Set(ts.filter(t=>tieneRot(t, y)).map(orgClave))].filter(topeDe);
+  const sobre = d => claves.some(k=>(oc[k]?.[idxDia(d)]||0) > topeDe(k));
+  const cuentaOrg = k => dias.map(d=>{ const v = oc[k]?.[idxDia(d)]||0, tp = topeDe(k); return `<td class="cnt${cls(d)}${v>tp?' sobre':v===tp?' lleno':''}${v?'':' cero'}" title="${fCorto(d)}: ${v} de ${tp}">${conTexto||v?v:''}</td>`; }).join('');
   const cuenta = (pred) => dias.map(d=>{ const k = ts.filter(t=>pred(diaDe(t, d))).length; return `<td class="cnt${cls(d)}${k?'':' cero'}">${conTexto||k?k:''}</td>`; }).join('');
   const nav = zoom==='anio' ? '' : `<div class="anio vmes"><button onclick="UI.vacMes=${Math.max(0, desdeM-nm)};pintar()" aria-label="Anterior" ${desdeM===0?'disabled':''}>‹</button><b>${nm===1?MESES_L[desdeM]:`${MESES[desdeM]} – ${MESES[desdeM+nm-1]}`}</b><button onclick="UI.vacMes=${Math.min(12-nm, desdeM+nm)};pintar()" aria-label="Siguiente" ${desdeM+nm>=12?'disabled':''}>›</button></div>`;
   setTimeout(()=>{ const c = document.querySelector('.vgrid-scroll'), h = c?.querySelector('th.hoy'); if(c && h && zoom==='anio') c.scrollLeft = Math.max(0, h.offsetLeft - c.clientWidth/2); }, 0);
   return `<div class="vbarra"><div class="seg" role="group" aria-label="Cuánto se ve"><button class="${zoom==='mes'?'on':''}" onclick="UI.vacZoom='mes';UI.vacMes=${desdeM};pintar()">Un mes</button><button class="${zoom==='tri'?'on':''}" onclick="UI.vacZoom='tri';UI.vacMes=${desdeM};pintar()">Tres meses</button><button class="${zoom==='anio'?'on':''}" onclick="UI.vacZoom='anio';pintar()">El año</button></div>${nav}
-      <span class="muted" style="font-size:13.5px">${ts.length} trabajador${ts.length===1?'':'es'} · pulsa un nombre para ver su calendario</span></div>
+      <span class="muted" style="font-size:13.5px">${ts.length} trabajador${ts.length===1?'':'es'} · pulsa un nombre para ver su calendario</span>
+      ${claves.length ? '' : `<button class="enlace" onclick="UI.vacTab='res';pintar()">Fijar el máximo de vacaciones a la vez</button>`}</div>
     <div class="vgrid-scroll"><table class="vgrid z-${zoom}">
       <thead><tr><th class="esq" rowspan="2">Trabajador</th>${meses.map(x=>`<th class="mes" colspan="${x.n}">${zoom==='anio'&&x.n<20?MESES[x.m]:MESES_L[x.m]}</th>`).join('')}</tr>
-        <tr>${dias.map(d=>`<th class="dia${cls(d)}">${conTexto?`<small>${DIAS_SEM[diaSem(d)]}</small>${Number(d.slice(8))}`:''}</th>`).join('')}</tr></thead>
+        <tr>${dias.map(d=>`<th class="dia${cls(d)}${sobre(d)?' sobre':''}"${sobre(d)?' title="Algún departamento pasa de su máximo de vacaciones"':''}>${conTexto?`<small>${DIAS_SEM[diaSem(d)]}</small>${Number(d.slice(8))}`:''}</th>`).join('')}</tr></thead>
       ${nombres.map(g=>`<tbody><tr class="grp"><th>${grpTxt(g)}</th><td colspan="${dias.length}"></td></tr>${grupos[g].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(fila).join('')}</tbody>`).join('')}
-      <tfoot><tr><th>De vacaciones</th>${cuenta(c=>c && COD_VAC.has(c))}</tr><tr><th>Trabajan</th>${cuenta(c=>c==='T')}</tr></tfoot>
+      <tfoot><tr><th>De vacaciones</th>${cuenta(c=>c && COD_VAC.has(c))}</tr>${claves.map(k=>`<tr class="ftope"><th>${esc(orgClaveTxt(k))} <small>máx. ${topeDe(k)}</small></th>${cuentaOrg(k)}</tr>`).join('')}<tr><th>Trabajan</th>${cuenta(c=>c==='T')}</tr></tfoot>
     </table></div>`;
 }
 
@@ -2885,7 +3082,8 @@ function vacTrabajador(lista, t, y, filtros=''){
     return `<div class="vmesc"><div class="vmes-cab"><b>${MESES_L[m]}</b>${hm?`<span class="c-h">${hm} H</span>`:''}</div>
       <div class="vcal">${DIAS_SEM.map(x=>`<span class="ds">${x}</span>`).join('')}${'<span></span>'.repeat(diaSem(p))}
       ${ds.map(d=>{ const c = diaDe(t, d), e = c==null ? DIA_EST['?'] : estDia(c);
-        const mv = movidoA(t, d); return `<span class="vd ${e.cls}${e.txt?'':' sin'}${diaSem(d)>=5?' fin':''}${d===hoy?' hoy':''}${mv?' mov':''}" data-t="${t.id}" data-d="${d}" title="${fCorto(d)}: ${e.nombre}${mv?` (desprogramado del ${fCorto(mv.de)})`:''}"><i>${Number(d.slice(8))}</i>${e.txt}</span>`; }).join('')}</div></div>`; };
+        const mv = movidoA(t, d), tp = topeDe(orgClave(t)), ov = tp && c ? ocupDia(t, d) : 0, ll = tp && c && (COD_VAC.has(c) ? ov>tp : (c==='T' && ov>=tp));
+        return `<span class="vd ${e.cls}${e.txt?'':' sin'}${diaSem(d)>=5?' fin':''}${d===hoy?' hoy':''}${mv?' mov':''}${ll?' lleno':''}" data-t="${t.id}" data-d="${d}" title="${fCorto(d)}: ${e.nombre}${mv?` (desprogramado del ${fCorto(mv.de)})`:''}${ll?` · ya hay ${ov} de vacaciones (máx. ${tp})`:''}"><i>${Number(d.slice(8))}</i>${e.txt}</span>`; }).join('')}</div></div>`; };
   return `<div class="vtrab"><aside class="vlado">${filtros}
     <div class="vbarra vcab">
       <div class="vsel"><button class="btn" onclick="UI.vacTrab='${lista[(i-1+lista.length)%lista.length].id}';pintar()" aria-label="Anterior" title="Anterior">‹</button>
@@ -2893,25 +3091,29 @@ function vacTrabajador(lista, t, y, filtros=''){
         <button class="btn" onclick="UI.vacTrab='${lista[(i+1)%lista.length].id}';pintar()" aria-label="Siguiente" title="Siguiente">›</button></div>
       <span class="vquien"><span class="chip ${t.contrato}">${CONTRATOS[t.contrato].corto}</span> ${negocioChip(t)} ${t.depto?esc(t.depto):''}${t.grupo?` · ${esc(t.grupo)}`:''}${t.num?` · Nº ${esc(t.num)}`:''}</span>
       <button class="btn" onclick="abrirFicha('${t.id}')">Abrir ficha</button></div>
+    <div class="vprog">
+      <div class="vprog-cab"><b>Vacaciones de ${y}</b>${tieneRot(t, y) ? `<span class="vprog-est ${estadoVac(t, y)}">${estadoVac(t, y)==='ok'?'Todo puesto':estadoVac(t, y)==='falta'?`Le faltan ${vacDe(t)-h} días`:`Tiene ${h-vacDe(t)} de más`}</span>` : ''}</div>
+      ${barraVac(t, y, true)}
+      <div class="vprog-dsp"><span>Desprogramaciones</span><span class="vdsp">${Array.from({length:DESPROG},(_,k)=>`<i class="${k<desprogDe(t, y).length?'on':''}"></i>`).join('')}</span><b>${desprogDe(t, y).length} de ${DESPROG}</b>${desprogDe(t, y).length ? `<button type="button" class="enlace" onclick="abrirDesprogs('${t.id}',${y})">Modificar</button>` : ''}</div>
+    </div>
+    <div class="vtramos">
+      <div><b>Vacaciones asignadas</b>${vacs.length ? vacs.map(p=>`<span class="tramo c-h">${tramoTxt(p)} <em>${p.h} H</em></span>`).join('') : '<span class="muted">Ninguna en la rotación</span>'}</div>
+      ${desprogDe(t, y).length ? `<div><b>Desprogramaciones</b>${desprogDe(t, y).map((m,k)=>`<span class="tramo c-desp">${fCorto(m.de)} → ${fCorto(m.a)}</span>`).join('')}<button type="button" class="btn" onclick="abrirDesprogs('${t.id}',${y})">Modificar desprogramaciones</button></div>` : ''}
+      ${t.contrato==='discontinuo' ? `<div><b>Inactividad</b>${inas.length ? inas.map(p=>`<span class="tramo c-ina">${tramoTxt(p)} <em>${diasTramo(p)} días</em></span>`).join('') : '<span class="muted">Sin periodos</span>'}</div>` : ''}
+    </div>
+    <details class="vmas"><summary>Cuentas del año (D.T., R, F, horas…)</summary>
     <div class="vdatos">
       ${dato('Horas a realizar', r ? entre(r.min, r.max) : '—', diasBaja(t, y) ? `con ${diasBaja(t, y)} días de baja` : '')}
       ${dato('Horas realizadas', nh(hechasDe(t, y))+' h', `${semanasDe(t, y).length} semanas importadas`)}
       ${dato('D.T.', n.T||0, 'días de trabajo')}
-      ${dato('H', `${h} de ${vacDe(t)}`, 'días de vacaciones', h!==vacDe(t) ? 'aviso-v' : 'ok-v')}
       ${dato('R', n.R||0, 'descansos')}
       ${dato('F', n.F||0, 'festivos')}
       ${dato('X', n.X||0, 'festivos de empresa')}
       ${dato('AJ', n.AJ||0, 'ajustes de jornada')}
       ${dato('PR · PNR', `${n.PR||0} · ${n.PNR||0}`, 'permisos')}
-      ${dato('Desprog.', `${desprogDe(t, y).length} de ${DESPROG}`, 'vacaciones movidas', desprogDe(t, y).length>DESPROG ? 'aviso-v' : '')}
       ${t.contrato==='discontinuo' ? dato('Inactividad', `${n.INA||0} días`, n.INA<MIN_INACTIVO ? `mínimo ${MIN_INACTIVO}` : '', n.INA<MIN_INACTIVO ? 'aviso-v' : '') : ''}
       ${n.B ? dato('Baja', `${n.B} días`, '') : ''}
-    </div>
-    <div class="vtramos">
-      ${desprogDe(t, y).length ? `<div><b>Desprogramaciones</b>${desprogDe(t, y).map((m,k)=>`<span class="tramo c-desp">${fCorto(m.de)} → ${fCorto(m.a)}</span>`).join('')}<button type="button" class="btn" onclick="abrirDesprogs('${t.id}',${y})">Modificar desprogramaciones</button></div>` : ''}
-      <div><b>Vacaciones asignadas</b>${vacs.length ? vacs.map(p=>`<span class="tramo c-h">${tramoTxt(p)} <em>${p.h} H</em></span>`).join('') : '<span class="muted">Ninguna en la rotación</span>'}</div>
-      ${t.contrato==='discontinuo' ? `<div><b>Inactividad</b>${inas.length ? inas.map(p=>`<span class="tramo c-ina">${tramoTxt(p)} <em>${diasTramo(p)} días</em></span>`).join('') : '<span class="muted">Sin periodos</span>'}</div>` : ''}
-    </div>
+    </div></details>
     ${tieneRot(t, y) ? '' : `<p class="aviso-suave" style="margin:0 0 12px">No tiene rotación de ${y}${t.contrato==='discontinuo'?': solo se ve su inactividad':''}. Impórtala con «Importar rotaciones» para ver sus días y sus vacaciones.</p>`}
     </aside><div class="vder"><div class="vmeses">${MESES_L.map((_,m)=>mes(m)).join('')}</div>
     <p class="muted nota">Los días libres están sujetos a modificaciones por necesidades de la operativa.</p></div></div>`;
@@ -2988,7 +3190,9 @@ function abrirMenuDia(){
         return `<div class="mdia-desp mdia-desp-mod"><b>Desprogramación</b>: esta vacación venía del ${fCorto(m.de)}.<span><button type="button" class="btn" onclick="cambiarDesprog('${t.id}',${yy},${kk})">Cambiar el día</button><button type="button" class="btn" onclick="cerrarMenuDia();quitarDesprog('${t.id}',${yy},${kk})">Deshacer</button></span></div>`; })()
       : a===b && COD_VAC.has(codigoDia(t, a)||'') ? `<button type="button" class="mdia-desp" onclick="empezarDesprog()"><b>Desprogramar</b>: pasar este día de vacaciones a otra fecha <small>${desprogDe(t, Number(a.slice(0,4))).length} de ${DESPROG} usadas</small></button>` : ''}
     <div class="mdia-ops">${OPS_DIA.map(([k,txt,cls],i)=>`<button type="button" class="${i<2?'grande':''}" onclick="aplicarDia('${k}')"${k==='H'&&!trab?' disabled title="Ningún día de trabajo en lo elegido"':''}><i class="${cls}">${k==='-H'?'—':k==='T'?'':k}</i>${txt}${k==='H'&&trab<n?` <small>${trab ? `${trab} día${trab===1?'':'s'}` : 'no se puede'}</small>`:''}</button>`).join('')}</div>
-    <p class="mdia-pie">Lleva <b>${h} de ${vacDe(t)}</b> días de vacaciones. Las vacaciones solo van en días de trabajo: ni descansos, ni festivos${t.contrato==='discontinuo'?', ni inactividad':''}. ${SEL.tactil?'Toca':'Pincha'} otro día suyo para alargar${SEL.tactil?'':', o arrastra'}.</p>`;
+    ${(()=>{ const tp = topeDe(orgClave(t)); if(!tp) return ''; const llenos = ds.filter(d=>admiteVac(t, d, codigoDia(t, d)) && ocupDia(t, d)>=tp);
+      return llenos.length ? `<p class="mdia-tope">Ya hay ${tp} o más de vacaciones en ${esc(orgClaveTxt(orgClave(t)))} ${llenos.length===1?`el ${fCorto(llenos[0])}`:`en ${llenos.length} de estos días (${fCorto(llenos[0])}…)`}: el máximo es ${tp}.</p>` : ''; })()}
+    <p class="mdia-pie">Lleva <b>${h} de ${vacDe(t)}</b> días de vacaciones${h<vacDe(t)?` (le faltan ${vacDe(t)-h})`:h>vacDe(t)?` (${h-vacDe(t)} de más)`:''}. Las vacaciones solo van en días de trabajo: ni descansos, ni festivos${t.contrato==='discontinuo'?', ni inactividad':''}. ${SEL.tactil?'Toca':'Pincha'} otro día suyo para alargar${SEL.tactil?'':', o arrastra'}.</p>`;
   const nuevo = !m.parentNode; if(nuevo) document.body.appendChild(m);
   /* el clic que sigue al toque no debe pulsar un botón del menú que acaba de salir debajo del dedo */
   m.style.pointerEvents = 'none'; clearTimeout(m._t); m._t = setTimeout(()=>{ m.style.pointerEvents = ''; }, 400);
