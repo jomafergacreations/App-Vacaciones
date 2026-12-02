@@ -1,7 +1,7 @@
 {
-  "version": "10.49.0",
+  "version": "10.50.0",
   "fecha": "2026-12-02",
   "novedades": [
-    "Cupos por fechas: máximos del departamento y de cada grupo en las fechas que marques"
+    "Cupos: grupos, supervisores y el cupo de cada grupo por fechas en el calendario"
   ]
 }

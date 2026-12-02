@@ -840,6 +840,17 @@ html.oscuro .t4{--tc:#B69CF7;--tf:#2A2238}
 .cpd.en{background:var(--tf);color:var(--tc);font-weight:600;border-radius:0} .cpd.en.ini{border-radius:4px 0 0 4px} .cpd.en.fin{border-radius:0 4px 4px 0} .cpd.en.ini.fin{border-radius:4px}
 .cpd.en.act{box-shadow:inset 0 -2px 0 var(--tc)}
 .cup-reglas{display:flex;flex-direction:column;gap:6px;padding-top:12px;margin-top:4px;border-top:1px solid var(--fino)} .cup-reglas>b{font-size:13px}
+.cpg{border-top:1px solid var(--fino);padding:2px 0} .cpg>summary{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;padding:8px 0;cursor:pointer;font-size:13.5px}
+.cpg>summary span{color:var(--gris);font-size:12.5px} .cpg>summary small{margin-left:auto;font-size:12px;color:var(--primary)}
+.cpg-f{display:grid;grid-template-columns:1fr 150px auto;gap:10px;align-items:center;padding:5px 0 5px 14px;border-top:1px dashed var(--fino);font-size:13px}
+.cpg-f select{min-height:30px;font-size:13px} label.cpg-sup{display:flex;flex-direction:row;align-items:center;gap:6px;font-size:12.5px;white-space:nowrap;margin:0} .cpg-sup input{width:auto;min-height:0;margin:0}
+.cpg .muted{font-size:12.5px;margin:4px 0 8px 14px} .enlace.cpg-quitar{font-size:12.5px;margin:4px 0 8px 14px;color:var(--mal)}
+.cpg-nuevo{display:flex;gap:8px;margin-top:8px} .cpg-nuevo input{flex:1}
+.cup-amb{flex-wrap:wrap;max-width:100%;margin-bottom:4px}
+.cup-resto{border-top:0;background:var(--surface-2);border-radius:var(--radius);padding:10px 12px}
+.cup-pf{align-items:center;padding:8px 10px;border-left:4px solid var(--tc);border-radius:0 var(--radius) var(--radius) 0;margin-top:6px;border-top:0;background:var(--surface)}
+.cup-pf.act{background:var(--tf)} .cup-pf-fe{display:flex;align-items:center;gap:6px;flex-wrap:wrap} .cup-pf-fe input{min-height:32px;width:150px}
+@media (max-width:640px){ .cpg-f{grid-template-columns:1fr auto;padding-left:6px} .cpg-f .cpg-n{grid-column:1/-1} .cup-pf{flex-wrap:wrap} .cpg>summary small{margin-left:0} }
 .cup-chips{display:flex;flex-wrap:wrap;gap:6px}
 .cup-chip{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:6px 11px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface);color:var(--text);font:inherit;text-align:left;cursor:pointer}
 .cup-chip b{font-size:13px} .cup-chip small{font-size:11.5px;color:var(--gris)}
@@ -1456,9 +1467,15 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.49.0';
+const APP_VERSION = '10.50.0';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
+  '10.50.0': [
+    { titulo:'Grupos y supervisores en los cupos', donde:'Vacaciones › Resumen › Configurar cupos',
+      texto:'Arriba ves cada grupo con su gente. Al desplegarlo eliges en qué grupo está cada persona y marcas quién es supervisor. Los que aún no tienen grupo salen en «Sin grupo». Puedes crear grupos nuevos y quitar los que sobren.' },
+    { titulo:'Cupo de cada grupo en el calendario', donde:'Vacaciones › Resumen › Configurar cupos › Cupos',
+      texto:'Elige «Todo el departamento» o un grupo. Para cada uno pones el cupo del resto del año (a la vez y, en los grupos, cuántos supervisores) y, en el calendario, las fechas en que cambia: pincha el primer día y luego el último, y ponle su máximo en la lista de debajo. Con «Poner este mismo cupo a los demás grupos» lo copias. Lo que tenías configurado se ha pasado a cada grupo.' },
+  ],
   '10.49.0': [
     { titulo:'Cupos por fechas', donde:'Vacaciones › Resumen › Configurar cupos',
       texto:'Todos los máximos van ahora por fechas. En el calendario marcas unas fechas (pincha el primer día y luego el último) y les pones sus propios máximos: el del departamento, el de cada grupo, los supervisores y los grupos que sean distintos. Los días que no están en ninguna fecha siguen las reglas de «Resto del año». Cada fecha sale en el calendario con su color.' },
@@ -1992,19 +2009,27 @@ function normalizar(d){
     horas: Object.fromEntries(Object.entries(t.horas && typeof t.horas==='object' ? t.horas : {}).filter(([k,v])=>/^\d{4}-\d{2}-\d{2}$/.test(k) && typeof v==='number' && isFinite(v)).map(([k,v])=>[lunesDe(k), v])) }));
   const ids = new Set(d.trabajadores.map(t=>t.id));
   const nCupo = v => Number.isInteger(v) && v>=0 ? v : null, iso = v => /^\d{4}-\d{2}-\d{2}$/.test(v||'') ? v : '';
-  const grpC = o => Object.fromEntries(Object.entries(o && typeof o==='object' ? o : {}).map(([g,x])=>[g, { max: nCupo(x?.max) || null, sup: nCupo(x?.sup) }]).filter(([,x])=>x.max!=null || x.sup!=null));
+  /* cupos: { dep:{max, tramos}, grupos:{g:{max, sup, tramos}} }. Hasta la 10.49 había un cupo general de grupo, grupos distintos,
+     fechas con todas las reglas (tramos) o periodos restringidos y el máximo del departamento en topesVac: se pasa todo a lo de ahora */
+  const nul = v => v==null || v==='', trC = (a, f) => (Array.isArray(a) ? a : []).map(x=>({ desde:iso(x?.desde), hasta:iso(x?.hasta), ...f(x||{}) })).filter(p=>p.desde && p.hasta && p.desde<=p.hasta).sort((a,b)=>a.desde.localeCompare(b.desde));
+  const topes = d.topesVac && typeof d.topesVac==='object' ? d.topesVac : {};
   d.cupos = Object.fromEntries(Object.entries(d.cupos && typeof d.cupos==='object' ? d.cupos : {}).filter(([k])=>k.includes('|')).map(([k,c])=>{
-    const base = { max: nCupo(c?.max) || null, sup: nCupo(c?.sup), grupos: grpC(c?.grupos) };
-    /* hasta la 10.48 eran «periodos restringidos» con solo el máximo del departamento: pasan a fechas con las reglas del resto del año y ese máximo */
-    const tr = Array.isArray(c?.tramos) ? c.tramos.map(x=>({ desde:iso(x?.desde), hasta:iso(x?.hasta), dep: nCupo(x?.dep) || null, max: nCupo(x?.max) || null, sup: nCupo(x?.sup), grupos: grpC(x?.grupos) }))
-      : (Array.isArray(c?.periodos) ? c.periodos : []).map(x=>({ desde:iso(x?.desde), hasta:iso(x?.hasta), dep: nCupo(x?.max) || 1, max: base.max, sup: base.sup, grupos: { ...base.grupos } }));
-    return [k, { ...base, tramos: tr.filter(p=>p.desde && p.hasta && p.desde<=p.hasta).sort((a,b)=>a.desde.localeCompare(b.desde)) }]; }));
+    c = c || {};
+    if(c.dep && typeof c.dep==='object') return [k, { dep:{ max: nCupo(c.dep.max) || null, tramos: trC(c.dep.tramos, x=>({ max: nCupo(x.max) || null })) },
+      grupos: Object.fromEntries(Object.entries(c.grupos && typeof c.grupos==='object' ? c.grupos : {}).filter(([g])=>String(g).trim()).map(([g,x])=>[g, { max: nCupo(x?.max) || null, sup: nCupo(x?.sup), tramos: trC(x?.tramos, y=>({ max: nCupo(y.max) || null, sup: nCupo(y.sup) })) }])) }];
+    const viejos = Array.isArray(c.tramos) ? c.tramos : (Array.isArray(c.periodos) ? c.periodos : []).map(x=>({ desde:x?.desde, hasta:x?.hasta, dep:x?.max, max:c.max, sup:c.sup, grupos:c.grupos }));
+    const gq = (src, g) => { const x = src?.grupos?.[g] || {}; return { max: nCupo(x.max) || nCupo(src?.max) || null, sup: !nul(x.sup) ? nCupo(x.sup) : nCupo(src?.sup) }; };
+    const nombres = new Set([...Object.keys(c.grupos||{}), ...viejos.flatMap(p=>Object.keys(p?.grupos||{})), ...d.trabajadores.filter(t=>`${t.negocio||''}|${t.depto||''}`===k && t.grupo).map(t=>t.grupo)]);
+    return [k, { dep:{ max: nCupo(topes[k]) || null, tramos: trC(viejos, x=>({ max: nCupo(x.dep) || null })).filter(p=>p.max) },
+      grupos: Object.fromEntries([...nombres].map(g=>{ const b = gq(c, g); return [g, { ...b, tramos: trC(viejos, x=>gq(x, g)).filter(p=>p.max!==b.max || p.sup!==b.sup) }]; })) }];
+  }));
+  Object.entries(topes).forEach(([k,v])=>{ if(k.includes('|') && Number.isInteger(v) && v>0 && !d.cupos[k]) d.cupos[k] = { dep:{ max:v, tramos:[] }, grupos:{} }; });
   const pz = d.puntos && typeof d.puntos==='object' ? d.puntos : {}, porAnio = (o, f) => Object.fromEntries(Object.entries(o && typeof o==='object' ? o : {}).filter(([y])=>/^\d{4}$/.test(y)).map(([y,v])=>[y, f(v)]).filter(([,v])=>v));
   d.puntos = { ref: Object.fromEntries(Object.entries(pz.ref && typeof pz.ref==='object' ? pz.ref : {}).filter(([k,v])=>k.includes('|') && Number.isInteger(v) && v>0)),
     ss: porAnio(pz.ss, v=>iso(v?.desde) && iso(v?.hasta) ? { desde:v.desde, hasta:v.hasta } : null),
     fest: porAnio(pz.fest, v=>Array.isArray(v) ? v.filter(f=>iso(f?.d)).map(f=>({ d:f.d, n:String(f.n||'Festivo') })) : null),
     puentes: porAnio(pz.puentes, v=>Array.isArray(v) ? v.filter(p=>iso(p?.desde) && iso(p?.hasta)).map(p=>({ desde:p.desde, hasta:p.hasta, n:String(p.n||'') })) : null) };
-  d.topesVac = Object.fromEntries(Object.entries(d.topesVac && typeof d.topesVac==='object' ? d.topesVac : {}).filter(([k,v])=>k.includes('|') && Number.isInteger(v) && v>0));
+  d.topesVac = {};
   d.alias = Object.fromEntries(Object.entries(d.alias && typeof d.alias==='object' ? d.alias : {}).filter(([k,id])=>ids.has(id)));
   return d;
 }
@@ -3223,39 +3248,36 @@ const ordenGrupo = (a, b) => (a==='Sin grupo') - (b==='Sin grupo') || a.localeCo
 /* ---------- estado de las vacaciones de cada uno y tope diario por producto y departamento ---------- */
 const orgClave = t => `${t.negocio||''}|${t.depto||''}`;
 const orgClaveTxt = k => { const [n, d] = k.split('|'); return [NEGOCIOS[n]?.nombre, d].filter(Boolean).join(' · ') || 'Sin producto ni departamento'; };
-const topeDe = k => { const v = S.topesVac?.[k]; return v>0 ? v : null; };
 /* ok: tiene puestas las que le tocan · falta · pasa · sin: no tiene rotación */
 function estadoVac(t, y){ const h = vacEnRot(t, y); if(h==null) return 'sin'; const v = vacDe(t); return h===v ? 'ok' : h<v ? 'falta' : 'pasa'; }
 const EST_VAC = { ok:'Todo puesto', falta:'Le faltan días', pasa:'Se pasa', sin:'Sin rotación' };
 /* ---------- cupos: quién puede estar de vacaciones a la vez ----------
-   Las reglas van por fechas. Cada departamento tiene:
-   · reglas del resto del año: S.topesVac[k] (máximo del departamento), S.cupos[k].max / .sup (cupo de cada grupo)
-     y S.cupos[k].grupos[g] (grupos con cupo distinto)
-   · fechas con reglas propias: S.cupos[k].tramos = [{desde, hasta, dep, max, sup, grupos}]; en esos días mandan
-     las suyas y no las del resto del año (vacío = sin límite). No se pisan entre sí.
-   max = cuántos del mismo grupo a la vez; sup = cuántos supervisores a la vez (0 = ninguno, null = sin límite) */
-const cuposDe = k => S.cupos?.[k] || {};
+   S.cupos[k] = { dep:{ max, tramos:[{desde, hasta, max}] },
+                  grupos:{ 'Grupo 1':{ max, sup, tramos:[{desde, hasta, max, sup}] } } }
+   · dep: cuántos a la vez en todo el departamento
+   · cada grupo: cuántos del grupo a la vez (max) y cuántos de ellos supervisores (sup; 0 = ninguno)
+   Fuera de sus fechas vale el del «resto del año»; dentro de unas fechas, el de esas fechas. Vacío = sin límite.
+   Quién está en cada grupo es t.grupo; quién es supervisor, t.rol = 'sup'. */
+const CUPO0 = { dep:{ max:null, tramos:[] }, grupos:{} };
+const cuposDe = k => S.cupos?.[k] || CUPO0;
+const topeDe = k => { const v = cuposDe(k).dep?.max; return v>0 ? v : null; };
 const esSup = t => t.rol==='sup';
 const nulo = v => v==null || v==='';
-const fechasCupo = k => (cuposDe(k).tramos||[]).filter(p=>p.desde && p.hasta);
-const tramoEn = (k, d) => d ? fechasCupo(k).find(p=>p.desde<=d && d<=p.hasta) || null : null;
-/* las reglas que valen un día (sin día: las del resto del año) */
-function reglaDe(k, d){
-  const c = cuposDe(k), p = tramoEn(k, d), r = p || { dep: topeDe(k), max: c.max, sup: c.sup, grupos: c.grupos };
-  return { dep: r.dep>0 ? r.dep : null, max: r.max>0 ? r.max : null, sup: nulo(r.sup) ? null : r.sup, grupos: r.grupos || {}, tramo: p };
-}
-function cupoGrupo(k, g, d){
-  if(!g) return { max:null, sup:null };
-  const r = reglaDe(k, d), p = r.grupos[g] || {};
-  return { max: p.max>0 ? p.max : r.max, sup: !nulo(p.sup) ? p.sup : r.sup };
-}
-const periodoEn = (k, d) => tramoEn(k, d);
+const tramoDe = (trs, d) => d ? (trs||[]).find(p=>p.desde<=d && d<=p.hasta) || null : null;
 /* máximo del departamento ese día */
-function maxDep(k, d){ const r = reglaDe(k, d); return r.dep ? { max: r.dep, per: r.tramo } : null; }
-const hayCupos = k => { const c = cuposDe(k); return !!(topeDe(k) || c.max || !nulo(c.sup) || Object.keys(c.grupos||{}).length || fechasCupo(k).length); };
-const reglaTxt = r => [r.dep ? `departamento máx. ${r.dep}` : '', r.max ? `grupo máx. ${r.max}` : '', !nulo(r.sup) ? (r.sup===0 ? 'sin supervisores' : `máx. ${r.sup} supervisor${r.sup===1?'':'es'}`) : ''].filter(Boolean).join(' · ') || 'sin límite';
-const cupoGenTxt = k => { const c = cuposDe(k); return [c.max ? `máx. ${c.max} a la vez` : '', !nulo(c.sup) ? (c.sup===0 ? 'sin supervisores' : `máx. ${c.sup} supervisor${c.sup===1?'':'es'}`) : ''].filter(Boolean).join(' · '); };
-const cupoTxt = (k, g, d) => { const c = cupoGrupo(k, g, d); return [c.max ? `máx. ${c.max} a la vez` : '', !nulo(c.sup) ? (c.sup===0 ? 'sin supervisores' : `máx. ${c.sup} supervisor${c.sup===1?'':'es'}`) : ''].filter(Boolean).join(' · '); };
+function maxDep(k, d){ const dp = cuposDe(k).dep || {}, p = tramoDe(dp.tramos, d), v = p ? p.max : dp.max; return v>0 ? { max:v, per:p } : null; }
+/* cupo de un grupo ese día (sin día: el del resto del año) */
+function cupoGrupo(k, g, d){
+  const x = g && cuposDe(k).grupos?.[g]; if(!x) return { max:null, sup:null, per:null };
+  const p = tramoDe(x.tramos, d), r = p || x;
+  return { max: r.max>0 ? r.max : null, sup: nulo(r.sup) ? null : r.sup, per:p };
+}
+const periodoEn = (k, d) => tramoDe(cuposDe(k).dep?.tramos, d);
+const hayCupos = k => { const c = cuposDe(k); return !!(c.dep?.max || c.dep?.tramos?.length || Object.values(c.grupos||{}).some(x=>x.max || !nulo(x.sup) || x.tramos?.length)); };
+const limTxt = (max, sup) => [max ? `máx. ${max} a la vez` : '', !nulo(sup) ? (sup===0 ? 'sin supervisores' : `máx. ${sup} supervisor${sup===1?'':'es'}`) : ''].filter(Boolean).join(' · ');
+const cupoTxt = (k, g, d) => { const c = cupoGrupo(k, g, d); return limTxt(c.max, c.sup); };
+/* grupos de un departamento: los configurados y los que tiene la gente */
+const gruposDe = k => [...new Set([...Object.keys(cuposDe(k).grupos||{}), ...S.trabajadores.filter(t=>orgClave(t)===k && t.grupo).map(t=>t.grupo)])].sort(ordenGrupo);
 /* cuántos están de vacaciones cada día, por departamento y por grupo (y cuántos de ellos son supervisores). Cuenta a todos, filtren o no */
 let _OCUP = { k:null, v:null };
 function ocupacion(y){
@@ -3303,63 +3325,81 @@ const excTxt = e => { const [t, g] = e.tipo.split('\u0001');
     : t==='g' ? `${g}: hasta ${e.max} a la vez (máx. ${e.lim})` : `${g}: ${e.max} supervisores a la vez (máx. ${e.lim})`; };
 /* ---------- configurar cupos ---------- */
 const cupoNum = v => { const s = String(v ?? '').trim(); if(s==='') return null; const n = Math.round(Number(s.replace(',','.'))); return Number.isFinite(n) && n>=0 ? n : null; };
-function cupoEdit(k){ S.cupos = { ...(S.cupos||{}) }; const c = S.cupos[k] = { max:null, sup:null, grupos:{}, tramos:[], ...(S.cupos[k]||{}) };
-  c.grupos = { ...c.grupos }; c.tramos = (c.tramos||[]).map(p=>({ ...p, grupos:{ ...(p.grupos||{}) } })); return c; }
-const repCupos = () => { guardar(); setTimeout(()=>{ pintar(); abrirCupos(UI.cuposK, true); }, 0); };
-/* ti: nº de las fechas (null o -1 = resto del año) */
-function ponerCupo(k, campo, v, g, ti){
-  const n = cupoNum(v), val = campo==='sup' ? n : (n>0 ? n : null), c = cupoEdit(k), p = ti!=null && ti>=0 ? c.tramos[ti] : null;
-  if(ti!=null && ti>=0 && !p) return;
-  if(g){ const gs = p ? p.grupos : c.grupos, x = { max:null, sup:null, ...(gs[g]||{}) }; x[campo] = val; if(x.max==null && x.sup==null) delete gs[g]; else gs[g] = x; }
-  else if(p) p[campo] = val;
-  else if(campo==='dep'){ S.topesVac = { ...(S.topesVac||{}) }; if(val) S.topesVac[k] = val; else delete S.topesVac[k]; }
-  else c[campo] = val;
-  repCupos();
+function cupoEdit(k){
+  S.cupos = { ...(S.cupos||{}) }; const o = cuposDe(k), cp = trs => (trs||[]).map(p=>({ ...p }));
+  return S.cupos[k] = { dep:{ max: o.dep?.max ?? null, tramos: cp(o.dep?.tramos) }, grupos: Object.fromEntries(Object.entries(o.grupos||{}).map(([g,x])=>[g, { max:x.max ?? null, sup:x.sup ?? null, tramos: cp(x.tramos) }])) };
 }
-function ponerTramo(k, ti, campo, v){
-  const c = cupoEdit(k), p = c.tramos[ti]; if(!p) return;
-  if(campo==='del'){ c.tramos.splice(ti, 1); UI.cupT = -1; repCupos(); return; }
+const ambito = (c, g) => g ? (c.grupos[g] || (c.grupos[g] = { max:null, sup:null, tramos:[] })) : c.dep;
+const repCupos = () => { guardar(); setTimeout(()=>{ pintar(); abrirCupos(UI.cuposK, true); }, 0); };
+/* g: '' = departamento; ti: nº de las fechas (-1 = resto del año) */
+function ponerCupo(k, g, ti, campo, v){
+  const n = cupoNum(v), c = cupoEdit(k), a = ambito(c, g), o = ti>=0 ? a.tramos[ti] : a; if(!o) return;
+  o[campo] = campo==='sup' ? n : (n>0 ? n : null); repCupos();
+}
+function ponerTramo(k, g, ti, campo, v){
+  const c = cupoEdit(k), a = ambito(c, g), p = a.tramos[ti]; if(!p) return;
+  if(campo==='del'){ a.tramos.splice(ti, 1); UI.cupT = -1; repCupos(); return; }
   if(!/^\d{4}-\d{2}-\d{2}$/.test(v||'')) return;
   const q = { ...p, [campo]: v }; if(q.hasta<q.desde) [q.desde, q.hasta] = [q.hasta, q.desde];
-  const solapa = c.tramos.find((x,i)=>i!==ti && x.desde<=q.hasta && q.desde<=x.hasta);
+  const solapa = a.tramos.find((x,i)=>i!==ti && x.desde<=q.hasta && q.desde<=x.hasta);
   if(solapa){ toast(`Se cruza con ${tramoTxt(solapa)}: cambia esas fechas antes`); abrirCupos(UI.cuposK, true); return; }
-  c.tramos[ti] = q; c.tramos.sort((a,b)=>a.desde.localeCompare(b.desde)); UI.cupT = c.tramos.indexOf(q); repCupos();
+  a.tramos[ti] = q; a.tramos.sort((x,z)=>x.desde.localeCompare(z.desde)); UI.cupT = a.tramos.indexOf(q); repCupos();
+}
+function ponerTope(k, v){ const c = cupoEdit(k), n = cupoNum(v); c.dep.max = n>0 ? n : null; guardar(); pintar(); toast(n>0 ? `Máximo de ${n} a la vez en ${orgClaveTxt(k)}` : `${orgClaveTxt(k)} sin máximo`); }
+/* personas y grupos */
+function ponerGrupoT(id, g){ const t = S.trabajadores.find(x=>x.id===id); if(!t) return; t.grupo = g; repCupos(); }
+function ponerSupT(id, on){ const t = S.trabajadores.find(x=>x.id===id); if(!t) return; t.rol = on ? 'sup' : ''; repCupos(); }
+function nuevoGrupo(k){
+  const i = $('#cupNuevo'), n = String(i?.value||'').trim().replace(/\s+/g,' '); if(!n) { i?.focus(); return; }
+  const c = cupoEdit(k); if(gruposDe(k).includes(n)){ toast(`Ya hay un grupo «${n}»`); return; }
+  c.grupos[n] = { max:null, sup:null, tramos:[] }; UI.cupG = n; UI.cupT = -1; repCupos();
+}
+function quitarGrupo(k, g){
+  const n = S.trabajadores.filter(t=>orgClave(t)===k && t.grupo===g).length;
+  if(!confirm(`¿Quitar el grupo «${g}»?${n?` Sus ${n} personas se quedan sin grupo.`:''} Su cupo se borra.`)) return;
+  const c = cupoEdit(k); delete c.grupos[g]; S.trabajadores.forEach(t=>{ if(orgClave(t)===k && t.grupo===g) t.grupo = ''; });
+  UI.cupG = ''; UI.cupT = -1; repCupos();
+}
+function copiarCupoGrupo(k, g){
+  const otros = gruposDe(k).filter(x=>x!==g); if(!otros.length) return;
+  if(!confirm(`¿Poner el cupo de «${g}» (resto del año y sus fechas) a ${otros.length===1?`«${otros[0]}»`:`los otros ${otros.length} grupos`}? Lo que tengan se sustituye.`)) return;
+  const c = cupoEdit(k), x = ambito(c, g); otros.forEach(o=>{ c.grupos[o] = { max:x.max, sup:x.sup, tramos:x.tramos.map(p=>({ ...p })) }; });
+  repCupos(); setTimeout(()=>toast('Cupo copiado'), 50);
 }
 /* departamentos que se están mirando: el producto y departamento elegidos o, si no, los de los filtros de Vacaciones */
 function clavesVista(){
   if(CTX.negocio && CTX.depto) return [`${CTX.negocio}|${CTX.depto}`];
   return [...new Set(S.trabajadores.filter(t=>(t.negocio||t.depto) && enCtx(t) && fpasa('vacProd', t.negocio) && fpasa('vacDep', t.depto)).map(orgClave))].sort((a,b)=>orgClaveTxt(a).localeCompare(orgClaveTxt(b),'es'));
 }
-/* calendario: un clic en unas fechas ya puestas las abre; fuera de ellas, primer día y último crean unas nuevas */
+/* calendario: un clic en unas fechas ya puestas las señala; fuera de ellas, primer día y último crean unas nuevas */
 function cupDia(k, d){
-  const sel = UI.cupSel;
-  if(!sel || sel.k!==k){
-    const i = (cuposDe(k).tramos||[]).findIndex(p=>p.desde<=d && d<=p.hasta);
-    if(i>=0){ UI.cupT = i; abrirCupos(UI.cuposK, true); setTimeout(()=>$('#capa .cup-ed')?.scrollIntoView({ behavior:'smooth', block:'nearest' }), 50); return; }
-    UI.cupSel = { k, a:d }; abrirCupos(UI.cuposK, true); return;
+  const g = UI.cupG || '', sel = UI.cupSel, a0 = g ? cuposDe(k).grupos?.[g] : cuposDe(k).dep;
+  if(!sel){
+    const i = (a0?.tramos||[]).findIndex(p=>p.desde<=d && d<=p.hasta);
+    if(i>=0){ UI.cupT = i; abrirCupos(UI.cuposK, true); setTimeout(()=>$('#capa .cup-pf.act')?.scrollIntoView({ behavior:'smooth', block:'nearest' }), 50); return; }
+    UI.cupSel = { a:d }; abrirCupos(UI.cuposK, true); return;
   }
   const [desde, hasta] = sel.a<=d ? [sel.a, d] : [d, sel.a]; UI.cupSel = null;
-  const c = cupoEdit(k), solapa = c.tramos.find(p=>p.desde<=hasta && desde<=p.hasta);
+  const c = cupoEdit(k), a = ambito(c, g), solapa = a.tramos.find(p=>p.desde<=hasta && desde<=p.hasta);
   if(solapa){ toast(`Se cruza con ${tramoTxt(solapa)}: elige otras fechas o cambia esas`); abrirCupos(UI.cuposK, true); return; }
-  const p = { desde, hasta, dep: topeDe(k), max: c.max ?? null, sup: c.sup ?? null, grupos: JSON.parse(JSON.stringify(c.grupos||{})) };
-  c.tramos.push(p); c.tramos.sort((a,b)=>a.desde.localeCompare(b.desde)); UI.cupT = c.tramos.indexOf(p);
-  guardar(); setTimeout(()=>{ pintar(); abrirCupos(UI.cuposK, true); $('#capa .cup-ed')?.scrollIntoView({ behavior:'smooth', block:'nearest' }); toast(`Fechas ${tramoTxt(p)} creadas: pon sus máximos debajo del calendario`); }, 0);
+  const p = g ? { desde, hasta, max: a.max ?? 1, sup: a.sup ?? null } : { desde, hasta, max: a.max ?? 1 };
+  a.tramos.push(p); a.tramos.sort((x,z)=>x.desde.localeCompare(z.desde)); UI.cupT = a.tramos.indexOf(p);
+  guardar(); setTimeout(()=>{ pintar(); abrirCupos(UI.cuposK, true); $('#capa .cup-pf.act')?.scrollIntoView({ behavior:'smooth', block:'nearest' }); toast(`Fechas ${tramoTxt(p)} creadas: pon su máximo en la lista de debajo`); }, 0);
 }
 const cupCancelar = () => { UI.cupSel = null; abrirCupos(UI.cuposK, true); };
 const cupAnio = n => { UI.cupY = (UI.cupY || S.anio) + n; UI.cupSel = null; abrirCupos(UI.cuposK, true); };
-const cupVer = i => { UI.cupT = i; UI.cupSel = null; abrirCupos(UI.cuposK, true); };
+const cupAmbito = g => { UI.cupG = g; UI.cupT = -1; UI.cupSel = null; abrirCupos(UI.cuposK, true); };
 const fechasTxt = p => p.desde===p.hasta ? fmt(p.desde) : `${fCorto(p.desde)} – ${fmt(p.hasta)}`;
-function cupCalHTML(k){
-  const y = UI.cupY || S.anio, sel = UI.cupSel?.k===k ? UI.cupSel.a : null, hoy = hoyIso();
-  const trs = (cuposDe(k).tramos||[]).map((p,i)=>({ ...p, i }));
-  const perDe = d => trs.find(p=>p.desde<=d && d<=p.hasta);
-  const oc = ocupacion(y)[k]?.tot || [];
+function cupCalHTML(k, g, trs){
+  const y = UI.cupY || S.anio, sel = UI.cupSel?.a || null, hoy = hoyIso();
+  const perDe = d => { const i = trs.findIndex(p=>p.desde<=d && d<=p.hasta); return i>=0 ? { ...trs[i], i } : null; };
+  const o = ocupacion(y)[k], oc = g ? o?.g[g]?.n || [] : o?.tot || [];
   const mes = m => { const p = `${y}-${String(m+1).padStart(2,'0')}-01`, dn = new Date(Date.UTC(y, m+1, 0)).getUTCDate();
     return `<div class="cpm"><b>${MESES_L[m]}</b><div class="cpm-d">${DIAS_SEM.map(x=>`<span class="ds">${x}</span>`).join('')}${'<span></span>'.repeat(diaSem(p))}${Array.from({length:dn},(_,i)=>{ const d = sumaDias(p, i), pr = perDe(d), v = oc[idxDia(d)] || 0;
-      return `<button type="button" class="cpd${pr?` en t${pr.i%5}`:''}${pr && pr.i===UI.cupT?' act':''}${pr && pr.desde===d?' ini':''}${pr && pr.hasta===d?' fin':''}${d===sel?' sel':''}${diaSem(d)>=5?' fs':''}${d===hoy?' hoy':''}" onclick="cupDia('${k}','${d}')" title="${fmt(d)}${pr?` · ${fechasTxt(pr)}: ${reglaTxt(reglaDe(k, d))}`:` · resto del año: ${reglaTxt(reglaDe(k))}`}${v?` · ${v} de vacaciones`:''}">${i+1}${v?'<i></i>':''}</button>`; }).join('')}</div></div>`; };
-  return `<div class="cup-per"><div class="cup-per-cab"><span><b>Calendario de ${y}</b><small class="muted">Cada color son unas fechas con sus propios máximos. Los días en blanco siguen las reglas del resto del año.</small></span>
+      return `<button type="button" class="cpd${pr?` en t${pr.i%5}`:''}${pr && pr.i===UI.cupT?' act':''}${pr && pr.desde===d?' ini':''}${pr && pr.hasta===d?' fin':''}${d===sel?' sel':''}${diaSem(d)>=5?' fs':''}${d===hoy?' hoy':''}" onclick="cupDia('${k}','${d}')" title="${fmt(d)}${pr?` · ${fechasTxt(pr)}: ${esc(limTxt(pr.max, g?pr.sup:null)) || 'sin límite'}`:' · resto del año'}${v?` · ${v} de vacaciones`:''}">${i+1}${v?'<i></i>':''}</button>`; }).join('')}</div></div>`; };
+  return `<div class="cup-per"><div class="cup-per-cab"><span><b>Fechas de ${y}</b></span>
       <span class="anio"><button type="button" onclick="cupAnio(-1)" aria-label="Año anterior">‹</button><b>${y}</b><button type="button" onclick="cupAnio(1)" aria-label="Año siguiente">›</button></span></div>
-    <div class="cup-ayuda${sel?' activa':''}">${sel ? `<span>Desde el <b>${fmt(sel)}</b>. Ahora pincha el último día.</span><button type="button" class="btn" onclick="cupCancelar()">Cancelar</button>` : '<span><b>Nuevas fechas:</b> pincha el primer día y luego el último. <b>Cambiar unas fechas:</b> pincha cualquier día de color. El punto verde marca los días que ya tienen a alguien de vacaciones.</span>'}</div>
+    <div class="cup-ayuda${sel?' activa':''}">${sel ? `<span>Desde el <b>${fmt(sel)}</b>. Ahora pincha el último día.</span><button type="button" class="btn" onclick="cupCancelar()">Cancelar</button>` : `<span>Para poner otro máximo en unas fechas, pincha el primer día y luego el último. Los días en blanco usan el del resto del año. El punto verde marca los días en que ya hay alguien ${g?'del grupo ':''}de vacaciones.</span>`}</div>
     <div class="cup-cal">${MESES_L.map((_, m)=>mes(m)).join('')}</div></div>`;
 }
 function abrirCupos(k, quieto){
@@ -3367,43 +3407,54 @@ function abrirCupos(k, quieto){
   const claves = k ? [k] : clavesVista();
   if(!claves.includes(UI.cupK)) UI.cupK = claves[0];
   const d0 = $('#capa .dlg'), sc = d0 ? d0.scrollTop : 0;
-  const inp = (val, on, ph, lab) => `<input type="number" min="0" step="1" inputmode="numeric" value="${val ?? ''}" placeholder="${ph}" onchange="${on}" aria-label="${lab}">`;
-  const sec = k => { const c = cuposDe(k), ts = S.trabajadores.filter(t=>orgClave(t)===k), trs = c.tramos || [];
+  const inp = (val, on, ph, lab, min=0) => `<input type="number" min="${min}" step="1" inputmode="numeric" value="${val ?? ''}" placeholder="${ph}" onchange="${on}" aria-label="${lab}">`;
+  const sec = k => {
+    const c = cuposDe(k), ts = S.trabajadores.filter(t=>orgClave(t)===k).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')), gs = gruposDe(k);
+    if(UI.cupG && !gs.includes(UI.cupG)) UI.cupG = '';
+    const g = UI.cupG || '', a = g ? (c.grupos?.[g] || { max:null, sup:null, tramos:[] }) : (c.dep || { max:null, tramos:[] }), trs = a.tramos || [];
     if(UI.cupT>=trs.length) UI.cupT = -1;
-    const ti = UI.cupT, p = ti>=0 ? trs[ti] : null;
-    const r = p ? { dep:p.dep, max:p.max, sup:p.sup, grupos:p.grupos||{} } : { dep:topeDe(k), max:c.max, sup:c.sup, grupos:c.grupos||{} };
-    const grupos = [...new Set(ts.map(t=>t.grupo).filter(Boolean))].sort(ordenGrupo), nG = Object.keys(r.grupos).length;
-    const a = `'${k}'`, t = ti>=0 ? ti : -1;
-    const chips = `<div class="cup-chips" role="tablist" aria-label="Fechas"><button type="button" role="tab" aria-selected="${ti<0}" class="cup-chip${ti<0?' on':''}" onclick="cupVer(-1)"><b>Resto del año</b><small>${esc(reglaTxt(reglaDe(k)))}</small></button>
-      ${trs.map((x,i)=>`<button type="button" role="tab" aria-selected="${ti===i}" class="cup-chip t${i%5}${ti===i?' on':''}" onclick="cupVer(${i})"><b>${fechasTxt(x)}</b><small>${esc(reglaTxt(reglaDe(k, x.desde)))}</small></button>`).join('')}</div>`;
-    const ed = `<div class="cup-ed${p?` t${ti%5}`:''}">
-      <div class="cup-ed-cab">${p ? `<div class="cup-ed-f"><b>Fechas</b><label>Desde<input type="date" value="${p.desde}" onchange="ponerTramo(${a},${ti},'desde',this.value)"></label><label>Hasta<input type="date" value="${p.hasta}" onchange="ponerTramo(${a},${ti},'hasta',this.value)"></label><small>${diasTramo(p)} días</small></div><button type="button" class="btn peligro" onclick="ponerTramo(${a},${ti},'del')">Quitar estas fechas</button>`
-        : `<div><b>Resto del año</b><small>Todos los días que no están en ninguna de tus fechas.</small></div>`}</div>
-      <div class="cup-fila"><span><b>Máximo del departamento</b><small>Cuántos a la vez en todo el departamento, sea del grupo que sea</small></span>${inp(r.dep, `ponerCupo(${a},'dep',this.value,'',${t})`, 'Sin máximo', 'Máximo del departamento')}</div>
-      <div class="cup-fila"><span><b>Cupo de cada grupo</b><small>Cuántos del mismo grupo a la vez, y cuántos de ellos supervisores</small></span>
-        <span class="cup-dos"><label>A la vez${inp(r.max, `ponerCupo(${a},'max',this.value,'',${t})`, 'Sin límite', 'Máximo a la vez por grupo')}</label><label>Supervisores${inp(r.sup, `ponerCupo(${a},'sup',this.value,'',${t})`, 'Sin límite', 'Supervisores a la vez por grupo')}</label></span></div>
-      ${grupos.length ? `<details class="cup-grupos"${nG?' open':''}><summary>Grupos con un cupo distinto${nG?` (${nG})`:''}</summary>
-        <p class="muted">Déjalo vacío para usar el de cada grupo de arriba.</p>
-        ${grupos.map(g=>{ const x = r.grupos[g] || {}, n = ts.filter(t=>t.grupo===g), ns = n.filter(esSup).length;
-          return `<div class="cup-fila"><span><b>${esc(g)}</b><small>${n.length} personas${ns?` · ${ns} supervisor${ns===1?'':'es'}`:''}</small></span><span class="cup-dos"><label>A la vez${inp(x.max, `ponerCupo(${a},'max',this.value,'${esc(g)}',${t})`, r.max ?? '—', `Máximo a la vez en ${esc(g)}`)}</label><label>Supervisores${inp(x.sup, `ponerCupo(${a},'sup',this.value,'${esc(g)}',${t})`, r.sup ?? '—', `Supervisores a la vez en ${esc(g)}`)}</label></span></div>`; }).join('')}</details>`
-        : '<p class="muted" style="margin:4px 0 0">Nadie tiene grupo de rotación (se apunta al importar la rotación o en la ficha).</p>'}
-    </div>`;
-    return `<section class="cup-sec"><h3>${esc(orgClaveTxt(k))} <small class="muted">${ts.length} personas · ${ts.filter(esSup).length} supervisor${ts.filter(esSup).length===1?'':'es'}</small></h3>
-      ${cupCalHTML(k)}<div class="cup-reglas"><b>Máximos de…</b>${chips}</div>${ed}</section>`; };
+    const K = `'${k}'`, G = `'${esc(g)}'`;
+    /* 1. personas y grupos */
+    const opsG = sel => `<option value=""${!sel?' selected':''}>Sin grupo</option>${gs.map(x=>`<option${x===sel?' selected':''}>${esc(x)}</option>`).join('')}`;
+    const fila = t => `<div class="cpg-f"><span class="cpg-n">${esc(t.nombre)}${t.contrato==='discontinuo'?' <span class="chip discontinuo">FD</span>':''}</span>
+      <select aria-label="Grupo de ${esc(t.nombre)}" onchange="ponerGrupoT('${t.id}',this.value)">${opsG(t.grupo)}</select>
+      <label class="cpg-sup"><input type="checkbox"${esSup(t)?' checked':''} onchange="ponerSupT('${t.id}',this.checked)"> Supervisor</label></div>`;
+    const bloque = (nom, lista, abierto) => { const ns = lista.filter(esSup).length;
+      return `<details class="cpg"${abierto?' open':''}><summary><b>${esc(nom)}</b><span>${lista.length} persona${lista.length===1?'':'s'}${ns?` · ${ns} supervisor${ns===1?'':'es'}`:''}</span>${nom!=='Sin grupo' ? `<small>${esc(cupoTxt(k, nom)) || 'sin cupo'}</small>` : ''}</summary>
+        ${lista.length ? lista.map(fila).join('') : '<p class="muted">Nadie. Ponle gente desde «Sin grupo» o desde otro grupo.</p>'}
+        ${nom!=='Sin grupo' ? `<button type="button" class="enlace cpg-quitar" onclick="quitarGrupo(${K},'${esc(nom)}')">Quitar el grupo</button>` : ''}</details>`; };
+    const sin = ts.filter(t=>!t.grupo);
+    const personas = `<section class="cup-sec"><h3>Grupos y personas <small class="muted">${ts.length} personas · ${ts.filter(esSup).length} supervisor${ts.filter(esSup).length===1?'':'es'}</small></h3>
+      <p class="muted pts-exp">Elige en qué grupo está cada uno y marca quién es supervisor.</p>
+      ${gs.map(x=>bloque(x, ts.filter(t=>t.grupo===x), false)).join('')}
+      ${bloque('Sin grupo', sin, sin.length>0)}
+      <div class="cpg-nuevo"><input id="cupNuevo" placeholder="Nombre del grupo nuevo, p. ej. Grupo 5" aria-label="Nombre del grupo nuevo" onkeydown="if(event.key==='Enter')nuevoGrupo(${K})"><button type="button" class="btn" onclick="nuevoGrupo(${K})">+ Crear grupo</button></div></section>`;
+    /* 2. cupos: departamento o un grupo, con el resto del año y sus fechas */
+    const amb = `<div class="seg cup-amb" role="tablist" aria-label="Cupo de"><button role="tab" aria-selected="${!g}" class="${!g?'on':''}" onclick="cupAmbito('')">Todo el departamento</button>${gs.map(x=>`<button role="tab" aria-selected="${g===x}" class="${g===x?'on':''}" onclick="cupAmbito('${esc(x)}')">${esc(x)}</button>`).join('')}</div>`;
+    const nG = g ? ts.filter(t=>t.grupo===g) : [];
+    const vals = (o, ti) => g
+      ? `<span class="cup-dos"><label>A la vez${inp(o.max, `ponerCupo(${K},${G},${ti},'max',this.value)`, 'Sin límite', 'A la vez')}</label><label>Supervisores${inp(o.sup, `ponerCupo(${K},${G},${ti},'sup',this.value)`, 'Sin límite', 'Supervisores a la vez')}</label></span>`
+      : `<span class="cup-dos"><label>A la vez${inp(o.max, `ponerCupo(${K},'',${ti},'max',this.value)`, 'Sin límite', 'A la vez en el departamento')}</label></span>`;
+    const lista = trs.length ? `<div class="cup-lista">${trs.map((p,i)=>`<div class="cup-pf t${i%5}${i===UI.cupT?' act':''}">
+        <span class="cup-pf-t"><span class="cup-pf-fe"><input type="date" value="${p.desde}" aria-label="Desde" onchange="ponerTramo(${K},${G},${i},'desde',this.value)"><span>–</span><input type="date" value="${p.hasta}" aria-label="Hasta" onchange="ponerTramo(${K},${G},${i},'hasta',this.value)"></span><small>${diasTramo(p)} días</small></span>
+        ${vals(p, i)}<button type="button" class="quitar" onclick="ponerTramo(${K},${G},${i},'del')" aria-label="Quitar estas fechas">×</button></div>`).join('')}</div>` : '';
+    const cupos = `<section class="cup-sec"><h3>Cupos</h3>${amb}
+      <p class="muted pts-exp">${g ? `Cuántos de <b>${esc(g)}</b> pueden estar de vacaciones a la vez, y cuántos de ellos supervisores (0 = ninguno). ${nG.length} persona${nG.length===1?'':'s'}, ${nG.filter(esSup).length} supervisor${nG.filter(esSup).length===1?'':'es'}.` : 'Cuántos de todo el departamento pueden estar de vacaciones a la vez, sea del grupo que sea.'}</p>
+      <div class="cup-fila cup-resto"><span><b>Resto del año</b><small>Los días que no están en ninguna de las fechas de abajo</small></span>${vals(a, -1)}</div>
+      ${cupCalHTML(k, g, trs)}
+      ${lista}
+      ${g && gs.length>1 ? `<button type="button" class="enlace" onclick="copiarCupoGrupo(${K},${G})">Poner este mismo cupo a los demás grupos</button>` : ''}</section>`;
+    return personas + cupos;
+  };
   $('#capa').innerHTML = `<div class="fondo${quieto?' quieto':''}" onclick="if(event.target===this)vaciarCapa()"><div class="dlg ancho cupos" role="dialog" aria-modal="true" aria-labelledby="cTit">
     <div class="dlg-cab"><h2 id="cTit">Cupos de vacaciones${claves.length===1?` <small class="muted">${esc(orgClaveTxt(claves[0]))}</small>`:''}</h2><button class="cerrar" onclick="vaciarCapa()" aria-label="Cerrar">×</button></div>
     <div class="dlg-cuerpo">
-      <p class="muted" style="margin:0">Quién puede estar de vacaciones a la vez, por fechas. Marca en el calendario las fechas que tienen otros máximos (verano, Navidad…) y pon los de cada una; el resto del año tiene los suyos. «Solo 1» es <b>a la vez 1</b>; «1 supervisor + 1 agente, o 2 agentes, pero nunca 2 supervisores» es <b>a la vez 2</b> y <b>supervisores 1</b>. Si al poner vacaciones no se cumple, la app avisa y pregunta.</p>
-      ${claves.length>1 ? `<div class="seg" role="group" aria-label="Departamento">${claves.map(x=>`<button class="${x===UI.cupK?'on':''}" onclick="UI.cupK='${x}';UI.cupT=-1;UI.cupSel=null;abrirCupos(UI.cuposK,true)">${esc(orgClaveTxt(x))}</button>`).join('')}</div>` : ''}
+      <p class="muted" style="margin:0">Primero, quién está en cada grupo y quién es supervisor. Después, el cupo del departamento y el de cada grupo, con fechas si cambia en el año. «1 supervisor + 1 agente, o 2 agentes, pero nunca 2 supervisores» es <b>a la vez 2</b> y <b>supervisores 1</b>. Si al poner vacaciones no se cumple, la app avisa y pregunta.</p>
+      ${claves.length>1 ? `<div class="seg" role="group" aria-label="Departamento">${claves.map(x=>`<button class="${x===UI.cupK?'on':''}" onclick="UI.cupK='${x}';UI.cupG='';UI.cupT=-1;UI.cupSel=null;abrirCupos(UI.cuposK,true)">${esc(orgClaveTxt(x))}</button>`).join('')}</div>` : ''}
       ${claves.length ? sec(UI.cupK) : '<p class="muted">Nadie en el producto y departamento que estás mirando. Elige uno en el botón de arriba del lateral.</p>'}
     </div>
     <div class="dlg-pie"><button class="btn primario" onclick="vaciarCapa()">Hecho</button></div></div></div>`;
   const d = $('#capa .dlg'); if(d && quieto) d.scrollTop = sc;
-}
-function ponerTope(k, v){
-  const n = Math.round(Number(String(v).replace(',','.')));
-  S.topesVac = { ...(S.topesVac||{}) }; if(n>0) S.topesVac[k] = n; else delete S.topesVac[k];
-  guardar(); pintar(); toast(n>0 ? `Máximo de ${n} a la vez en ${orgClaveTxt(k)}` : `${orgClaveTxt(k)} sin máximo`);
 }
 const irDia = d => { UI.vacTab = 'dep'; UI.vacZoom = 'mes'; UI.vacMes = Number(d.slice(5,7))-1; pintar(); };
 const irTrab = id => { UI.vacTab = 'trab'; UI.vacTrab = id; pintar(); window.scrollTo({top:0, behavior:'smooth'}); };
@@ -3664,9 +3715,9 @@ function vacResumen(ts, y){
     </div></div>`;
   const algun = claves.some(hayCupos);
   const topes = `<div class="vres-caja"><div class="vres-caja-cab"><h3>Cupos</h3><button class="btn" onclick="abrirCupos()">Configurar cupos</button></div>
-      <p class="muted">Cuántos pueden estar de vacaciones a la vez, por fechas: en el departamento y en cada grupo (con supervisores aparte).</p>
-      ${claves.length ? claves.map(k=>{ const c = cuposDe(k), pers = fechasCupo(k), sups = S.trabajadores.filter(t=>orgClave(t)===k && esSup(t)).length;
-        return `<div class="vcupo"><b>${esc(orgClaveTxt(k))}</b>${hayCupos(k) ? `<span>${[topeDe(k)?`Departamento: máx. ${topeDe(k)}`:'', (c.max||!nulo(c.sup))?`Grupos: ${cupoGenTxt(k)}`:'', Object.keys(c.grupos||{}).length?`${Object.keys(c.grupos).length} grupo${Object.keys(c.grupos).length===1?'':'s'} con cupo propio`:'', pers.length?`${pers.length} fecha${pers.length===1?'':'s'} con máximos propios`:''].filter(Boolean).join(' · ')}</span>` : '<span class="muted">Sin cupos</span>'}<small>${sups} supervisor${sups===1?'':'es'} marcado${sups===1?'':'s'}</small></div>`; }).join('') : '<p class="muted">Nadie tiene rotación todavía.</p>'}</div>`;
+      <p class="muted">Grupos, supervisores y cuántos pueden estar de vacaciones a la vez: en el departamento y en cada grupo, con fechas si cambia en el año.</p>
+      ${claves.length ? claves.map(k=>{ const c = cuposDe(k), gs = gruposDe(k), sups = S.trabajadores.filter(t=>orgClave(t)===k && esSup(t)).length, nf = (c.dep?.tramos?.length||0) + Object.values(c.grupos||{}).reduce((a,x)=>a+(x.tramos?.length||0),0);
+        return `<div class="vcupo"><b>${esc(orgClaveTxt(k))}</b>${hayCupos(k) ? `<span>${[topeDe(k)?`Departamento: máx. ${topeDe(k)}`:'', ...gs.filter(g=>cupoTxt(k, g)).map(g=>`${esc(g)}: ${cupoTxt(k, g)}`), nf?`${nf} fecha${nf===1?'':'s'} con otro máximo`:''].filter(Boolean).join(' · ')}</span>` : '<span class="muted">Sin cupos</span>'}<small>${gs.length} grupo${gs.length===1?'':'s'} · ${sups} supervisor${sups===1?'':'es'}</small></div>`; }).join('') : '<p class="muted">Nadie tiene rotación todavía.</p>'}</div>`;
   const excHTML = `<div class="vres-caja"><h3>Días que incumplen el cupo</h3>
       ${!algun ? '<p class="muted">Configura los cupos para que la app te avise.</p>'
         : exc.length ? `<div class="vexc">${exc.map(e=>`<button class="vexc-f" onclick="irDia('${e.desde}')" title="Ver en el cuadrante"><b>${e.desde===e.hasta?fmt(e.desde):`${fCorto(e.desde)} – ${fmt(e.hasta)}`}</b><span>${esc(orgClaveTxt(e.k))}</span><em>${esc(excTxt(e))}</em></button>`).join('')}</div>`
