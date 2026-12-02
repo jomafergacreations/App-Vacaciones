@@ -1,7 +1,7 @@
 {
-  "version": "10.50.0",
+  "version": "10.50.1",
   "fecha": "2026-12-02",
   "novedades": [
-    "Cupos: grupos, supervisores y el cupo de cada grupo por fechas en el calendario"
+    "El cupo dicho en palabras y avisos que dicen quién más está de vacaciones"
   ]
 }

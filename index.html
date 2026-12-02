@@ -847,6 +847,7 @@ html.oscuro .t4{--tc:#B69CF7;--tf:#2A2238}
 .cpg .muted{font-size:12.5px;margin:4px 0 8px 14px} .enlace.cpg-quitar{font-size:12.5px;margin:4px 0 8px 14px;color:var(--mal)}
 .cpg-nuevo{display:flex;gap:8px;margin-top:8px} .cpg-nuevo input{flex:1}
 .cup-amb{flex-wrap:wrap;max-width:100%;margin-bottom:4px}
+.cup-frase{display:block;font-style:normal;font-size:12.5px;color:var(--primary);margin-top:3px}
 .cup-resto{border-top:0;background:var(--surface-2);border-radius:var(--radius);padding:10px 12px}
 .cup-pf{align-items:center;padding:8px 10px;border-left:4px solid var(--tc);border-radius:0 var(--radius) var(--radius) 0;margin-top:6px;border-top:0;background:var(--surface)}
 .cup-pf.act{background:var(--tf)} .cup-pf-fe{display:flex;align-items:center;gap:6px;flex-wrap:wrap} .cup-pf-fe input{min-height:32px;width:150px}
@@ -1467,9 +1468,15 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.50.0';
+const APP_VERSION = '10.50.1';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
+  '10.50.1': [
+    { titulo:'El cupo dicho en palabras', donde:'Vacaciones › Resumen › Configurar cupos',
+      texto:'Debajo de cada cupo de grupo sale lo que significa, por ejemplo «Pueden coincidir 2 agentes, o 1 agente y 1 supervisor; nunca 2 supervisores». Las casillas se llaman ahora «Total a la vez» (agentes y supervisores juntos) y «De ellos, supervisores».' },
+    { titulo:'Por qué un día no cumple el cupo', donde:'Vacaciones › Cuadrante y Por trabajador',
+      texto:'Al pasar por un día marcado, el aviso dice qué cupo no se cumple, de qué fechas es, y quién más está ya de vacaciones, con «(sup.)» si es supervisor. La cabecera de cada grupo avisa si su cupo cambia en algunas fechas.' },
+  ],
   '10.50.0': [
     { titulo:'Grupos y supervisores en los cupos', donde:'Vacaciones › Resumen › Configurar cupos',
       texto:'Arriba ves cada grupo con su gente. Al desplegarlo eliges en qué grupo está cada persona y marcas quién es supervisor. Los que aún no tienen grupo salen en «Sin grupo». Puedes crear grupos nuevos y quitar los que sobren.' },
@@ -3304,11 +3311,25 @@ const llenoOrg = (k, d) => { const o = ocupacion(Number(d.slice(0,4)))[k], md = 
 function motivosCupo(t, d){
   const k = orgClave(t), o = ocupacion(Number(d.slice(0,4)))[k], i = idxDia(d), out = [];
   const mas = COD_VAC.has(diaDe(t, d)||'') ? 0 : 1, md = maxDep(k, d), tot = (o?.tot[i]||0) + mas;
-  if(md && tot>md.max) out.push(md.per ? `del ${fCorto(md.per.desde)} al ${fCorto(md.per.hasta)}: máx. ${md.max} en el departamento` : `máx. ${md.max} a la vez en el departamento`);
+  const fe = p => p ? ` (del ${fCorto(p.desde)} al ${fCorto(p.hasta)})` : '';
+  /* quiénes más están de vacaciones ese día, para que se vea por qué */
+  const otros = filtro => S.trabajadores.filter(x=>x.id!==t.id && orgClave(x)===k && filtro(x) && COD_VAC.has(diaDe(x, d)||'')).map(x=>`${x.nom || x.nombre}${esSup(x)?' (sup.)':''}`);
+  if(md && tot>md.max) out.push(`departamento${fe(md.per)}: máx. ${md.max} a la vez; ya están ${otros(()=>true).join(', ')}`);
   if(t.grupo){ const c = cupoGrupo(k, t.grupo, d), x = o?.g[t.grupo], n = (x?.n[i]||0) + mas;
-    if(c.max && n>c.max) out.push(`${t.grupo}: máx. ${c.max} a la vez`);
-    if(esSup(t) && !nulo(c.sup) && (x?.s[i]||0) + mas > c.sup) out.push(`${t.grupo}: ${c.sup===0 ? 'ningún supervisor' : `máx. ${c.sup} supervisor${c.sup===1?'':'es'}`} a la vez`); }
+    if(c.max && n>c.max) out.push(`${t.grupo}${fe(c.per)}: máx. ${c.max} a la vez en total; ya están ${otros(y=>y.grupo===t.grupo).join(', ')}`);
+    if(esSup(t) && !nulo(c.sup) && (x?.s[i]||0) + mas > c.sup) out.push(`${t.grupo}${fe(c.per)}: ${c.sup===0 ? 'ningún supervisor' : `máx. ${c.sup} supervisor${c.sup===1?'':'es'}`} a la vez${c.sup ? `; ya está${otros(y=>y.grupo===t.grupo && esSup(y)).length===1?'':'n'} ${otros(y=>y.grupo===t.grupo && esSup(y)).join(', ')}` : ''}`); }
   return out;
+}
+/* el cupo dicho en palabras: «Pueden coincidir 2 agentes, o 1 agente y 1 supervisor; nunca 2 supervisores.» */
+function cupoFrase(max, sup){
+  const n = (v, a, b) => `${v} ${v===1?a:b}`, ag = v => n(v, 'agente', 'agentes'), su = v => n(v, 'supervisor', 'supervisores');
+  if(!max && nulo(sup)) return 'Sin límite.';
+  if(!max) return sup===0 ? 'Sin límite de agentes y ningún supervisor de vacaciones.' : `Sin límite de agentes; como mucho ${su(sup)} a la vez.`;
+  if(nulo(sup) || sup>=max) return max===1 ? 'Solo 1 a la vez, sea agente o supervisor.' : `Hasta ${max} a la vez, sean agentes o supervisores.`;
+  if(sup===0) return `Hasta ${ag(max)} a la vez; ningún supervisor.`;
+  if(max<=3){ const ops = []; for(let s2=0; s2<=sup; s2++) ops.push(s2 ? (max-s2 ? `${ag(max-s2)} y ${su(s2)}` : su(s2)) : ag(max));
+    return `Pueden coincidir ${ops.slice(0,-1).join(', ')}${ops.length>1?' o ':''}${ops[ops.length-1]}; nunca ${su(sup+1)}.`; }
+  return `Hasta ${max} a la vez, y de ellos como mucho ${su(sup)}.`;
 }
 /* tramos de días seguidos que incumplen el cupo, por departamento y motivo */
 function excesos(y, claves){
@@ -3433,14 +3454,14 @@ function abrirCupos(k, quieto){
     const amb = `<div class="seg cup-amb" role="tablist" aria-label="Cupo de"><button role="tab" aria-selected="${!g}" class="${!g?'on':''}" onclick="cupAmbito('')">Todo el departamento</button>${gs.map(x=>`<button role="tab" aria-selected="${g===x}" class="${g===x?'on':''}" onclick="cupAmbito('${esc(x)}')">${esc(x)}</button>`).join('')}</div>`;
     const nG = g ? ts.filter(t=>t.grupo===g) : [];
     const vals = (o, ti) => g
-      ? `<span class="cup-dos"><label>A la vez${inp(o.max, `ponerCupo(${K},${G},${ti},'max',this.value)`, 'Sin límite', 'A la vez')}</label><label>Supervisores${inp(o.sup, `ponerCupo(${K},${G},${ti},'sup',this.value)`, 'Sin límite', 'Supervisores a la vez')}</label></span>`
+      ? `<span class="cup-dos"><label>Total a la vez${inp(o.max, `ponerCupo(${K},${G},${ti},'max',this.value)`, 'Sin límite', 'Total a la vez, agentes y supervisores')}</label><label>De ellos, supervisores${inp(o.sup, `ponerCupo(${K},${G},${ti},'sup',this.value)`, 'Sin límite', 'De ellos, supervisores')}</label></span>`
       : `<span class="cup-dos"><label>A la vez${inp(o.max, `ponerCupo(${K},'',${ti},'max',this.value)`, 'Sin límite', 'A la vez en el departamento')}</label></span>`;
     const lista = trs.length ? `<div class="cup-lista">${trs.map((p,i)=>`<div class="cup-pf t${i%5}${i===UI.cupT?' act':''}">
-        <span class="cup-pf-t"><span class="cup-pf-fe"><input type="date" value="${p.desde}" aria-label="Desde" onchange="ponerTramo(${K},${G},${i},'desde',this.value)"><span>–</span><input type="date" value="${p.hasta}" aria-label="Hasta" onchange="ponerTramo(${K},${G},${i},'hasta',this.value)"></span><small>${diasTramo(p)} días</small></span>
+        <span class="cup-pf-t"><span class="cup-pf-fe"><input type="date" value="${p.desde}" aria-label="Desde" onchange="ponerTramo(${K},${G},${i},'desde',this.value)"><span>–</span><input type="date" value="${p.hasta}" aria-label="Hasta" onchange="ponerTramo(${K},${G},${i},'hasta',this.value)"></span><small>${diasTramo(p)} días</small>${g ? `<em class="cup-frase">${cupoFrase(p.max, nulo(p.sup)?null:p.sup)}</em>` : ''}</span>
         ${vals(p, i)}<button type="button" class="quitar" onclick="ponerTramo(${K},${G},${i},'del')" aria-label="Quitar estas fechas">×</button></div>`).join('')}</div>` : '';
     const cupos = `<section class="cup-sec"><h3>Cupos</h3>${amb}
-      <p class="muted pts-exp">${g ? `Cuántos de <b>${esc(g)}</b> pueden estar de vacaciones a la vez, y cuántos de ellos supervisores (0 = ninguno). ${nG.length} persona${nG.length===1?'':'s'}, ${nG.filter(esSup).length} supervisor${nG.filter(esSup).length===1?'':'es'}.` : 'Cuántos de todo el departamento pueden estar de vacaciones a la vez, sea del grupo que sea.'}</p>
-      <div class="cup-fila cup-resto"><span><b>Resto del año</b><small>Los días que no están en ninguna de las fechas de abajo</small></span>${vals(a, -1)}</div>
+      <p class="muted pts-exp">${g ? `Cuántos de <b>${esc(g)}</b> pueden estar de vacaciones a la vez en total, contando agentes y supervisores, y cuántos de ellos pueden ser supervisores (0 = ninguno). Debajo de cada cupo lo tienes dicho en palabras. ${nG.length} persona${nG.length===1?'':'s'}, ${nG.filter(esSup).length} supervisor${nG.filter(esSup).length===1?'':'es'}.` : 'Cuántos de todo el departamento pueden estar de vacaciones a la vez, sea del grupo que sea.'}</p>
+      <div class="cup-fila cup-resto"><span><b>Resto del año</b><small>Los días que no están en ninguna de las fechas de abajo</small>${g ? `<em class="cup-frase">${cupoFrase(a.max, nulo(a.sup)?null:a.sup)}</em>` : ''}</span>${vals(a, -1)}</div>
       ${cupCalHTML(k, g, trs)}
       ${lista}
       ${g && gs.length>1 ? `<button type="button" class="enlace" onclick="copiarCupoGrupo(${K},${G})">Poner este mismo cupo a los demás grupos</button>` : ''}</section>`;
@@ -3810,7 +3831,7 @@ function vacDepartamento(ts, y){
     <div class="vgrid-scroll"><table class="vgrid z-${zoom}">
       <thead><tr><th class="esq" rowspan="2">Trabajador</th>${meses.map(x=>`<th class="mes" colspan="${x.n}">${zoom==='anio'&&x.n<20?MESES[x.m]:MESES_L[x.m]}</th>`).join('')}</tr>
         <tr>${dias.map(d=>`<th class="dia${cls(d)}${sobre(d)?' sobre':''}"${sobre(d)?' title="Algún grupo o departamento incumple su cupo"':''}>${conTexto?`<small>${DIAS_SEM[diaSem(d)]}</small>${Number(d.slice(8))}`:''}</th>`).join('')}</tr></thead>
-      ${nombres.map(g=>`<tbody><tr class="grp"><th>${grpTxt(g)}${(()=>{ const t0 = grupos[g][0], ct = t0.grupo ? cupoTxt(orgClave(t0), t0.grupo) : ''; return ct ? ` <span class="grp-cupo">Cupo: ${ct}</span>` : ''; })()}</th><td colspan="${dias.length}"></td></tr>${grupos[g].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(fila).join('')}</tbody>`).join('')}
+      ${nombres.map(g=>`<tbody><tr class="grp"><th>${grpTxt(g)}${(()=>{ const t0 = grupos[g][0], k0 = orgClave(t0), ct = t0.grupo ? cupoTxt(k0, t0.grupo) : '', nf = t0.grupo ? (cuposDe(k0).grupos?.[t0.grupo]?.tramos?.length||0) : 0; return ct || nf ? ` <span class="grp-cupo">Cupo: ${ct || 'sin límite'}${nf ? ` · otro en ${nf} fecha${nf===1?'':'s'}` : ''}</span>` : ''; })()}</th><td colspan="${dias.length}"></td></tr>${grupos[g].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(fila).join('')}</tbody>`).join('')}
       <tfoot><tr><th>De vacaciones</th>${cuenta(c=>c && COD_VAC.has(c))}</tr>${claves.map(k=>`<tr class="ftope"><th>${esc(orgClaveTxt(k))} <small>${topeDe(k)?`máx. ${topeDe(k)}`:'por cupo'}</small></th>${cuentaOrg(k)}</tr>`).join('')}<tr><th>Trabajan</th>${cuenta(c=>c==='T')}</tr></tfoot>
     </table></div>`;
 }
