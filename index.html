@@ -827,6 +827,42 @@ html.oscuro .vexc-f{border-color:rgba(236,97,88,.35);border-left-color:var(--dan
 .vgrid tfoot td.per{box-shadow:inset 0 2px 0 var(--primary)}
 .mdia-tope ul{margin:4px 0 0;padding-left:16px}
 
+/* puntos de vacaciones */
+.dlg.dlg-pts{width:min(820px,100%)}
+.pts-exp{font-size:12.5px;margin:0 0 4px}
+.pts-ref{display:flex;flex-direction:column;gap:3px;font-size:12px} .pts-ref input{width:110px;text-align:right}
+.pts-anio{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px 0} .pts-anio>b{font-size:15px}
+.pts-sec-cab{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap} .pts-sec-cab h3{margin:0 0 4px} .pts-sec-cab .enlace{font-size:13px}
+.pts-auto{font-size:12px;color:var(--ok);background:var(--ok-suave);border-radius:99px;padding:1px 8px}
+.dlg-pts .cup-pfila{padding:6px 0;border-top:1px solid var(--fino)} .dlg-pts .cup-sec>.btn{align-self:flex-start;margin-top:6px}
+.pts-nom{flex:1 1 180px} .pts-nom input{width:100%}
+.pts-dsem{font-size:12.5px;color:var(--gris);padding-bottom:9px;min-width:68px}
+.pts-conv{display:grid;grid-template-columns:1fr auto;gap:3px 18px;max-width:360px;font-size:13px;padding:6px 0} .pts-conv b{text-align:right;font-variant-numeric:tabular-nums}
+.pts-cal{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;padding:12px 14px;margin:12px 0 4px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--surface-2)}
+.pts-cal-t{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;font-size:13px} .pts-cal-t>b{margin-right:4px}
+.pts-et{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:99px;font-size:12.5px;background:var(--surface);border:1px solid var(--border)}
+.pts-et em{font-style:normal;font-weight:600;font-size:11.5px} .pts-et.ss em{color:var(--mal)} .pts-et.pte em{color:var(--primary)}
+.pts-grupo{margin-top:16px} .pts-gcab{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;margin-bottom:8px} .pts-gcab h3{margin:0} .pts-gcab span{font-size:12.5px}
+.pts-tabla{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius-lg)}
+table.pts{width:100%;border-collapse:collapse;font-size:13px;font-feature-settings:"tnum"}
+table.pts th,table.pts td{padding:7px 10px;border-bottom:1px solid var(--fino);white-space:nowrap;text-align:left}
+table.pts thead th{background:#E9EFF8;color:#44506A;font-size:12px;font-weight:600}
+table.pts .num{text-align:right} table.pts tbody tr{cursor:pointer} table.pts tbody tr:hover td{background:var(--senal-suave)}
+table.pts tbody tr:last-child td{border-bottom:0}
+.pts-pos b{font-weight:700} .pts-pos small{display:block;font-size:10.5px;color:var(--aviso)}
+.pts-tot b{font-size:14px} .pts-como{color:var(--gris);font-size:12.5px}
+.pts-mas{margin-top:16px} .pts-mas-c{font-size:13px;max-width:720px} .pts-mas-c p{margin:6px 0}
+.vpts{border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px;margin-bottom:14px;background:var(--surface)}
+.vpts .enlace{font-size:13px}
+.vpts-n{display:flex;align-items:baseline;gap:10px} .vpts-n b{font-size:26px;font-weight:700;font-feature-settings:"tnum"} .vpts-n span{font-size:13px;color:var(--gris)}
+.vpts-d{margin:6px 0 0;font-size:12.5px;color:var(--gris)}
+html.oscuro table.pts thead th{background:#1E2430;color:var(--gris)}
+@media (max-width:700px){
+  table.pts th:nth-child(n+3):not(:nth-child(9)),table.pts td:not(.pts-pos):not(:nth-child(2)):not(.pts-tot){display:none}
+  table.pts td:nth-child(2),table.pts .vn{white-space:normal;overflow-wrap:anywhere}
+  .vtabs{max-width:100%;overflow-x:auto} .vtabs button{padding-inline:9px}
+}
+
 /* elegir producto y departamento */
 .migas{margin:0 0 4px;font-size:13px;color:var(--gris)} .migas .enlace{font-size:13px} .migas b{color:var(--text);font-weight:600}
 .elecs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;max-width:1100px}
@@ -1388,9 +1424,19 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.46.2';
+const APP_VERSION = '10.47.0';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
+  '10.47.0': [
+    { titulo:'Puntos de vacaciones del convenio', donde:'Vacaciones › Puntos',
+      texto:'Cada día de vacaciones suma los puntos de su mes según el convenio (art. 33); los de Semana Santa suman 8 más y los de puente, 2 más. La pestaña Puntos enseña los de cada uno y el orden para elegir el año siguiente: elige antes quien menos puntos gastó, y si empatan, quien menos gastó el año anterior.' },
+    { titulo:'Ponderación por días de vacaciones', donde:'Vacaciones › Puntos › Festivos, puentes y referencia',
+      texto:'Pon los días de referencia de cada departamento (24 si no pones nada). Los puntos de quien tiene otros días se pasan por regla de tres: con 26 días y 260 puntos, cuenta 240. A los fijos discontinuos se les aplica lo del convenio: × 365 / días contratados.' },
+    { titulo:'Semana Santa, festivos y puentes de cada año', donde:'Vacaciones › Puntos › Festivos, puentes y referencia',
+      texto:'La Semana Santa y los festivos de Málaga se calculan solos cada año, y los puentes salen de ellos. Si el calendario oficial cambia algo, lo puedes corregir para ese año.' },
+    { titulo:'Puntos de cada trabajador', donde:'Vacaciones › Por trabajador',
+      texto:'Debajo de sus vacaciones salen sus puntos del año, cómo se han sumado y en qué puesto elige el año siguiente.' },
+  ],
   '10.46.2': [
     { titulo:'Cambiar de producto y departamento de un clic', donde:'Lateral, botón de arriba',
       texto:'Al pulsar el botón con el producto y el departamento se abre un menú con los dos productos y sus tres departamentos, y cuántas personas tiene cada uno. Pinchas el que quieras y cambias directamente, estés en la pantalla que estés. Abajo del menú puedes volver a la elección de productos.' },
@@ -1900,6 +1946,11 @@ function normalizar(d){
     max: nCupo(c?.max) || null, sup: nCupo(c?.sup),
     grupos: Object.fromEntries(Object.entries(c?.grupos||{}).map(([g,x])=>[g, { max: nCupo(x?.max) || null, sup: nCupo(x?.sup) }]).filter(([,x])=>x.max!=null || x.sup!=null)),
     periodos: (Array.isArray(c?.periodos) ? c.periodos : []).map(x=>({ desde:iso(x?.desde), hasta:iso(x?.hasta), max: nCupo(x?.max) || 1 })) }]));
+  const pz = d.puntos && typeof d.puntos==='object' ? d.puntos : {}, porAnio = (o, f) => Object.fromEntries(Object.entries(o && typeof o==='object' ? o : {}).filter(([y])=>/^\d{4}$/.test(y)).map(([y,v])=>[y, f(v)]).filter(([,v])=>v));
+  d.puntos = { ref: Object.fromEntries(Object.entries(pz.ref && typeof pz.ref==='object' ? pz.ref : {}).filter(([k,v])=>k.includes('|') && Number.isInteger(v) && v>0)),
+    ss: porAnio(pz.ss, v=>iso(v?.desde) && iso(v?.hasta) ? { desde:v.desde, hasta:v.hasta } : null),
+    fest: porAnio(pz.fest, v=>Array.isArray(v) ? v.filter(f=>iso(f?.d)).map(f=>({ d:f.d, n:String(f.n||'Festivo') })) : null),
+    puentes: porAnio(pz.puentes, v=>Array.isArray(v) ? v.filter(p=>iso(p?.desde) && iso(p?.hasta)).map(p=>({ desde:p.desde, hasta:p.hasta, n:String(p.n||'') })) : null) };
   d.topesVac = Object.fromEntries(Object.entries(d.topesVac && typeof d.topesVac==='object' ? d.topesVac : {}).filter(([k,v])=>k.includes('|') && Number.isInteger(v) && v>0));
   d.alias = Object.fromEntries(Object.entries(d.alias && typeof d.alias==='object' ? d.alias : {}).filter(([k,id])=>ids.has(id)));
   return d;
@@ -3248,6 +3299,189 @@ function barraVac(t, y, grande){
   return `<span class="vbar ${e}${grande?' grande':''}"><span class="vbar-n"><b>${h}</b> de ${v}</span><span class="vbar-pista"><i style="width:${pc}%"></i></span><span class="vbar-txt">${txt}</span></span>`;
 }
 
+/* =========================================================
+   Puntos de vacaciones (convenio, art. 33)
+   Cada día de vacaciones suma los puntos de su mes; los de Semana Santa
+   suman 8 más y los de un puente, 2 más. Con la suma del año se ordena
+   la elección del año siguiente: elige antes quien menos puntos gastó
+   (si empatan, el que menos gastó el año anterior).
+   · Ponderación (regla de tres): puntos × días de referencia del
+     departamento / sus días de vacaciones (S.puntos.ref[org], 24 si no
+     se pone). Los fijos discontinuos no: van como dice el convenio,
+     × 365 / días contratados (los de actividad del año).
+   · Festivos de Málaga capital y Semana Santa se calculan solos cada año;
+     los puentes salen de los festivos (un día laborable entre dos días
+     libres; el puente es todo el bloque libre). Todo se puede cambiar
+     por año (S.puntos.fest, .ss, .puentes).
+   ========================================================= */
+const PUNTOS_SS = 8, PUNTOS_PUENTE = 2, REF_PUNTOS = 24;
+const PUNTOS_TABLA = [['Enero, del 1 al 7',8],['Enero, del 8 al 31',0],['Febrero',0],['Marzo',2],['Abril',4],['Mayo',5],['Junio',7],['Julio',11],['Agosto',12],['Septiembre, 1.ª quincena',10],['Septiembre, 2.ª quincena',6],['Octubre',6],['Noviembre',0],['Diciembre, 1.ª quincena',3],['Diciembre, 2.ª quincena',8]];
+function puntosMes(d){ const m = Number(d.slice(5,7)), dd = Number(d.slice(8));
+  if(m===1) return dd<=7 ? 8 : 0; if(m===9) return dd<=15 ? 10 : 6; if(m===12) return dd<=15 ? 3 : 8;
+  return [0,0,0,2,4,5,7,11,12,0,6,0][m-1]; }
+/* domingo de Pascua (algoritmo de Meeus) */
+function pascua(y){
+  const a=y%19, b=Math.floor(y/100), c=y%100, d=Math.floor(b/4), e=b%4, f=Math.floor((b+8)/25), g=Math.floor((b-f+1)/3),
+    h=(19*a+b-d-g+15)%30, i=Math.floor(c/4), k=c%4, l=(32+2*e+2*i-h-k)%7, m=Math.floor((a+11*h+22*l)/451),
+    mes=Math.floor((h+l-7*m+114)/31), dia=((h+l-7*m+114)%31)+1;
+  return `${y}-${String(mes).padStart(2,'0')}-${String(dia).padStart(2,'0')}`;
+}
+/* Semana Santa: de Domingo de Ramos a Domingo de Resurrección */
+const ssAuto = y => { const p = pascua(y); return { desde: sumaDias(p, -7), hasta: p }; };
+const semanaSanta = y => S.puntos?.ss?.[y] || ssAuto(y);
+/* festivos de Málaga capital: nacionales y de Andalucía (los que caen en domingo pasan al lunes) y los dos locales */
+function festAuto(y){
+  const p = pascua(y), f = (m, d) => `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`, lun = d => diaSem(d)===6 ? sumaDias(d, 1) : d;
+  return [[lun(f(1,1)),'Año Nuevo'],[lun(f(1,6)),'Epifanía'],[lun(f(2,28)),'Día de Andalucía'],[sumaDias(p,-3),'Jueves Santo'],[sumaDias(p,-2),'Viernes Santo'],
+    [lun(f(5,1)),'Fiesta del Trabajo'],[lun(f(8,15)),'Asunción'],[f(8,19),'Incorporación de Málaga a Castilla (local)'],[f(9,8),'Virgen de la Victoria (local)'],
+    [lun(f(10,12)),'Fiesta Nacional'],[lun(f(11,1)),'Todos los Santos'],[lun(f(12,6)),'Constitución'],[lun(f(12,8)),'Inmaculada'],[lun(f(12,25)),'Navidad']]
+    .map(([d, n])=>({ d, n })).sort((a,b)=>a.d.localeCompare(b.d));
+}
+const festivosDe = y => S.puntos?.fest?.[y] || festAuto(y);
+/* puentes: cada día laborable entre dos días libres (fin de semana o festivo); el puente es todo el bloque libre */
+function puentesAuto(y){
+  const fs = new Map([y-1, y, y+1].flatMap(a=>festivosDe(a).map(f=>[f.d, f.n])));
+  const libre = d => diaSem(d)>=5 || fs.has(d), out = [];
+  diasDelAnio(y).forEach(d=>{
+    if(libre(d) || !libre(sumaDias(d,-1)) || !libre(sumaDias(d,1))) return;
+    let a = sumaDias(d,-1), b; while(libre(sumaDias(a,-1))) a = sumaDias(a,-1);
+    b = sumaDias(d,1); while(libre(sumaDias(b,1))) b = sumaDias(b,1);
+    const u = out[out.length-1];
+    if(u && a<=u.hasta){ u.hasta = b > u.hasta ? b : u.hasta; return; }
+    let n = ''; for(let x=a; x<=b; x=sumaDias(x,1)) if(fs.has(x)){ n = fs.get(x).replace(' (local)',''); break; }
+    out.push({ desde:a, hasta:b, n });
+  });
+  return out;
+}
+const puentesDe = y => S.puntos?.puentes?.[y] || puentesAuto(y);
+const refPuntos = k => S.puntos?.ref?.[k] || REF_PUNTOS;
+/* puntos de cada día del año: mes, Semana Santa y puente */
+let _PDIA = { k:null, v:new Map() };
+function ptsDia(d){
+  const y = Number(d.slice(0,4)), k = `${S.modificado||''}`;
+  if(_PDIA.k!==k) _PDIA = { k, v:new Map() };
+  if(!_PDIA.v.has(y)){ const ss = semanaSanta(y), ps = puentesDe(y), m = new Map();
+    diasDelAnio(y).forEach(x=>m.set(x, { m: puntosMes(x), ss: ss.desde<=x && x<=ss.hasta ? PUNTOS_SS : 0, p: ps.some(p=>p.desde<=x && x<=p.hasta) ? PUNTOS_PUENTE : 0 }));
+    _PDIA.v.set(y, m); }
+  return _PDIA.v.get(y).get(d);
+}
+const ptsTotDia = d => { const p = ptsDia(d); return p.m + p.ss + p.p; };
+/* puntos de un trabajador en un año (null sin rotación) */
+let _PTS = { k:null, v:new Map() };
+function puntosDe(t, y){
+  const k = `${S.modificado||''}`; if(_PTS.k!==k) _PTS = { k, v:new Map() };
+  const c = `${t.id}|${y}`; if(_PTS.v.has(c)) return _PTS.v.get(c);
+  let r = null;
+  if(tieneRot(t, y)){
+    let dias = 0, mes = 0, ss = 0, pte = 0;
+    diasDelAnio(y).forEach(d=>{ if(COD_VAC.has(diaDe(t, d)||'')){ const p = ptsDia(d); dias++; mes += p.m; ss += p.ss; pte += p.p; } });
+    const bruto = mes + ss + pte; let factor = 1, como = '';
+    if(t.contrato==='discontinuo'){ const dc = diasActividad(t, y), da = 365; if(dc && dc<da){ factor = da/dc; como = `× 365 / ${dc} días contratados`; } }
+    else { const ref = refPuntos(orgClave(t)), v = vacDe(t); if(v && ref!==v){ factor = ref/v; como = `× ${ref} / ${v} días de vacaciones`; } }
+    r = { dias, mes, ss, pte, bruto, factor, como, total: Math.round(bruto*factor*100)/100 };
+  }
+  _PTS.v.set(c, r); return r;
+}
+const ptsTxt = n => n==null ? '—' : Number.isInteger(n) ? String(n) : n.toLocaleString('es-ES', { minimumFractionDigits:1, maximumFractionDigits:2 });
+/* orden de elección del año siguiente en un grupo: menos puntos, antes; empate: menos puntos el año anterior */
+function ordenPuntos(ts, y){
+  const fs = ts.map(t=>({ t, p:puntosDe(t, y), a:puntosDe(t, y-1) }));
+  fs.sort((x, z)=>(x.p==null)-(z.p==null) || (x.p?.total??0)-(z.p?.total??0) || (x.a?.total??Infinity)-(z.a?.total??Infinity) || x.t.nombre.localeCompare(z.t.nombre,'es'));
+  let pos = 0; fs.forEach((f, i)=>{ const u = fs[i-1];
+    const igual = u && f.p && u.p && u.p.total===f.p.total && (u.a?.total??null)===(f.a?.total??null);
+    f.empate = !!igual; if(u && igual) u.empate = true; if(!igual) pos = i+1; f.pos = f.p ? pos : null; });
+  return fs;
+}
+/* lo que pone el usuario: referencia por departamento, festivos, Semana Santa y puentes de cada año */
+function ptsEdit(){ S.puntos = { ref:{}, ss:{}, fest:{}, puentes:{}, ...(S.puntos||{}) }; ['ref','ss','fest','puentes'].forEach(c=>S.puntos[c] = { ...(S.puntos[c]||{}) }); return S.puntos; }
+const repPuntos = () => { guardar(); setTimeout(()=>{ pintar(); abrirPuntos(UI.ptsY, true); }, 0); };
+function ponerRef(k, v){ const n = cupoNum(v), p = ptsEdit(); if(n>0 && n!==REF_PUNTOS) p.ref[k] = n; else delete p.ref[k]; guardar(); setTimeout(()=>{ pintar(); if($('#capa .dlg-pts')) abrirPuntos(UI.ptsY, true); }, 0); }
+function ponerSS(y, campo, v){ const p = ptsEdit();
+  if(campo==='auto') delete p.ss[y];
+  else { const s = { ...semanaSanta(y) }; if(!/^\d{4}-\d{2}-\d{2}$/.test(v||'')) return; s[campo] = v; if(s.hasta<s.desde) [s.desde, s.hasta] = [s.hasta, s.desde]; p.ss[y] = s; }
+  repPuntos(); }
+function ponerFest(y, i, campo, v){ const p = ptsEdit(), fs = festivosDe(y).map(f=>({ ...f }));
+  if(campo==='auto'){ delete p.fest[y]; repPuntos(); return; }
+  if(campo==='add') fs.push({ d:`${y}-01-01`, n:'Festivo' });
+  else if(campo==='del') fs.splice(i, 1);
+  else if(campo==='d'){ if(!/^\d{4}-\d{2}-\d{2}$/.test(v||'')) return; fs[i].d = v; }
+  else fs[i].n = String(v||'').trim() || 'Festivo';
+  p.fest[y] = fs.sort((a,b)=>a.d.localeCompare(b.d)); repPuntos(); }
+function ponerPuente(y, i, campo, v){ const p = ptsEdit(), ps = puentesDe(y).map(x=>({ ...x }));
+  if(campo==='auto'){ delete p.puentes[y]; repPuntos(); return; }
+  if(campo==='add') ps.push({ desde:`${y}-01-01`, hasta:`${y}-01-01`, n:'' });
+  else if(campo==='del') ps.splice(i, 1);
+  else if(campo==='n') ps[i].n = String(v||'').trim();
+  else { if(!/^\d{4}-\d{2}-\d{2}$/.test(v||'')) return; ps[i][campo] = v; if(ps[i].hasta<ps[i].desde) [ps[i].desde, ps[i].hasta] = [ps[i].hasta, ps[i].desde]; }
+  p.puentes[y] = ps.sort((a,b)=>a.desde.localeCompare(b.desde)); repPuntos(); }
+const tramoLargo = p => p.desde===p.hasta ? fmt(p.desde) : `${fCorto(p.desde)} – ${fmt(p.hasta)}`;
+function abrirPuntos(y=S.anio, quieto){
+  UI.ptsY = y;
+  const d0 = $('#capa .dlg'), sc = d0 ? d0.scrollTop : 0;
+  const claves = [...new Set(S.trabajadores.filter(t=>t.negocio||t.depto).map(orgClave))].sort((a,b)=>orgClaveTxt(a).localeCompare(orgClaveTxt(b),'es'));
+  const ss = semanaSanta(y), ssA = ssAuto(y), ssMan = !!S.puntos?.ss?.[y], fMan = !!S.puntos?.fest?.[y], pMan = !!S.puntos?.puentes?.[y];
+  const auto = (man, on, txt) => man ? `<button class="enlace" onclick="${on}">${txt}</button>` : '<span class="pts-auto">Calculado solo</span>';
+  $('#capa').innerHTML = `<div class="fondo${quieto?' quieto':''}" onclick="if(event.target===this)vaciarCapa()"><div class="dlg ancho dlg-pts" role="dialog" aria-modal="true" aria-labelledby="pTit">
+    <div class="dlg-cab"><h2 id="pTit">Puntos de vacaciones</h2><button class="cerrar" onclick="vaciarCapa()" aria-label="Cerrar">×</button></div>
+    <div class="dlg-cuerpo">
+      <p class="muted" style="margin:0">Cada día de vacaciones suma los puntos de su mes, según el convenio. Los días de Semana Santa suman ${PUNTOS_SS} más y los de un puente, ${PUNTOS_PUENTE} más.</p>
+      <section class="cup-sec"><h3>Días de referencia de cada departamento</h3>
+        <p class="muted pts-exp">Para que sea justo entre quien tiene distintos días de vacaciones, los puntos se pasan por regla de tres a estos días: con ${REF_PUNTOS} de referencia, quien tiene 26 días y saca 260 puntos cuenta 240 (260 × ${REF_PUNTOS} / 26). Los fijos discontinuos no: van como dice el convenio, × 365 / días contratados.</p>
+        ${claves.length ? claves.map(k=>{ const ts = S.trabajadores.filter(t=>orgClave(t)===k && t.contrato!=='discontinuo'), vs = {}; ts.forEach(t=>{ const v = vacDe(t); vs[v] = (vs[v]||0) + 1; });
+          return `<div class="cup-fila"><span><b>${esc(orgClaveTxt(k))}</b><small>${Object.entries(vs).sort((a,b)=>b[1]-a[1]).map(([v,n])=>`${n} con ${v} días`).join(' · ') || 'Sin personas que no sean fijas discontinuas'}</small></span>
+            <label class="pts-ref">Días de referencia<input type="number" min="1" step="1" inputmode="numeric" value="${refPuntos(k)}" onchange="ponerRef('${k}',this.value)"></label></div>`; }).join('') : '<p class="muted">Aún no hay trabajadores con producto y departamento.</p>'}
+      </section>
+      <div class="pts-anio"><b>Calendario de ${y}</b><span class="anio"><button onclick="abrirPuntos(${y-1},true)" aria-label="Año anterior">‹</button><b>${y}</b><button onclick="abrirPuntos(${y+1},true)" aria-label="Año siguiente">›</button></span></div>
+      <section class="cup-sec"><div class="pts-sec-cab"><h3>Semana Santa</h3>${auto(ssMan, `ponerSS(${y},'auto')`, `Volver a la calculada (${tramoLargo(ssA)})`)}</div>
+        <p class="muted pts-exp">De Domingo de Ramos a Domingo de Resurrección. +${PUNTOS_SS} puntos cada día.</p>
+        <div class="cup-pfila"><label>Desde<input type="date" value="${ss.desde}" onchange="ponerSS(${y},'desde',this.value)"></label><label>Hasta<input type="date" value="${ss.hasta}" onchange="ponerSS(${y},'hasta',this.value)"></label></div></section>
+      <section class="cup-sec"><div class="pts-sec-cab"><h3>Puentes</h3>${auto(pMan, `ponerPuente(${y},0,'auto')`, 'Volver a calcularlos con los festivos')}</div>
+        <p class="muted pts-exp">Salen de los festivos: un día laborable entre un festivo y el fin de semana (o entre dos festivos) hace puente, y el puente son todos esos días libres seguidos. +${PUNTOS_PUENTE} puntos cada día.${pMan?' Los has cambiado a mano: ya no siguen a los festivos.':''}</p>
+        ${puentesDe(y).map((p,i)=>`<div class="cup-pfila"><label>Desde<input type="date" value="${p.desde}" onchange="ponerPuente(${y},${i},'desde',this.value)"></label><label>Hasta<input type="date" value="${p.hasta}" onchange="ponerPuente(${y},${i},'hasta',this.value)"></label><label class="pts-nom">Nombre<input value="${esc(p.n||'')}" placeholder="Puente" onchange="ponerPuente(${y},${i},'n',this.value)"></label><button class="quitar" onclick="ponerPuente(${y},${i},'del')" aria-label="Quitar puente">×</button></div>`).join('') || '<p class="muted" style="margin:0">Ningún puente este año.</p>'}
+        <button class="btn" onclick="ponerPuente(${y},0,'add')">+ Añadir puente</button></section>
+      <section class="cup-sec"><div class="pts-sec-cab"><h3>Festivos de Málaga</h3>${auto(fMan, `ponerFest(${y},0,'auto')`, 'Volver al calendario oficial')}</div>
+        <p class="muted pts-exp">Nacionales, de Andalucía (los que caen en domingo pasan al lunes) y los dos locales de Málaga capital. No suman puntos por sí solos: sirven para sacar los puentes. Si el calendario oficial del año cambia alguno, cámbialo aquí.</p>
+        ${festivosDe(y).map((f,i)=>`<div class="cup-pfila"><label>Día<input type="date" value="${f.d}" onchange="ponerFest(${y},${i},'d',this.value)"></label><label class="pts-nom">Nombre<input value="${esc(f.n)}" onchange="ponerFest(${y},${i},'n',this.value)"></label><span class="pts-dsem">${['lunes','martes','miércoles','jueves','viernes','sábado','domingo'][diaSem(f.d)]}</span><button class="quitar" onclick="ponerFest(${y},${i},'del')" aria-label="Quitar festivo">×</button></div>`).join('')}
+        <button class="btn" onclick="ponerFest(${y},0,'add')">+ Añadir festivo</button></section>
+      <details class="cup-grupos"><summary>Puntos de cada mes (convenio, art. 33)</summary>${tablaPuntosHTML()}</details>
+    </div>
+    <div class="dlg-pie"><button class="btn primario" onclick="vaciarCapa()">Hecho</button></div></div></div>`;
+  const d = $('#capa .dlg'); if(d && quieto) d.scrollTop = sc;
+}
+const tablaPuntosHTML = () => `<div class="pts-conv">${PUNTOS_TABLA.map(([m,p])=>`<span>${m}</span><b>${p}</b>`).join('')}<span>Cada día de Semana Santa</span><b>+${PUNTOS_SS}</b><span>Cada día de puente</span><b>+${PUNTOS_PUENTE}</b></div>`;
+/* pestaña Puntos: orden de elección del año siguiente por producto y departamento */
+function vacPuntos(ts, y){
+  const claves = [...new Set(ts.map(orgClave))].sort((a,b)=>orgClaveTxt(a).localeCompare(orgClaveTxt(b),'es'));
+  const ss = semanaSanta(y), ps = puentesDe(y);
+  const cal = `<div class="pts-cal"><div class="pts-cal-t"><b>Calendario de ${y}</b>
+      <span class="pts-et ss">Semana Santa · ${tramoTxt(ss)} <em>+${PUNTOS_SS}</em></span>
+      ${ps.map(p=>`<span class="pts-et pte" title="${esc(p.n||'Puente')}">${p.n?esc(p.n)+' · ':''}${tramoTxt(p)} <em>+${PUNTOS_PUENTE}</em></span>`).join('') || '<span class="muted">Sin puentes</span>'}</div>
+    <button class="btn" onclick="abrirPuntos(${y})">Festivos, puentes y referencia</button></div>`;
+  const grupo = k => { const fs = ordenPuntos(ts.filter(t=>orgClave(t)===k), y), con = fs.filter(f=>f.p), ref = refPuntos(k);
+    return `<section class="pts-grupo"><div class="pts-gcab"><h3>${esc(orgClaveTxt(k))}</h3><span class="muted">Ponderado a ${ref} días de vacaciones · elige antes quien menos puntos gastó en ${y}</span></div>
+      <div class="pts-tabla"><table class="pts"><thead><tr><th class="num" title="Orden para elegir las vacaciones de ${y+1}">Elige en ${y+1}</th><th>Trabajador</th><th class="num">Días</th><th class="num">Meses</th><th class="num">S. Santa</th><th class="num">Puentes</th><th class="num">Suma</th><th>Ponderación</th><th class="num">Puntos ${y}</th><th class="num">Puntos ${y-1}</th></tr></thead>
+      <tbody>${fs.map(f=>{ const p = f.p;
+        return `<tr onclick="irTrab('${f.t.id}')" title="Ver su calendario"><td class="num pts-pos">${f.pos ? `<b>${f.pos}.º</b>${f.empate?'<small title="Mismos puntos este año y el anterior">empate</small>':''}` : '—'}</td>
+          <td><span class="vn">${esc(f.t.nombre)}</span>${f.t.contrato==='discontinuo'?' <span class="chip discontinuo">FD</span>':''}${esSup(f.t)?' <span class="sup-p">Sup.</span>':''}</td>
+          ${p ? `<td class="num">${p.dias}</td><td class="num">${p.mes}</td><td class="num">${p.ss||'·'}</td><td class="num">${p.pte||'·'}</td><td class="num">${p.bruto}</td><td class="pts-como">${p.como ? esc(p.como) : '<span class="muted">sin cambio</span>'}</td><td class="num pts-tot"><b>${ptsTxt(p.total)}</b></td>`
+            : `<td colspan="7" class="muted">Sin rotación de ${y}</td>`}
+          <td class="num muted">${ptsTxt(f.a?.total)}</td></tr>`; }).join('')}</tbody></table></div>
+      ${con.length < fs.length ? `<p class="muted nota">Quien no tiene rotación de ${y} no tiene puntos y va al final.</p>` : ''}</section>`; };
+  return `${cal}${claves.map(grupo).join('') || '<p class="muted">Nadie con rotación.</p>'}
+    <details class="vmas pts-mas"><summary>Cómo se cuentan los puntos</summary><div class="pts-mas-c">
+      <p>Cada día de vacaciones (H) suma los puntos de su mes. Los días de Semana Santa suman ${PUNTOS_SS} más y los de un puente, ${PUNTOS_PUENTE} más. Los días de baja no cuentan.</p>
+      <p>Para comparar a quien tiene distintos días de vacaciones, la suma se pasa por regla de tres a los días de referencia del departamento. A los fijos discontinuos se les aplica lo del convenio: × 365 / días contratados.</p>
+      <p>Elige antes quien menos puntos gastó. Si empatan, quien menos gastó el año anterior.</p>${tablaPuntosHTML()}</div></details>`;
+}
+/* bloque de puntos en «Por trabajador» */
+function ptsTrabHTML(t, y){
+  const p = puntosDe(t, y); if(!p) return '';
+  const fs = ordenPuntos(S.trabajadores.filter(x=>orgClave(x)===orgClave(t)), y), f = fs.find(x=>x.t.id===t.id), n = fs.filter(x=>x.p).length;
+  return `<div class="vpts"><div class="vprog-cab"><b>Puntos de ${y}</b><button type="button" class="enlace" onclick="UI.vacTab='pts';pintar()">Ver todos</button></div>
+    <div class="vpts-n"><b>${ptsTxt(p.total)}</b><span>${f?.pos ? `en ${y+1} elige en el puesto ${f.pos}.º de ${n}${f.empate?' (empate)':''}` : ''}</span></div>
+    <p class="vpts-d">${p.dias} días: ${p.mes} por meses${p.ss?` + ${p.ss} de Semana Santa`:''}${p.pte?` + ${p.pte} de puentes`:''} = ${p.bruto}${p.como?` · ${esc(p.como)}`:''}</p></div>`;
+}
+
 function vVacaciones(){
   if(MOVER) setTimeout(pintarMover, 0);
   const y = S.anio, tab = UI.vacTab || 'dep';
@@ -3268,21 +3502,22 @@ function vVacaciones(){
   const cab = `<div class="portada m-vacaciones anim"><h2><span class="pict">${ICO.calendario}</span>Vacaciones</h2>
     <p>La rotación de ${y} y las vacaciones de cada uno: todo el departamento de un vistazo, o una persona con su calendario del año.</p></div>`;
   const barra = `<div class="barra-herr">
-      <div class="seg vtabs" role="tablist" aria-label="Vista"><button role="tab" aria-selected="${tab==='res'}" class="${tab==='res'?'on':''}" onclick="UI.vacTab='res';pintar()">Resumen</button><button role="tab" aria-selected="${tab==='dep'}" class="${tab==='dep'?'on':''}" onclick="UI.vacTab='dep';pintar()">Cuadrante</button><button role="tab" aria-selected="${tab==='trab'}" class="${tab==='trab'?'on':''}" onclick="UI.vacTab='trab';pintar()">Por trabajador</button></div>
+      <div class="seg vtabs" role="tablist" aria-label="Vista"><button role="tab" aria-selected="${tab==='res'}" class="${tab==='res'?'on':''}" onclick="UI.vacTab='res';pintar()">Resumen</button><button role="tab" aria-selected="${tab==='dep'}" class="${tab==='dep'?'on':''}" onclick="UI.vacTab='dep';pintar()">Cuadrante</button><button role="tab" aria-selected="${tab==='trab'}" class="${tab==='trab'?'on':''}" onclick="UI.vacTab='trab';pintar()">Por trabajador</button><button role="tab" aria-selected="${tab==='pts'}" class="${tab==='pts'?'on':''}" onclick="UI.vacTab='pts';pintar()">Puntos</button></div>
       <div class="anio" title="Año"><button onclick="cambiarAnio(-1)" aria-label="Año anterior">‹</button><b>${y}</b><button onclick="cambiarAnio(1)" aria-label="Año siguiente">›</button></div>
       ${tab==='trab' && lista.length ? comboHTML(lista, elegido) : ''}
       <span class="esp"></span>
       ${DESHACER.length ? `<button class="btn" onclick="deshacerDia()" title="Ctrl + Z">↶ Deshacer</button>` : ''}
       <button class="btn" onclick="abrirRotaciones()" title="El Excel con la plantilla, su rotación anual y sus vacaciones (también si se han puesto a mano)">${ICO.subir} Importar rotación y vacaciones</button>
     </div>`;
-  const leyenda = tab==='res' ? '' : `<div class="leyv">${LEYENDA_VAC.map(c=>`<span><i class="${DIA_EST[c].cls}">${DIA_EST[c].txt}</i>${DIA_EST[c].nombre}</span>`).join('')}<span><i class="c-t lleno-ley"></i>Ya hay el máximo de su departamento de vacaciones</span><span><i class="c-hd">H</i>Vacaciones desprogramadas</span><span><i class="c-hx">H</i>Vacaciones de más</span></div>`;
-  const pasos = tab==='res' ? '' : `<div class="vpasos"><span class="vp"><b>1</b>${tab==='dep'?'Pincha un día de alguien':'Pincha un día'}, o arrastra para coger varios</span><span class="vp"><b>2</b>Elige qué poner en el menú</span><span class="vatajos">Atajos: <kbd>H</kbd> vacaciones · <kbd>Supr</kbd> quitar · <kbd>R</kbd> descanso · <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshacer</span></div>`;
+  const leyenda = (tab==='res'||tab==='pts') ? '' : `<div class="leyv">${LEYENDA_VAC.map(c=>`<span><i class="${DIA_EST[c].cls}">${DIA_EST[c].txt}</i>${DIA_EST[c].nombre}</span>`).join('')}<span><i class="c-t lleno-ley"></i>Ya hay el máximo de su departamento de vacaciones</span><span><i class="c-hd">H</i>Vacaciones desprogramadas</span><span><i class="c-hx">H</i>Vacaciones de más</span></div>`;
+  const pasos = (tab==='res'||tab==='pts') ? '' : `<div class="vpasos"><span class="vp"><b>1</b>${tab==='dep'?'Pincha un día de alguien':'Pincha un día'}, o arrastra para coger varios</span><span class="vp"><b>2</b>Elige qué poner en el menú</span><span class="vatajos">Atajos: <kbd>H</kbd> vacaciones · <kbd>Supr</kbd> quitar · <kbd>R</kbd> descanso · <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshacer</span></div>`;
   if(!conRot.length) return cab + `<div class="tarjeta anim" style="--i:1">${barra}
     <div class="vacio"><h3>Todavía no hay rotaciones de ${y}</h3><p>Importa el Excel de la rotación anual y aquí verás el calendario de todos y las vacaciones de cada uno.</p>
     <div class="fila" style="justify-content:center"><button class="btn primario" onclick="abrirRotaciones()">${ICO.calendario} Importar rotaciones</button></div></div></div>`;
   const aviso = sinRot ? `<div class="banda anim" style="--i:1"><span><b>${sinRot} de ${todos.length} trabajadores</b> no tienen rotación de ${y}: sus días salen en blanco. Importa el Excel de su rotación para ver sus vacaciones.</span><button class="btn" onclick="abrirRotaciones()">${ICO.calendario} Importar rotaciones</button></div>` : '';
   const nadie = `<p class="muted" style="margin:14px 0">Nadie coincide con la búsqueda o los filtros.</p>`;
   const cuerpo = tab==='res' ? filtros + (ts.length ? vacResumen(ts, y) : nadie)
+    : tab==='pts' ? filtros + (ts.length ? vacPuntos(ts, y) : nadie)
     : tab==='dep' ? filtros + pasos + (ts.length ? vacDepartamento(ts, y) : nadie)
     : (elegido ? pasos + vacTrabajador(lista, elegido, y, filtros) : filtros + nadie);
   return cab + aviso + `<div class="tarjeta anim" style="--i:2">${barra}${cuerpo}${leyenda}</div>`;
@@ -3438,6 +3673,7 @@ function vacTrabajador(lista, t, y, filtros=''){
       ${estadoVac(t, y)==='pasa' ? `<p class="vprog-nota">Los ${h-vacDe(t)} días de más salen en <span class="c-hx">rojo</span> en el calendario (los últimos del año).</p>` : ''}
       <div class="vprog-dsp"><span>Desprogramaciones</span><span class="vdsp">${Array.from({length:DESPROG},(_,k)=>`<i class="${k<desprogDe(t, y).length?'on':''}"></i>`).join('')}</span><b>${desprogDe(t, y).length} de ${DESPROG}</b>${desprogDe(t, y).length ? `<button type="button" class="enlace" onclick="abrirDesprogs('${t.id}',${y})">Modificar</button>` : ''}</div>
     </div>
+    ${ptsTrabHTML(t, y)}
     <div class="vtramos">
       <div><b>Vacaciones asignadas</b>${vacs.length ? vacs.map(p=>`<span class="tramo c-h">${tramoTxt(p)} <em>${p.h} H</em></span>`).join('') : '<span class="muted">Ninguna en la rotación</span>'}</div>
       ${desprogDe(t, y).length ? `<div><b>Desprogramaciones</b>${desprogDe(t, y).map((m,k)=>`<span class="tramo c-desp">${fCorto(m.de)} → ${fCorto(m.a)}</span>`).join('')}<button type="button" class="btn" onclick="abrirDesprogs('${t.id}',${y})">Modificar desprogramaciones</button></div>` : ''}
