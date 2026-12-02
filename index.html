@@ -846,7 +846,7 @@ html.oscuro .t4{--tc:#B69CF7;--tf:#2A2238}
 .cpg-f select{min-height:30px;font-size:13px} label.cpg-sup{display:flex;flex-direction:row;align-items:center;gap:6px;font-size:12.5px;white-space:nowrap;margin:0} .cpg-sup input{width:auto;min-height:0;margin:0}
 .cpg .muted{font-size:12.5px;margin:4px 0 8px 14px} .enlace.cpg-quitar{font-size:12.5px;margin:4px 0 8px 14px;color:var(--mal)}
 .cpg-nuevo{display:flex;gap:8px;margin-top:8px} .cpg-nuevo input{flex:1}
-.cup-amb{flex-wrap:wrap;max-width:100%;margin-bottom:4px}
+.cup-amb{flex-wrap:wrap;max-width:100%;margin-bottom:4px} .cup-nf{display:inline-block;margin-left:4px;padding:0 6px;border-radius:99px;background:var(--aviso-suave);color:var(--aviso);font-size:11px;font-weight:600}
 .cup-frase{display:block;font-style:normal;font-size:12.5px;color:var(--primary);margin-top:3px}
 .cup-resto{border-top:0;background:var(--surface-2);border-radius:var(--radius);padding:10px 12px}
 .cup-pf{align-items:center;padding:8px 10px;border-left:4px solid var(--tc);border-radius:0 var(--radius) var(--radius) 0;margin-top:6px;border-top:0;background:var(--surface)}
@@ -1468,9 +1468,13 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.50.2';
+const APP_VERSION = '10.50.3';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
+  '10.50.3': [
+    { titulo:'Se ve qué grupos tienen fechas con otro cupo', donde:'Vacaciones › Resumen › Configurar cupos',
+      texto:'En «Cupos», los botones del departamento y de cada grupo llevan en ámbar cuántas fechas tienen con un cupo distinto, y en «Grupos y personas» cada grupo lo dice junto a su cupo. Pulsa el grupo y verás esas fechas en color en el calendario y en la lista de debajo.' },
+  ],
   '10.50.2': [
     { titulo:'El cupo de las fechas, a la vista en el cuadrante', donde:'Vacaciones › Cuadrante',
       texto:'La cabecera de cada grupo enseña su cupo del resto del año y, en ámbar, el de las fechas que caen en lo que estás viendo (por ejemplo «1 may – 31 may: máx. 1 a la vez»). Al pinchar el cupo se abre la configuración de ese grupo para cambiarlo.' },
@@ -3445,7 +3449,7 @@ function abrirCupos(k, quieto){
       <select aria-label="Grupo de ${esc(t.nombre)}" onchange="ponerGrupoT('${t.id}',this.value)">${opsG(t.grupo)}</select>
       <label class="cpg-sup"><input type="checkbox"${esSup(t)?' checked':''} onchange="ponerSupT('${t.id}',this.checked)"> Supervisor</label></div>`;
     const bloque = (nom, lista, abierto) => { const ns = lista.filter(esSup).length;
-      return `<details class="cpg"${abierto?' open':''}><summary><b>${esc(nom)}</b><span>${lista.length} persona${lista.length===1?'':'s'}${ns?` · ${ns} supervisor${ns===1?'':'es'}`:''}</span>${nom!=='Sin grupo' ? `<small>${esc(cupoTxt(k, nom)) || 'sin cupo'}</small>` : ''}</summary>
+      return `<details class="cpg"${abierto?' open':''}><summary><b>${esc(nom)}</b><span>${lista.length} persona${lista.length===1?'':'s'}${ns?` · ${ns} supervisor${ns===1?'':'es'}`:''}</span>${nom!=='Sin grupo' ? (()=>{ const nf = c.grupos?.[nom]?.tramos?.length || 0; return `<small>${esc(cupoTxt(k, nom)) || 'sin cupo'}${nf?` · otro en ${nf} fecha${nf===1?'':'s'}`:''}</small>`; })() : ''}</summary>
         ${lista.length ? lista.map(fila).join('') : '<p class="muted">Nadie. Ponle gente desde «Sin grupo» o desde otro grupo.</p>'}
         ${nom!=='Sin grupo' ? `<button type="button" class="enlace cpg-quitar" onclick="quitarGrupo(${K},'${esc(nom)}')">Quitar el grupo</button>` : ''}</details>`; };
     const sin = ts.filter(t=>!t.grupo);
@@ -3455,7 +3459,7 @@ function abrirCupos(k, quieto){
       ${bloque('Sin grupo', sin, sin.length>0)}
       <div class="cpg-nuevo"><input id="cupNuevo" placeholder="Nombre del grupo nuevo, p. ej. Grupo 5" aria-label="Nombre del grupo nuevo" onkeydown="if(event.key==='Enter')nuevoGrupo(${K})"><button type="button" class="btn" onclick="nuevoGrupo(${K})">+ Crear grupo</button></div></section>`;
     /* 2. cupos: departamento o un grupo, con el resto del año y sus fechas */
-    const amb = `<div class="seg cup-amb" role="tablist" aria-label="Cupo de"><button role="tab" aria-selected="${!g}" class="${!g?'on':''}" onclick="cupAmbito('')">Todo el departamento</button>${gs.map(x=>`<button role="tab" aria-selected="${g===x}" class="${g===x?'on':''}" onclick="cupAmbito('${esc(x)}')">${esc(x)}</button>`).join('')}</div>`;
+    const amb = `<div class="seg cup-amb" role="tablist" aria-label="Cupo de"><button role="tab" aria-selected="${!g}" class="${!g?'on':''}" onclick="cupAmbito('')">Todo el departamento${c.dep?.tramos?.length?` <span class="cup-nf">${c.dep.tramos.length} fecha${c.dep.tramos.length===1?'':'s'}</span>`:''}</button>${gs.map(x=>{ const nf = c.grupos?.[x]?.tramos?.length || 0; return `<button role="tab" aria-selected="${g===x}" class="${g===x?'on':''}" onclick="cupAmbito('${esc(x)}')">${esc(x)}${nf?` <span class="cup-nf" title="${nf} fecha${nf===1?'':'s'} con otro cupo">${nf} fecha${nf===1?'':'s'}</span>`:''}</button>`; }).join('')}</div>`;
     const nG = g ? ts.filter(t=>t.grupo===g) : [];
     const vals = (o, ti) => g
       ? `<span class="cup-dos"><label>Total a la vez${inp(o.max, `ponerCupo(${K},${G},${ti},'max',this.value)`, 'Sin límite', 'Total a la vez, agentes y supervisores')}</label><label>De ellos, supervisores${inp(o.sup, `ponerCupo(${K},${G},${ti},'sup',this.value)`, 'Sin límite', 'De ellos, supervisores')}</label></span>`

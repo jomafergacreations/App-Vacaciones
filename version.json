@@ -1,7 +1,7 @@
 {
-  "version": "10.50.2",
+  "version": "10.50.3",
   "fecha": "2026-12-02",
   "novedades": [
-    "El cupo de las fechas, a la vista en la cabecera de cada grupo del cuadrante"
+    "Se ve qué grupos tienen fechas con otro cupo"
   ]
 }
