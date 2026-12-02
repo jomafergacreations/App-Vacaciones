@@ -853,6 +853,12 @@ html.oscuro .vexc-f{border-color:rgba(236,97,88,.35);border-left-color:var(--dan
   .marca h1{font-size:16px}
 }
 @media (max-width:1023px){ .ctx-btn{display:none} .elecs{grid-template-columns:1fr} }
+/* ir a lo pendiente */
+.falta-marca{outline:2px solid var(--warning);outline-offset:6px;border-radius:var(--radius);animation:faltaLuz 1.6s var(--ease) 2}
+@keyframes faltaLuz{50%{outline-color:transparent}}
+.falta-aviso{margin:0 0 10px;padding:8px 12px;border-radius:var(--radius-sm);background:var(--aviso-suave);color:var(--aviso);font-weight:500;font-size:13.5px;border-left:3px solid var(--warning)}
+.banda.solo-inc{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media (prefers-reduced-motion: reduce){ .falta-marca{animation:none} }
 /* sincronización */
 .sync-punto{position:absolute;left:24px;top:20px;width:8px;height:8px;border-radius:50%;background:#5B6B8C;box-shadow:0 0 0 2px var(--noche);transition:background .3s}
 .sync-punto.ok{background:#3CC47C} .sync-punto.va{background:#6E96F2;animation:latir 1s ease-in-out infinite} .sync-punto.mal{background:#F0645A} .sync-punto.aviso{background:#F5B638}
@@ -1372,9 +1378,13 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.46.0';
+const APP_VERSION = '10.46.1';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
+  '10.46.1': [
+    { titulo:'«Pendiente» te lleva directo', donde:'Resumen › Pendiente',
+      texto:'Si hay una sola ficha sin jornada completa, al pulsarla se abre esa ficha con lo que falta marcado y el cursor puesto para escribirlo. Si hay varias, Personal enseña solo esas, para ir completándolas una a una. «No llegan» y «se pasan» abren Control de jornada filtrado por ese estado, y «sin rotación» abre Vacaciones con la lista de quiénes no la tienen. Funciona en cualquier producto y departamento.' },
+  ],
   '10.46.0': [
     { titulo:'Primero, producto y departamento', donde:'Resumen',
       texto:'El Resumen empieza preguntando con qué producto trabajas (GroundHandling o RedBull) y luego qué departamento (Pasaje, Rampa u Operaciones). Cada tarjeta dice cuántas personas hay y lo que tiene pendiente. A partir de ahí el Resumen es solo de ese departamento, y Personal, Control de jornada y Vacaciones salen ya filtrados por él. Se recuerda en este dispositivo, y en el lateral siempre ves en cuál estás, con un botón para cambiar.' },
@@ -2018,7 +2028,8 @@ const faltaActividad = t => t.contrato==='discontinuo' && diasActividad(t)===0;
    ========================================================= */
 /* cambiar de pantalla: con transición de vista si el navegador la tiene */
 function ir(v){
-  if(v===UI.vista && v!=='inicio'){ scrollTo({top:0, behavior:'smooth'}); return; }
+  UI.soloInc = false;
+  if(v===UI.vista && v!=='inicio'){ pintar(); scrollTo({top:0, behavior:'smooth'}); return; }
   const cambiar = () => { UI.vista = v; pintar(true); scrollTo(0,0); };
   if(document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(cambiar);
   else cambiar();
@@ -2100,6 +2111,26 @@ function vEleccion(){
     <div class="elecs tres anim" style="--i:1">${DEPTOS.map(d=>tarjeta(d, n.color, S.trabajadores.filter(t=>t.negocio===CTX.negocio && t.depto===d), `ponerCtx('${CTX.negocio}','${d}')`, '')).join('')}</div>`;
 }
 
+/* ---------- desde «Pendiente», directo a lo que hay que arreglar ---------- */
+const incompletas = () => S.trabajadores.filter(enCtx).filter(t=>faltaJornada(t)||faltaActividad(t));
+function abrirIncompletas(){
+  const ls = incompletas(); ir('personal');
+  if(ls.length===1){ setTimeout(()=>{ abrirFicha(ls[0].id); setTimeout(()=>marcarFalta(faltaJornada(ls[0]) ? 'jornada' : 'actividad'), 380); }, 80); return; }
+  if(ls.length>1){ UI.soloInc = true; UI.filtro = []; UI.buscar = ''; setTimeout(pintar, 0); }
+}
+/* en la ficha, señala el bloque que falta completar y pone el cursor en él */
+function marcarFalta(que){
+  const d = $('#capa .dlg'); if(!d) return;
+  const h = [...d.querySelectorAll('.bloque h3')].find(x=>que==='jornada' ? /jornada/i.test(x.textContent) : /inactividad|actividad/i.test(x.textContent));
+  const b = h?.closest('.bloque'); if(!b) return;
+  b.classList.add('falta-marca');
+  b.insertAdjacentHTML('afterbegin', `<p class="falta-aviso">${que==='jornada' ? 'Falta la jornada: escríbela aquí (horas a la semana, % o horas al año) y guarda.' : 'No tiene días de actividad este año: revisa sus periodos de inactividad.'}</p>`);
+  b.scrollIntoView({block:'center', behavior:'smooth'});
+  b.querySelector('input:not([type=checkbox]):not([type=radio])')?.focus({preventScroll:true});
+}
+function irJornadaEstado(e){ ir('jornada'); UI.filtroJ = [e]; setTimeout(pintar, 0); }
+function irSinRotacion(){ ir('vacaciones'); UI.vacTab = 'res'; UI.vacEst = 'sin'; setTimeout(pintar, 0); }
+
 /* inicio: resumen del año del departamento elegido, un renglón por módulo y lo que está pendiente */
 const FLECHA_D = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 function vInicio(){
@@ -2113,10 +2144,11 @@ function vInicio(){
       <span class="imod-txt"><h3>${nom}</h3><p>${desc}</p></span><span class="imod-cifras">${cifras}</span><span class="imod-ir">${FLECHA_D}</span></button>`;
   /* lo pendiente, de más a menos urgente */
   const p = [];
-  if(c && k('falta')) p.push(['v-mal', `${k('falta')} no van a llegar a su jornada`, 'Control de jornada', "ir('jornada')"]);
-  if(c && k('pasa')) p.push(['v-aviso', `${k('pasa')} se pasan o se van a pasar`, 'Control de jornada', "ir('jornada')"]);
-  if(pend) p.push(['v-aviso', `${pend} ficha${pend===1?'':'s'} sin jornada completa`, 'Personal', "ir('personal')"]);
-  if(ts.length && sinRot) p.push(['v-aviso', `${sinRot} sin rotación de ${y}`, 'Vacaciones', "ir('vacaciones')"]);
+  if(c && k('falta')) p.push(['v-mal', `${k('falta')} no van a llegar a su jornada`, 'Control de jornada · ver quiénes', "irJornadaEstado('falta')"]);
+  if(c && k('pasa')) p.push(['v-aviso', `${k('pasa')} se pasan o se van a pasar`, 'Control de jornada · ver quiénes', "irJornadaEstado('pasa')"]);
+  if(pend){ const una = pend===1 ? ts.find(t=>faltaJornada(t)||faltaActividad(t)) : null;
+    p.push(['v-aviso', `${pend} ficha${pend===1?'':'s'} sin jornada completa`, una ? `Personal · abrir la ficha de ${esc(una.nombre)}` : 'Personal · ver cuáles', 'abrirIncompletas()']); }
+  if(ts.length && sinRot) p.push(['v-aviso', `${sinRot} sin rotación de ${y}`, 'Vacaciones · ver quiénes', 'irSinRotacion()']);
   if(ts.length && !c) p.push(['v-info', `Sin turnos importados de ${y}`, 'Control de jornada', "ir('jornada')"]);
   if(AUTO.estado==='permiso') p.push(['v-aviso', 'Copia automática en pausa', `Pulsa para volver a permitir la carpeta «${esc(AUTO.handle?.name||'')}»`, 'permitirAuto()']);
   if(AUTO.estado==='error') p.push(['v-mal', 'La copia automática ha fallado', esc(AUTO.error || 'Vuelve a elegir la carpeta'), 'abrirCopias()']);
@@ -2175,7 +2207,7 @@ function vPersonal(){
   const total = todos.reduce((a,t)=>a+(computoDe(t)||0),0), nSinG = todos.filter(conBanda).length;
   const totalHechas = todos.reduce((a,t)=>a+hechasDe(t),0);
   const q = UI.buscar.trim().toLowerCase();
-  const ts = todos.filter(t=>fpasa('filtro', t.contrato) && (!q || t.nombre.toLowerCase().includes(q) || String(t.num).includes(q)))
+  const ts = todos.filter(t=>(!UI.soloInc || faltaJornada(t) || faltaActividad(t)) && fpasa('filtro', t.contrato) && (!q || t.nombre.toLowerCase().includes(q) || String(t.num).includes(q)))
     .sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
   const avisos = t => faltaJornada(t) ? '<span class="aviso">Falta la jornada</span>' : faltaActividad(t) ? `<span class="aviso">Sin actividad en ${S.anio}</span>` : '';
   const avisoFD = t => t.contrato==='discontinuo' && diasInactivo(t) < MIN_INACTIVO ? `<div><span class="aviso">Para ${diasInactivo(t)} días: mínimo ${MIN_INACTIVO}</span></div>` : '';
@@ -2211,6 +2243,7 @@ function vPersonal(){
         <button class="btn" onclick="abrirPegar()">${ICO.pegar} Añadir desde Excel</button>
         <button class="btn primario" onclick="abrirFicha()">${ICO.mas} Añadir trabajador</button>
       </div>
+      ${UI.soloInc ? `<div class="banda solo-inc"><span>Solo las <b>${ts.length} fichas sin jornada completa</b>. Pulsa cada una para completarla.</span><button class="btn" onclick="UI.soloInc=false;pintar()">Ver todos</button></div>` : ''}
       ${(()=>{ const n = contador(todosT, { filtro:(t,v)=>t.contrato===v, fProd:(t,v)=>t.negocio===v, fDep:(t,v)=>t.depto===v });
         return barraFiltros([filtroGrupo('Contrato','filtro',OPS_CONTRATO(),n('filtro')), filtroGrupo('Producto','fProd',OPS_PROD(),n('fProd')), filtroGrupo('Departamento','fDep',OPS_DEP(),n('fDep'))], ['filtro','fProd','fDep'], ts.length, todosT.length); })()}
       ${ts.length ? `<div class="tabla-escritorio"><table class="plantilla"><thead><tr><th>Trabajador</th><th>Contrato</th><th class="num">Horas a la semana</th><th class="num">Porcentaje</th><th class="num">Actividad</th><th class="num">Jornada anual ${S.anio}</th><th class="num">Hechas</th><th class="num">Quedan</th></tr></thead><tbody>${filas}</tbody></table></div>
