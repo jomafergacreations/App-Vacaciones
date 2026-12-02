@@ -1,7 +1,8 @@
 {
-  "version": "10.43.0",
-  "fecha": "2026-12-01",
+  "version": "10.44.0",
+  "fecha": "2026-12-02",
   "novedades": [
-    "Importar el Excel de rotación y vacaciones hechas a mano"
+    "Importar el fichero de bajas de la Seguridad Social: solo se guardan nombre y fechas",
+    "Bajas abiertas que cuentan hasta hoy"
   ]
 }

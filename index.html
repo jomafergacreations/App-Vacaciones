@@ -543,6 +543,11 @@ table.vgrid{border-collapse:separate;border-spacing:0;font-size:12.5px;font-vari
 .imp-fila .hf{text-align:right;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
 .imp-fila select{padding:7px 10px;font-size:14px}
 .imp-fila.ign{opacity:.55}
+.imp-fila.baj{grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) minmax(0,1.3fr) 170px}
+.imp-fila .bf{display:flex;flex-direction:column;gap:3px;font-size:14px;font-variant-numeric:tabular-nums}
+.imp-fila .bf em{font-style:normal;font-size:12px;padding:1px 7px;margin-left:4px}
+.imp-fila .bf .tachada{text-decoration:line-through;color:var(--gris)}
+@media (max-width:760px){ .imp-fila.baj{grid-template-columns:1fr} .imp-fila.baj.tit{display:none} }
 .est{border-radius:999px;padding:2px 10px;font-size:12px;font-weight:500;justify-self:start}
 .est.ok{background:var(--ok-suave);color:var(--ok)}
 .est.duda{background:var(--aviso-suave);color:var(--aviso)}
@@ -1312,9 +1317,15 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.43.0';
+const APP_VERSION = '10.44.0';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
+  '10.44.0': [
+    { titulo:'Importar bajas', donde:'Personal y Control de jornada',
+      texto:'Con «Importar bajas» subes el fichero de bajas de la Seguridad Social (el FIE, aunque venga como .xls). La app junta los avisos de cada persona (baja, confirmaciones, alta, recaída) y te enseña sus bajas para revisarlas antes de apuntarlas. Del archivo solo se guardan el nombre y las fechas; lo demás (DNI, afiliación, bases, revisiones…) no se guarda en ningún sitio.' },
+    { titulo:'Bajas abiertas', donde:'Ficha › Bajas',
+      texto:'Una baja sin fecha de alta sigue abierta y descuenta hasta hoy. Se cierra sola cuando subes el archivo que trae el alta, o puedes poner el «Hasta» a mano.' },
+  ],
   '10.43.0': [
     { titulo:'Importar rotación y vacaciones', donde:'Vacaciones › botón «Importar rotación y vacaciones»',
       texto:'Sube el Excel de la plantilla con su rotación anual y sus vacaciones, aunque las vacaciones se hayan puesto a mano, y se pasan solas al calendario de cada uno. A quien no esté todavía en la app puedes añadirlo como trabajador nuevo en la revisión.' },
@@ -1774,7 +1785,7 @@ function normalizar(d){
       return { nom, ape, nombre: nombreCompleto({nom, ape, nombre:t.nombre}) }; })(),
     reducido: !!t.reducido, red: { modo: t.red?.modo==='pct' ? 'pct' : 'semana', valor: t.red?.valor ?? null },
     concretado: !!t.concretado, horario: { turno: TURNOS[t.horario?.turno] ? t.horario.turno : '', desde: t.horario?.desde || '', hasta: t.horario?.hasta || '', nota: t.horario?.nota || '' },
-    bajas: Array.isArray(t.bajas) ? t.bajas.filter(b=>b && b.desde && b.hasta) : [],
+    bajas: Array.isArray(t.bajas) ? t.bajas.filter(b=>b && b.desde).map(b=>({ desde:b.desde, hasta:b.hasta||'' })) : [],
     horas: Object.fromEntries(Object.entries(t.horas && typeof t.horas==='object' ? t.horas : {}).filter(([k,v])=>/^\d{4}-\d{2}-\d{2}$/.test(k) && typeof v==='number' && isFinite(v)).map(([k,v])=>[lunesDe(k), v])) }));
   const ids = new Set(d.trabajadores.map(t=>t.id));
   d.topesVac = Object.fromEntries(Object.entries(d.topesVac && typeof d.topesVac==='object' ? d.topesVac : {}).filter(([k,v])=>k.includes('|') && Number.isInteger(v) && v>0));
@@ -1834,6 +1845,9 @@ function inactividadDe(act){
   if(d <= fin) out.push({desde:d, hasta:fin});
   return out;
 }
+/* una baja sin alta (hasta vacío) sigue abierta: cuenta hasta hoy */
+const finBaja = b => b.hasta || hoyIso();
+const bajasHoy = t => (t.bajas||[]).filter(b=>b && b.desde).map(b=>({ desde:b.desde, hasta:finBaja(b) }));
 function diasDe(periodos, y, ini=`${y}-01-01`, fin=`${y}-12-31`){
   const dias = new Set();
   (periodos||[]).forEach(p=>{ if(!p || !p.desde || !p.hasta || p.hasta<p.desde) return;
@@ -1855,7 +1869,7 @@ const diasActividad = (t, y=S.anio) => diasActivos(t, y).size;
 const diasJornada = (t, y=S.anio) => tieneRot(t, y) ? diasTrabajo(t, y, undefined, undefined, false).length : t.contrato==='discontinuo' ? diasActividad(t, y) : diasAnio(y);
 /* días de baja que caen en esos días */
 function diasBaja(t, y=S.anio){
-  const b = diasDe(t.bajas, y);
+  const b = diasDe(bajasHoy(t), y);
   if(tieneRot(t, y)) return diasTrabajo(t, y, undefined, undefined, false).filter(d=>b.has(d)).length;
   if(t.contrato!=='discontinuo') return b.size;
   const a = diasActivos(t, y); let n = 0; b.forEach(d=>{ if(a.has(d)) n++; }); return n;
@@ -1872,7 +1886,7 @@ const codigoDia = (t, d) => { const a = rotDe(t, Number(d.slice(0,4))); return a
 /* días de trabajo según la rotación, sin bajas y, en los fijos discontinuos, sin la inactividad (null si no hay rotación) */
 function diasTrabajo(t, y=S.anio, ini=`${y}-01-01`, fin=`${y}-12-31`, conBajas=true){
   if(!tieneRot(t, y)) return null;
-  const baja = conBajas ? diasDe(t.bajas, y, ini, fin) : new Set(), act = t.contrato==='discontinuo' ? diasActivos(t, y, ini, fin) : null, out = [];
+  const baja = conBajas ? diasDe(bajasHoy(t), y, ini, fin) : new Set(), act = t.contrato==='discontinuo' ? diasActivos(t, y, ini, fin) : null, out = [];
   for(let d=ini; d<=fin; d=sumaDias(d,1)){ const c = codigoDia(t, d); if(c==null || NO_TRABAJO.has(c) || baja.has(d) || (act && !act.has(d))) continue; out.push(d); }
   return out;
 }
@@ -2063,6 +2077,7 @@ function vPersonal(){
         <div class="anio" title="Año de la jornada anual"><button onclick="cambiarAnio(-1)" aria-label="Año anterior">‹</button><b>${S.anio}</b><button onclick="cambiarAnio(1)" aria-label="Año siguiente">›</button></div>
         <span class="esp"></span>
         <button class="btn" onclick="abrirImportar()">${ICO.subir} Importar turnos</button>
+        <button class="btn" onclick="abrirBajas()">${ICO.subir} Importar bajas</button>
         <button class="btn" onclick="abrirPegar()">${ICO.pegar} Añadir desde Excel</button>
         <button class="btn primario" onclick="abrirFicha()">${ICO.mas} Añadir trabajador</button>
       </div>
@@ -2248,9 +2263,9 @@ function bloqueBajas(e){
     <div class="periodos">${e.bajas.map((p,i)=>`<div class="periodo">
       <label>Desde<input type="date" value="${p.desde||''}" onchange="UI.edit.bajas[${i}].desde=this.value;pintarFicha()"></label>
       <label>Hasta<input type="date" value="${p.hasta||''}" onchange="UI.edit.bajas[${i}].hasta=this.value;pintarFicha()"></label>
-      <span class="dias">${p.desde&&p.hasta&&p.hasta>=p.desde?`${diasDe([p], S.anio).size} días en ${S.anio}`:''}</span>
+      <span class="dias">${p.desde&&(!p.hasta||p.hasta>=p.desde)?`${diasDe([{desde:p.desde, hasta:finBaja(p)}], S.anio).size} días en ${S.anio}${p.hasta?'':' · sigue de baja'}`:''}</span>
       <button type="button" class="quitar" aria-label="Quitar baja" onclick="UI.edit.bajas.splice(${i},1);pintarFicha()">×</button></div>`).join('')}</div>
-    <div class="fila" style="margin-top:8px"><button type="button" class="btn" onclick="UI.edit.bajas.push({desde:'',hasta:''});pintarFicha()">${ICO.mas} Añadir baja</button></div>
+    <div class="fila" style="margin-top:8px"><button type="button" class="btn" onclick="UI.edit.bajas.push({desde:'',hasta:''});pintarFicha()">${ICO.mas} Añadir baja</button><span class="muted" style="font-size:13px">Sin «Hasta», sigue de baja y cuenta hasta hoy</span></div>
     ${b ? `<p class="muted" style="margin:8px 0 0;font-size:13.5px">${b} día${b===1?'':'s'} ${tieneRot(e)?'de trabajo ':''}de baja de ${x}${tieneRot(e)?' días de trabajo de su rotación':e.contrato==='discontinuo'?' de actividad':''}: su jornada de ${S.anio} se queda en ${x-b}/${x} partes.</p>` : ''}
   </div>`;
 }
@@ -2313,7 +2328,7 @@ function guardarFicha(){
   if(Object.values(e.horas).some(v=>v!=null && v<0)){ toast('Las horas de una semana no pueden ser negativas'); return; }
   e.actividad = []; e.cese = e.contrato==='discontinuo' ? e.cese.filter(x=>x.desde && x.hasta).sort((a,b)=>a.desde<b.desde?-1:1) : [];
   e.depto = (e.depto||'').trim().replace(/\s+/g,' '); e.grupo = (e.grupo||'').trim().replace(/\s+/g,' ');
-  e.bajas = e.bajas.filter(x=>x.desde && x.hasta);
+  e.bajas = e.bajas.filter(x=>x.desde).map(x=>({ desde:x.desde, hasta:x.hasta||'' })).sort((a,b)=>a.desde<b.desde?-1:1);
   e.horas = Object.fromEntries(Object.entries(e.horas).filter(([,v])=>v!=null).map(([k,v])=>[k, r2(v)]));
   if(e.contrato==='completo'){ e.valor = null; e.modo = 'semana'; }
   if(e.contrato!=='parcial') e.garantizada = true;
@@ -2483,7 +2498,7 @@ const iniSeg = y => lunesDe(`${y}-01-04`), finSeg = y => sumaDias(lunesDe(`${y+1
 function diasEf(t, y){
   const a = iniSeg(y), b = finSeg(y);
   if(tieneRot(t, y)) return diasTrabajo(t, y, a, b);
-  const baja = diasDe(t.bajas, y, a, b), out = [];
+  const baja = diasDe(bajasHoy(t), y, a, b), out = [];
   if(t.contrato==='discontinuo') diasActivos(t, y, a, b).forEach(d=>{ if(!baja.has(d)) out.push(d); });
   else for(let d=a; d<=b; d=sumaDias(d,1)) if(!baja.has(d)) out.push(d);
   return out.sort();
@@ -2605,6 +2620,7 @@ function vJornada(){
         <span class="esp"></span>
         <button class="btn" onclick="abrirRotaciones()">${ICO.calendario} Importar rotaciones</button>
         <button class="btn" onclick="abrirImportar()">${ICO.subir} Importar turnos</button>
+        <button class="btn" onclick="abrirBajas()">${ICO.subir} Importar bajas</button>
       </div>
       ${(()=>{ const nn = contador(todosJ, { filtroJ:(r,v)=>grupoJ(r.estado)===v, fProd:(r,v)=>r.t.negocio===v, fDep:(r,v)=>r.t.depto===v });
         const col = { pasa:'var(--danger)', bien:'var(--success)', falta:'var(--warning)', sin:'var(--gris2)' };
@@ -2748,12 +2764,12 @@ function pintarJornada(primera){
       r.seguidas >= SEGUIDAS ? `<span class="aviso">${r.seguidas} semanas seguidas por encima de su máximo</span>` : ''].filter(Boolean).join(' ');
     const cifras = `<section class="fj-bloque"><div class="fj-cifras">${cif.map(([a,b,c])=>`<div><small>${a}</small><b>${b}</b><span>${c}</span></div>`).join('')}</div>${avisos?`<div style="margin-top:10px">${avisos}</div>`:''}</section>`;
     /* ---- cómo se calcula ---- */
-    const bajas = (t.bajas||[]).filter(b=>b.desde && b.hasta && b.hasta>=`${y}-01-01` && b.desde<=`${y}-12-31`);
+    const bajas = bajasHoy(t).filter(b=>b.hasta>=`${y}-01-01` && b.desde<=`${y}-12-31`), abierta = b => !(t.bajas||[]).find(x=>x.desde===b.desde)?.hasta;
     const inact = t.contrato==='discontinuo' ? (t.cese||[]).filter(b=>b.desde && b.hasta && b.hasta>=`${y}-01-01` && b.desde<=`${y}-12-31`) : [];
     const calc = `<section class="fj-bloque fj-calc"><h3>Cómo sale su cómputo</h3><p>${esc(formulaDe(t))}</p>
       <dl>${r.banda?'':`<div><dt>Jornada</dt><dd>${nh(semanaEf(t))} h/sem · ${nh(r.pct)} %${t.reducido?` (de ${nh(semanaDe(t))} h de su contrato)`:''}</dd></div><div><dt>Jornada anual</dt><dd>${nh(anualDe(t, y))} h</dd></div>`}
         <div><dt>Días de jornada</dt><dd>${diasJornada(t, y)} ${tieneRot(t, y)?'de trabajo en su rotación':t.contrato==='discontinuo'?'de actividad':'naturales'}</dd></div>
-        ${bajas.length?`<div><dt>Bajas</dt><dd>${bajas.map(b=>`${tramoTxt(b)} (${diasTramo(b)} d)`).join(' · ')}</dd></div>`:''}
+        ${bajas.length?`<div><dt>Bajas</dt><dd>${bajas.map(b=>abierta(b) ? `desde el ${fCorto(b.desde)}, sigue de baja (${diasTramo(b)} d)` : `${tramoTxt(b)} (${diasTramo(b)} d)`).join(' · ')}</dd></div>`:''}
         ${inact.length?`<div><dt>Inactividad</dt><dd>${inact.map(b=>`${tramoTxt(b)} (${diasTramo(b)} d)`).join(' · ')}</dd></div>`:''}
         ${t.concretado?`<div><dt>Horario</dt><dd>${esc(horarioTxt(t))}</dd></div>`:''}</dl></section>`;
     cuerpo = linea + cifras + graficoJ(r, ss, corte, col) + tablaJ(r, ss, corte) + calc;
@@ -2871,7 +2887,7 @@ const MESES_L = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agost
 /* qué tiene un trabajador un día: inactividad y baja mandan; si no, su rotación (null si no hay) */
 function diaDe(t, d){
   if(enCese(t, d)) return 'INA';
-  if((t.bajas||[]).some(p=>p.desde<=d && d<=p.hasta)) return 'B';
+  if((t.bajas||[]).some(p=>p.desde && p.desde<=d && d<=finBaja(p))) return 'B';
   const c = codigoDia(t, d); if(c==null) return null;
   return c==='' ? 'T' : c;
 }
@@ -4005,6 +4021,159 @@ function guardarImport(){
   if(anioSemana(l)!==S.anio) S.anio = anioSemana(l);
   guardar(); cerrarImportar(); pintar();
   toast(`Semana ${numSemana(l)}: ${nh(total)} h apuntadas a ${n} trabajador${n===1?'':'es'}`);
+}
+
+/* =========================================================
+   Importar bajas (fichero FIE de la Seguridad Social)
+   Viene como «.xls» que por dentro es XML de Excel 2003
+   (también vale .xlsx o .csv con las mismas columnas).
+   De cada fila solo se leen los apellidos, el nombre y las
+   fechas de baja y de alta (y si el parte se anuló); todo lo
+   demás (DNI, afiliación, bases, revisiones…) ni se guarda ni
+   se pasa a la revisión. Cada fila es un aviso, no una baja:
+   se juntan por persona y fecha de baja, y gana el último.
+   ========================================================= */
+let BAJ = null;
+function abrirBajas(){
+  BAJ = null;
+  $('#capa').innerHTML = `<div class="fondo" onclick="if(event.target===this)cerrarBajas()"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="bTit2">
+    <div class="dlg-cab"><h2 id="bTit2">Importar bajas</h2><button class="cerrar" onclick="cerrarBajas()" aria-label="Cerrar">×</button></div>
+    <div class="dlg-cuerpo">
+      <p style="margin:0">Sube el fichero de bajas de la Seguridad Social (el FIE). La app junta los avisos de cada persona y te enseña sus bajas para que lo revises antes de apuntar nada.</p>
+      <label class="soltar" ondragover="event.preventDefault();this.classList.add('encima')" ondragleave="this.classList.remove('encima')" ondrop="event.preventDefault();this.classList.remove('encima');leerBajas(event.dataTransfer.files[0])">
+        <input type="file" accept=".xls,.xml,.xlsx,.csv" onchange="leerBajas(this.files[0])">
+        ${ICO.subir.replace('<svg','<svg width="30" height="30"')}<b>Elegir archivo</b><span class="muted">o arrástralo aquí · .xls del FIE, .xlsx o .csv</span></label>
+      <p class="muted nota" style="margin:0">Del archivo solo se queda el nombre de cada persona y las fechas de su baja. Lo demás (DNI, nº de afiliación, bases, revisiones médicas…) no se guarda en ningún sitio.</p>
+    </div>
+    <div class="dlg-pie"><button class="btn" onclick="cerrarBajas()">Cancelar</button></div></div></div>`;
+}
+function cerrarBajas(){ BAJ = null; vaciarCapa(); }
+async function leerBajas(f){
+  if(!f) return;
+  try {
+    const b = new Uint8Array(await f.arrayBuffer());
+    let hojas;
+    if(b[0]===0x50 && b[1]===0x4B) hojas = await leerXlsx(b.buffer);
+    else if(b[0]===0xD0 && b[1]===0xCF) return toast('Ese .xls es del formato binario antiguo. Ábrelo en Excel, guárdalo como .xlsx y vuelve a subirlo');
+    else { const t = textoDe(b); hojas = /urn:schemas-microsoft-com:office:spreadsheet|<Workbook/i.test(t.slice(0, 4000)) ? leerXmlExcel(t) : [{ nombre:f.name, filas:leerCSV(t) }]; }
+    const r = bajasDe(hojas); hojas = null;   // lo leído se suelta aquí: solo sigue lo que devuelve bajasDe
+    if(!r) return toast('No encuentro las columnas de la baja (apellidos, nombre y «Fecha Baja IT»). ¿Es el fichero de bajas?');
+    if(!r.personas.length) return toast(`El archivo no trae ninguna baja${r.otras?` (${r.otras} aviso${r.otras===1?'':'s'} de otras prestaciones)`:''}`);
+    prepararBajas(r, f.name);
+  } catch(e){ console.error(e); toast('No se ha podido leer el archivo'); }
+}
+/* Excel 2003 en XML (SpreadsheetML): hojas, filas y celdas; ss:Index salta columnas vacías */
+function leerXmlExcel(t){
+  const doc = new DOMParser().parseFromString(t, 'application/xml');
+  if(doc.getElementsByTagName('parsererror').length) throw new Error('xml');
+  const hijos = (n, nom) => Array.from(n.children).filter(x=>x.localName===nom);
+  const idx = n => Number(n.getAttribute('ss:Index') || n.getAttributeNS('urn:schemas-microsoft-com:office:spreadsheet','Index') || 0);
+  return Array.from(doc.getElementsByTagNameNS('*','Worksheet')).map(ws=>{
+    const filas = [], tabla = hijos(ws, 'Table')[0];
+    if(tabla) hijos(tabla, 'Row').forEach(row=>{
+      const ri = idx(row); while(ri && filas.length < ri-1) filas.push([]);
+      const f = []; let c = 0;
+      hijos(row, 'Cell').forEach(cell=>{ const i = idx(cell); if(i) c = i-1;
+        const d = hijos(cell, 'Data')[0]; f[c] = d ? d.textContent.trim() : '';
+        c += 1 + Number(cell.getAttribute('ss:MergeAcross') || 0); });
+      filas.push(Array.from(f, x=>x ?? ''));
+    });
+    return { nombre: ws.getAttribute('ss:Name') || 'Hoja', filas };
+  });
+}
+const fechaFIE = v => { const s = String(v ?? '').trim(); return /^\d{8}$/.test(s) && s>'19000000' ? `${s.slice(0,4)}-${s.slice(4,6)}-${s.slice(6,8)}` : fechaCelda(typeof v==='number' || /^\d{5}$/.test(s) ? Number(s) : s); };
+/* busca la cabecera («Fecha Baja IT») y saca solo nombre y fechas; null si no es un fichero de bajas */
+function bajasDe(hojas){
+  for(const h of hojas){
+    const hi = h.filas.findIndex(f=>f.some(v=>normNombre(v)==='FECHA BAJA IT')); if(hi<0) continue;
+    const cab = h.filas[hi].map(normNombre), col = n => cab.indexOf(n);
+    const c = { a1:col('PRIMER APELLIDO'), a2:col('SEGUNDO APELLIDO'), nom:col('NOMBRE'), baja:col('FECHA BAJA IT'), fin:col('FECHA FIN IT'),
+      reg:col('FECHA REGISTRO'), anB:col('PARTE DE BAJA ANULADO'), anA:col('PARTE DE ALTA ANULADO') };
+    if(c.a1<0 || c.nom<0) continue;
+    const limpio = v => String(v ?? '').replace(/^-+$/, '').replace(/\s+/g, ' ').trim().toUpperCase();
+    const avisos = []; let otras = 0;
+    h.filas.slice(hi+1).forEach((f, i)=>{
+      const a1 = limpio(f[c.a1]), a2 = limpio(f[c.a2]), nom = limpio(f[c.nom]); if(!a1 && !nom) return;
+      const desde = fechaFIE(f[c.baja]); if(!desde){ otras++; return; }   // sin fecha de baja IT: es otra prestación
+      avisos.push({ nombre:`${[a1, a2].filter(Boolean).join(' ')}, ${nom}`, desde, hasta: fechaFIE(f[c.fin]) || '',
+        reg: String(f[c.reg] ?? '') + String(i).padStart(5,'0'), anulada: /^s/i.test(String(f[c.anB] ?? '')), reabre: /^s/i.test(String(f[c.anA] ?? '')) });
+    });
+    /* por persona y fecha de baja, en orden de registro: el último aviso manda */
+    const per = new Map();
+    avisos.sort((a,b)=>a.reg<b.reg?-1:1).forEach(a=>{
+      const k = normNombre(a.nombre); if(!per.has(k)) per.set(k, { nombre:a.nombre, bajas:new Map() });
+      const m = per.get(k).bajas, p = m.get(a.desde) || { desde:a.desde, hasta:'', anulada:false };
+      if(a.anulada) p.anulada = true; else { p.anulada = false; if(a.hasta) p.hasta = a.hasta; if(a.reabre) p.hasta = ''; }
+      if(p.hasta && p.hasta < p.desde) p.hasta = '';
+      m.set(a.desde, p);
+    });
+    const personas = [...per.values()].map(p=>({ nombre:p.nombre, bajas:[...p.bajas.values()].sort((a,b)=>a.desde<b.desde?-1:1) }))
+      .sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
+    return { personas, otras, avisos: avisos.length };
+  }
+  return null;
+}
+function prepararBajas(r, archivo){
+  BAJ = { archivo, otras:r.otras, avisos:r.avisos,
+    filas: r.personas.map(p=>{ const m = emparejar(p.nombre, []); return { nombre:p.nombre, bajas:p.bajas, id:m.id, como:m.id ? m.como : 'nada' }; }) };
+  pintarBajas(true);
+}
+const tramoBaja = p => p.hasta ? `${fCorto(p.desde)}${p.hasta!==p.desde?` – ${fCorto(p.hasta)}`:''} ${p.hasta.slice(0,4)}` : `Desde el ${fCorto(p.desde)} ${p.desde.slice(0,4)} · sigue de baja`;
+/* qué le pasa a cada baja del archivo en la ficha de ese trabajador */
+function cambioBaja(t, p){
+  const ex = (t?.bajas||[]).find(b=>b.desde===p.desde);
+  if(p.anulada) return ex ? ['no', 'Parte anulado: se quita'] : ['', 'Parte anulado'];
+  if(!ex) return ['nuevo', 'Nueva'];
+  if(ex.hasta===p.hasta) return ['', 'Ya estaba'];
+  if(p.hasta) return ['ok', ex.hasta ? `Cambia el alta (antes ${fCorto(ex.hasta)})` : 'Se cierra: le dan el alta'];
+  return ['', 'Ya tenía el alta: se deja'];
+}
+const EST_BAJ = { ...ESTADOS, nada:['no','No está en la app: no se apunta'] };
+function pintarBajas(primera){
+  const d0 = document.querySelector('#capa .dlg'), sc = d0 ? d0.scrollTop : 0;
+  const opciones = S.trabajadores.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(t=>`<option value="${t.id}">${esc(t.nombre)}</option>`).join('');
+  const ok = BAJ.filas.filter(f=>f.id && EST_BAJ[f.como][0]==='ok').length, duda = BAJ.filas.filter(f=>f.id && f.como==='posible').length, no = BAJ.filas.filter(f=>!f.id).length;
+  const apuntar = BAJ.filas.filter(f=>f.id && f.bajas.some(p=>cambioBaja(S.trabajadores.find(t=>t.id===f.id), p)[0]!==''));
+  const filasHTML = BAJ.filas.map((f,i)=>{ const t = S.trabajadores.find(x=>x.id===f.id), [cls, txt] = EST_BAJ[f.id ? f.como : 'nada'];
+    return `<div class="imp-fila baj ${f.id?'':'ign'}"><span class="nf">${esc(f.nombre)}</span>
+      <span class="bf">${f.bajas.map(p=>{ const [c2, t2] = t ? cambioBaja(t, p) : ['', '']; return `<span class="${p.anulada?'tachada':''}">${tramoBaja(p)}${t2?` <em class="est ${c2}">${t2}</em>`:''}</span>`; }).join('')}</span>
+      <select aria-label="Trabajador para ${esc(f.nombre)}" onchange="BAJ.filas[${i}].id=this.value;BAJ.filas[${i}].como='manual';pintarBajas()"><option value="">No apuntar</option>${opciones}</select>
+      <span class="est ${cls}">${txt}</span></div>`; }).join('');
+  $('#capa').innerHTML = `<div class="fondo${primera?'':' quieto'}" onclick="if(event.target===this)cerrarBajas()"><div class="dlg ancho" role="dialog" aria-modal="true" aria-labelledby="bTit2">
+    <div class="dlg-cab"><h2 id="bTit2">Revisa las bajas</h2><button class="cerrar" onclick="cerrarBajas()" aria-label="Cerrar">×</button></div>
+    <div class="dlg-cuerpo">
+      <p class="muted" style="margin:0;font-size:14px">${esc(BAJ.archivo)} · ${BAJ.avisos} aviso${BAJ.avisos===1?'':'s'} de baja de ${BAJ.filas.length} persona${BAJ.filas.length===1?'':'s'}${BAJ.otras?` · ${BAJ.otras} de otras prestaciones (no son bajas): no se apuntan`:''}</p>
+      <div class="imp-res">${ok?`<span class="est ok">${ok} emparejadas</span>`:''}${duda?`<span class="est duda">${duda} por revisar</span>`:''}${no?`<span class="est no">${no} no están en la app</span>`:''}</div>
+      <p class="muted nota" style="margin:0">Una baja sin alta queda abierta y cuenta hasta hoy; se cierra sola cuando subas el archivo que trae el alta. Solo se guardan el nombre y las fechas.</p>
+      <div class="imp-filas"><div class="imp-fila baj tit"><span>En el archivo</span><span>Bajas</span><span>Trabajador</span><span></span></div>${filasHTML}</div>
+    </div>
+    <div class="dlg-pie"><button class="btn" onclick="abrirBajas()">Otro archivo</button><button class="btn primario" ${apuntar.length?'':'disabled'} onclick="guardarBajas()">${apuntar.length?`Apuntar bajas (${apuntar.length})`:'No hay nada nuevo'}</button></div></div></div>`;
+  document.querySelectorAll('#capa .imp-fila.baj select').forEach((s,i)=>{ s.value = BAJ.filas[i].id; });
+  const d = document.querySelector('#capa .dlg'); if(d && !primera) d.scrollTop = sc;
+}
+/* junta las bajas que se pisan; queda abierta si la que empieza más tarde está abierta */
+function juntarBajas(bs){
+  const o = bs.filter(b=>b.desde).sort((a,b)=>a.desde<b.desde?-1:1), out = [];
+  o.forEach(b=>{ const u = out[out.length-1];
+    if(u && b.desde <= sumaDias(finBaja(u), 1)){ if(!b.hasta) u.hasta = ''; else if(u.hasta && b.hasta > u.hasta) u.hasta = b.hasta; else if(!u.hasta && b.desde > u.desde) u.hasta = b.hasta; }
+    else out.push({ desde:b.desde, hasta:b.hasta||'' }); });
+  return out;
+}
+function guardarBajas(){
+  let personas = 0, nuevas = 0, cambian = 0, quitadas = 0;
+  BAJ.filas.filter(f=>f.id).forEach(f=>{
+    const t = S.trabajadores.find(x=>x.id===f.id); if(!t) return;
+    if(f.como==='posible' || f.como==='manual') S.alias[normNombre(f.nombre)] = t.id;
+    let toca = false; t.bajas = (t.bajas||[]).map(b=>({ desde:b.desde, hasta:b.hasta||'' }));
+    f.bajas.forEach(p=>{ const i = t.bajas.findIndex(b=>b.desde===p.desde);
+      if(p.anulada){ if(i>=0){ t.bajas.splice(i,1); quitadas++; toca = true; } return; }
+      if(i<0){ t.bajas.push({ desde:p.desde, hasta:p.hasta }); nuevas++; toca = true; }
+      else if(p.hasta && t.bajas[i].hasta!==p.hasta){ t.bajas[i].hasta = p.hasta; cambian++; toca = true; } });
+    if(toca){ t.bajas = juntarBajas(t.bajas); personas++; }
+  });
+  BAJ = null;   // lo del archivo deja de existir: solo queda lo apuntado en cada ficha
+  guardar(); vaciarCapa(); pintar();
+  toast(personas ? `Bajas de ${personas} trabajador${personas===1?'':'es'}: ${[nuevas?`${nuevas} nueva${nuevas===1?'':'s'}`:'', cambian?`${cambian} con alta`:'', quitadas?`${quitadas} anulada${quitadas===1?'':'s'}`:''].filter(Boolean).join(' · ')}` : 'No había nada nuevo que apuntar');
 }
 
 /* ---------- separar nombre y apellidos de todos los que vienen juntos ---------- */
