@@ -1,7 +1,7 @@
 {
-  "version": "10.44.1",
+  "version": "10.45.0",
   "fecha": "2026-12-02",
   "novedades": [
-    "Importar bajas: solo salen los trabajadores que ya tienes; el resto del archivo se descarta"
+    "Importar: los colores del Excel (inactividad de FD, vacaciones…) se pueden asignar y se recuerdan"
   ]
 }

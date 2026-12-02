@@ -795,6 +795,11 @@ html.oscuro .vexc-f{border-color:rgba(236,97,88,.35);border-left-color:var(--dan
   .vres-tabla{max-height:none} .vres-cab .seg{overflow-x:auto;max-width:100%;flex-wrap:nowrap} .vres-cab .seg button{white-space:nowrap}
 }
 /* importar rotación y vacaciones */
+.rot-colores{padding:12px 14px;border-radius:var(--radius);background:var(--surface-2)}
+.rcol{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(200px,280px);align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--fino)}
+.rcol>i{width:28px;height:22px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.rcol-t{display:flex;flex-direction:column;font-size:13px} .rcol-t small{color:var(--gris)}
+@media (max-width:760px){ .rcol{grid-template-columns:28px 1fr} .rcol select{grid-column:1/-1} }
 .imp-ajustes{display:flex!important;flex-wrap:wrap;gap:12px 28px} .imp-ajustes>p{flex-basis:100%} .imp-ajustes .negocios{flex-wrap:wrap}
 .rot-cambia{color:var(--aviso)}
 .rot-modo .seg{flex-wrap:wrap;max-width:100%} .rot-modo .seg button{white-space:normal}
@@ -1317,9 +1322,17 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.44.1';
+const APP_VERSION = '10.45.0';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
+  '10.45.0': [
+    { titulo:'Los colores del Excel también cuentan', donde:'Importar rotación y vacaciones',
+      texto:'Al subir un archivo, la revisión enseña los colores que tienen las casillas, cuántas hay de cada uno y qué llevan escrito. Tú eliges qué significa cada color: inactividad (cese de los fijos discontinuos), vacaciones, baja, descanso, festivo… o nada. La app lo recuerda, así que el morado de Rampa y el color que se use en otros archivos solo hay que decirlo una vez.' },
+    { titulo:'Inactividad de los FD desde el archivo', donde:'Importar rotación y vacaciones',
+      texto:'Los días con el color de inactividad se apuntan como periodos de cese a los fijos discontinuos, y sustituyen los de ese año. A quien entre como nuevo con días de inactividad se le pone como fijo discontinuo. Si alguien que no es FD trae ese color, la revisión lo avisa y no se le aplica.' },
+    { titulo:'Lo escrito manda', donde:'Importar rotación y vacaciones',
+      texto:'Si una casilla tiene un código escrito (R, H, F…), vale lo escrito. El color solo rellena las casillas vacías.' },
+  ],
   '10.44.1': [
     { titulo:'Bajas: solo tus trabajadores', donde:'Importar bajas',
       texto:'Al subir el fichero de bajas, la revisión solo enseña a los trabajadores que ya tienes en la app. A los demás se les descarta al momento: no salen, no se guardan y no se crea ninguna ficha nueva. Del archivo solo se quedan las fechas de cada baja; lo demás no se guarda.' },
@@ -3647,33 +3660,47 @@ function prepararRot(hojas, archivo){
   const porAnio = {}; Object.values(fechas).forEach(d=>{ const y = d.slice(0,4); porAnio[y] = (porAnio[y]||0) + 1; });
   const y = Number(Object.keys(porAnio).sort((a,b)=>porAnio[b]-porAnio[a])[0]);
   const cols = Object.keys(fechas).map(Number).filter(c=>fechas[c].startsWith(y+'-'));
-  const codigos = {};
+  const codigos = {}, paleta = {};
   ROT = { archivo, y, completo: porAnio[y]===diasAnio(y), hayNum: ci>=0, ponerNum: true,
     negocio: ORGI.negocio, depto: ORGI.depto, filas: datos.map(f=>{
     const nombre = String(f[cn]).replace(/\s+/g,' ').trim(), num = ci>=0 ? String(f[ci] ?? '').trim() : '';
-    const dias = Array(diasAnio(y)).fill('?');
+    const dias = Array(diasAnio(y)).fill('?'), col = Array(diasAnio(y)).fill(''), fc = h.colores?.[h.filas.indexOf(f)] || [];
     cols.forEach(c=>{ const v = f[c]; const cod = v==null || v==='' ? '' : String(v).trim().toUpperCase().replace(/,/g,' ');
-      dias[idxDia(fechas[c])] = cod; codigos[cod] = (codigos[cod]||0) + 1; });
+      dias[idxDia(fechas[c])] = cod; codigos[cod] = (codigos[cod]||0) + 1;
+      if(fc[c]){ col[idxDia(fechas[c])] = fc[c]; const p = paleta[fc[c]] || (paleta[fc[c]] = { n:0, cods:{} }); p.n++; p.cods[cod] = (p.cods[cod]||0) + 1; } });
     const m = emparejarOrg(nombre, num ? [num] : []);
-    return { nombre, num, grupo: grupoDe.get(f) || '', dias, trab: dias.filter(c=>!NO_TRABAJO.has(c)).length, vac: dias.filter(c=>COD_VAC.has(c)).length, id:m.id, como:m.como, manual:false };
+    return { nombre, num, grupo: grupoDe.get(f) || '', dias, col, trab: dias.filter(c=>!NO_TRABAJO.has(c)).length, vac: dias.filter(c=>COD_VAC.has(c)).length, id:m.id, como:m.como, manual:false };
   }) };
-  ROT.codigos = codigos; ROT.modo = 'todo';
+  ROT.codigos = codigos; ROT.paleta = paleta; ROT.modo = 'todo';
   pintarRot(true);
 }
+/* qué significa cada color de casilla en los archivos de rotación (se recuerda para los siguientes archivos) */
+const SIG_COLOR = [['','No significa nada'],['INA','Inactividad (cese de FD)'],['H','Vacaciones'],['B','Baja'],['R','Descanso'],['F','Festivo'],['X','Festivo de empresa']];
+const sigColor = hex => S.ajustes.coloresRot?.[hex] || '';
+function ponerSigColor(hex, v){ S.ajustes.coloresRot = { ...(S.ajustes.coloresRot||{}) }; if(v) S.ajustes.coloresRot[hex] = v; else delete S.ajustes.coloresRot[hex]; guardar(); pintarRot(); }
+/* los días de la fila con lo que digan los colores: el código escrito manda; el color rellena las casillas vacías */
+const diasFila = f => f.dias.map((c,i)=>{ const sg = f.col?.[i] ? sigColor(f.col[i]) : ''; return sg && sg!=='INA' && (c==='' || c==='?') ? sg : c; });
+const inaFila = f => (f.col||[]).reduce((n,h)=>n + (h && sigColor(h)==='INA' ? 1 : 0), 0);
+/* tramos seguidos de inactividad marcados por color */
+function tramosIna(f, y){ const out = []; let ini = null;
+  (f.col||[]).forEach((h,i)=>{ const si = h && sigColor(h)==='INA';
+    if(si && ini==null) ini = i; if((!si || i===f.col.length-1) && ini!=null){ const fin = si ? i : i-1; out.push({ desde:sumaDias(`${y}-01-01`, ini), hasta:sumaDias(`${y}-01-01`, fin) }); ini = null; } });
+  return out; }
 function pintarRot(primera){
   const d0 = $('#capa .dlg'), sc = d0 ? d0.scrollTop : 0, y = ROT.y;
   const opciones = S.trabajadores.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(t=>`<option value="${t.id}">${esc(t.nombre)}</option>`).join('');
   const usados = {}; ROT.filas.forEach(f=>{ if(f.id && f.id!=='nuevo') usados[f.id] = (usados[f.id]||0) + 1; });
+  ROT.filas.forEach(f=>{ const dd = diasFila(f); f.vac = dd.filter(c=>COD_VAC.has(c)).length; f.trab = dd.filter(c=>!NO_TRABAJO.has(c)).length; f.ina = inaFila(f); });
   const ok = ROT.filas.filter(f=>f.id && f.id!=='nuevo' && ESTADOS[f.como]?.[0]==='ok').length, duda = ROT.filas.filter(f=>f.id && (f.como==='posible' || f.como==='otro')).length,
         no = ROT.filas.filter(f=>!f.id).length, nuevos = ROT.filas.filter(f=>f.id==='nuevo').length, repes = Object.values(usados).filter(n=>n>1).length;
   const ya = ROT.filas.filter(f=>f.id && f.id!=='nuevo' && S.trabajadores.find(t=>t.id===f.id)?.rot?.[y]).length;
   const cods = Object.entries(ROT.codigos).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`<span class="${NO_TRABAJO.has(c)?'':'t'}">${c===''?'Vacías':esc(c)}${COD_NOMBRE[c]&&c!==''?` (${COD_NOMBRE[c]})`:''}: ${n}</span>`).join('');
   /* vacaciones que tiene ahora frente a las del archivo */
   const antes = f => { const t = f.id && f.id!=='nuevo' ? S.trabajadores.find(x=>x.id===f.id) : null; return t && tieneRot(t, y) ? vacEnRot(t, y) : null; };
-  const difDias = f => { const t = f.id && f.id!=='nuevo' ? S.trabajadores.find(x=>x.id===f.id) : null, a = t?.rot?.[y]?.split(','); return a ? f.dias.reduce((n,c,i)=>n + (COD_VAC.has(c)!==COD_VAC.has(a[i]||'') ? 1 : 0), 0) : 0; };
+  const difDias = f => { const t = f.id && f.id!=='nuevo' ? S.trabajadores.find(x=>x.id===f.id) : null, a = t?.rot?.[y]?.split(','); return a ? diasFila(f).reduce((n,c,i)=>n + (COD_VAC.has(c)!==COD_VAC.has(a[i]||'') ? 1 : 0), 0) : 0; };
   const cambianVac = ROT.filas.filter(f=>difDias(f)).length;
   const filasHTML = ROT.filas.map((f,i)=>{ const est = f.id==='nuevo' ? 'nuevo' : !f.id ? 'nada' : f.como; const [cls, txt] = ESTADOS[est], a = antes(f);
-    return `<div class="imp-fila ${f.id?'':'ign'}"><span class="nf">${esc(f.nombre)}<span class="sub" style="display:block;font-weight:600">${f.grupo?`${esc(f.grupo)} · `:''}${f.num?`Nº ${esc(f.num)} · `:''}${ROT.modo==='vac'?'':`${f.trab} días de trabajo · `}<span class="${difDias(f)?'rot-cambia':''}">${f.vac} de vacaciones${a!=null ? (difDias(f) ? ` · ahora tiene ${a}, cambian ${difDias(f)} día${difDias(f)===1?'':'s'}` : ' · igual que ahora') : ''}</span></span></span><span></span>
+    return `<div class="imp-fila ${f.id?'':'ign'}"><span class="nf">${esc(f.nombre)}<span class="sub" style="display:block;font-weight:600">${f.grupo?`${esc(f.grupo)} · `:''}${f.num?`Nº ${esc(f.num)} · `:''}${ROT.modo==='vac'?'':`${f.trab} días de trabajo · `}<span class="${difDias(f)?'rot-cambia':''}">${f.vac} de vacaciones${a!=null ? (difDias(f) ? ` · ahora tiene ${a}, cambian ${difDias(f)} día${difDias(f)===1?'':'s'}` : ' · igual que ahora') : ''}</span>${f.ina ? ` · <span class="${(()=>{ const t = f.id && f.id!=='nuevo' ? S.trabajadores.find(x=>x.id===f.id) : null; return t && t.contrato!=='discontinuo' ? 'rot-cambia' : ''; })()}">${f.ina} días de inactividad${(()=>{ const t = f.id && f.id!=='nuevo' ? S.trabajadores.find(x=>x.id===f.id) : null; return t && t.contrato!=='discontinuo' ? ' (no es fijo discontinuo: no se aplica)' : ''; })()}</span>` : ''}</span></span><span></span>
       <select aria-label="Trabajador para ${esc(f.nombre)}" onchange="ROT.filas[${i}].id=this.value;ROT.filas[${i}].como='manual';pintarRot()">
         <option value="">No apuntar</option><option value="nuevo">Añadir como trabajador nuevo</option>${opciones}</select>
       <span class="est ${cls}">${f.id && f.id!=='nuevo' && usados[f.id]>1 ? 'Repetido: elige otro' : txt}</span></div>`; }).join('');
@@ -3683,6 +3710,11 @@ function pintarRot(primera){
     <div class="dlg-cuerpo">
       <p class="muted" style="margin:0;font-size:14px">${esc(ROT.archivo)} · ${ROT.filas.length} trabajadores${ROT.completo?' · el año entero':' · <b>no trae el año entero</b>: los días que faltan no cuentan como trabajo'}</p>
       <div><p style="margin:0 0 6px;font-size:14px;font-weight:700">Códigos del archivo <span class="muted" style="font-weight:600">· en verde, los que cuentan como día de trabajo</span></p><div class="rot-cods">${cods}</div></div>
+      ${Object.keys(ROT.paleta||{}).length ? `<div class="rot-colores"><p style="margin:0 0 4px;font-size:14px;font-weight:700">Colores de las casillas <span class="muted" style="font-weight:500">· di qué significa cada uno; la app lo recuerda para los siguientes archivos</span></p>
+        ${Object.entries(ROT.paleta).sort((a,b)=>b[1].n-a[1].n).map(([hx,p])=>{ const top = Object.entries(p.cods).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([c,n])=>`${c===''?'vacías':esc(c)} ${n}`).join(' · ');
+          return `<div class="rcol"><i style="background:${hx}"></i><span class="rcol-t"><b>${p.n} casillas</b><small>${top}</small></span>
+            <select aria-label="Qué significa el color ${hx}" onchange="ponerSigColor('${hx}', this.value)">${SIG_COLOR.map(([k,t])=>`<option value="${k}" ${sigColor(hx)===k?'selected':''}>${t}</option>`).join('')}</select></div>`; }).join('')}
+        <p class="muted" style="margin:6px 0 0;font-size:12.5px">Lo escrito en la casilla manda: el color solo rellena las casillas vacías. La inactividad se apunta como periodo de cese a los fijos discontinuos (y a los nuevos que la traigan).</p></div>` : ''}
       <div class="imp-res"><span>${ROT.filas.length} filas</span>${ok?`<span class="est ok">${ok} emparejadas</span>`:''}${duda?`<span class="est duda">${duda} por revisar</span>`:''}${nuevos?`<span class="est nuevo">${nuevos} nuevas</span>`:''}${no?`<span class="est no">${no} sin apuntar</span>`:''}</div>
       ${(()=>{ const dup = [...new Set(ROT.filas.filter(f=>f.num && ROT.filas.filter(g=>g.num===f.num).length>1).map(f=>f.num))];
         return dup.length ? `<p class="aviso-suave" style="margin:0">El nº de empleado ${dup.join(', ')} sale en más de una fila (${ROT.filas.filter(f=>dup.includes(f.num)).map(f=>esc(f.nombre)).join(', ')}). No se apunta: ponlo a mano en su ficha.</p>` : ''; })()}
@@ -3703,7 +3735,7 @@ function pintarRot(primera){
 /* un nº de empleado que sale dos veces en el archivo o que ya tiene otro trabajador no se apunta */
 const numRepe = n => ROT.filas.filter(f=>f.num===n).length>1 || S.trabajadores.some(t=>t.num===n);
 function guardarRot(){
-  const y = ROT.y; let n = 0, nums = 0, cambian = 0;
+  const y = ROT.y; let n = 0, nums = 0, cambian = 0, ceses = 0;
   ROT.filas.filter(f=>f.id).forEach(f=>{
     let t;
     if(f.id==='nuevo'){ t = nuevoTrabajador({ id:uid(), nombre:f.nombre, num:f.num, ...(f.nombre.includes(',') ? separarNombre(f.nombre) : {}) }); t.nombre = nombreCompleto(t); S.trabajadores.push(t); }
@@ -3714,8 +3746,13 @@ function guardarRot(){
     const prev = t.rot[y] ? t.rot[y].split(',') : null, hs = a => a.map((c,i)=>COD_VAC.has(c)?i:'').join(), antesH = prev ? hs(prev) : null;
     if(ROT.modo==='vac' && prev){
       /* solo vacaciones: H donde el archivo las trae; donde ya no, lo que diga el archivo para ese día */
-      t.rot[y] = prev.map((c,i)=>{ const nv = f.dias[i]; return COD_VAC.has(nv) ? nv : COD_VAC.has(c) ? (nv==='?' ? '' : nv) : c; }).join(',');
-    } else t.rot[y] = f.dias.join(',');
+      const fd = diasFila(f);
+      t.rot[y] = prev.map((c,i)=>{ const nv = fd[i]; return COD_VAC.has(nv) ? nv : COD_VAC.has(c) ? (nv==='?' ? '' : nv) : c; }).join(',');
+    } else t.rot[y] = diasFila(f).join(',');
+    /* inactividad marcada por color: sustituye los periodos de cese de ese año */
+    const tr = tramosIna(f, y);
+    if(tr.length){ if(f.id==='nuevo') t.contrato = 'discontinuo';
+      if(t.contrato==='discontinuo'){ t.cese = (t.cese||[]).filter(c=>c.hasta < `${y}-01-01` || c.desde > `${y}-12-31`).concat(tr).sort((a,b)=>a.desde.localeCompare(b.desde)); ceses++; } }
     if(antesH!=null && hs(t.rot[y].split(','))!==antesH) cambian++;
     /* las desprogramaciones cuyo día ya no tiene vacaciones dejan de existir */
     if(desprogDe(t, y).length){ const a = t.rot[y].split(','); t.desprog[y] = desprogDe(t, y).filter(m=>COD_VAC.has(a[idxDia(m.a)])); }
@@ -3726,7 +3763,7 @@ function guardarRot(){
   const dup = [...new Set(ROT.filas.filter(f=>f.num && ROT.filas.filter(g=>g.num===f.num).length>1).map(f=>f.num))];
   const ROT_MODO = ROT.modo; S.anio = y; guardar(); cerrarRot(); pintar();
   if(UI.vista==='vacaciones') UI.vacTab = 'res';
-  toast(`${ROT_MODO==='vac'?'Vacaciones':'Rotación y vacaciones'} de ${y} apuntadas a ${n} trabajador${n===1?'':'es'}${cambian?` · a ${cambian} le${cambian===1?'':'s'} cambian las vacaciones`:''}${nums?` · ${nums} nº de empleado nuevos`:''}${dup.length?` · el nº ${dup.join(', ')} sale repetido en el archivo: ponlo a mano`:''}`);
+  toast(`${ROT_MODO==='vac'?'Vacaciones':'Rotación y vacaciones'} de ${y} apuntadas a ${n} trabajador${n===1?'':'es'}${cambian?` · a ${cambian} le${cambian===1?'':'s'} cambian las vacaciones`:''}${ceses?` · inactividad apuntada a ${ceses} fijo${ceses===1?'':'s'} discontinuo${ceses===1?'':'s'}`:''}${nums?` · ${nums} nº de empleado nuevos`:''}${dup.length?` · el nº ${dup.join(', ')} sale repetido en el archivo: ponlo a mano`:''}`);
 }
 
 /* =========================================================
@@ -3788,6 +3825,39 @@ function leerCSV(t){
   return filas.map(f=>f.map(x=>x.trim()));
 }
 /* .xlsx: es un zip con XML dentro; se descomprime con el navegador, sin librerías */
+/* color de relleno de cada estilo de celda (xl/styles.xml): #RRGGBB o nada. Entiende rgb, la paleta indexada y los colores del tema con su tinte */
+const PALETA_XLS = '000000 FFFFFF FF0000 00FF00 0000FF FFFF00 FF00FF 00FFFF 000000 FFFFFF FF0000 00FF00 0000FF FFFF00 FF00FF 00FFFF 800000 008000 000080 808000 800080 008080 C0C0C0 808080 9999FF 993366 FFFFCC CCFFFF 660066 FF8080 0066CC CCCCFF 000080 FF00FF FFFF00 00FFFF 800080 800000 008080 0000FF 00CCFF CCFFFF CCFFCC FFFF99 99CCFF FF99CC CC99FF FFCC99 3366FF 33CCCC 99CC00 FFCC00 FF9900 FF6600 666699 969696 003366 339966 003300 333300 993300 993366 333399 333333'.split(' ');
+function tinte(hex, t){
+  if(!t) return hex;
+  let [r,g,b] = [0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)/255);
+  const mx = Math.max(r,g,b), mn = Math.min(r,g,b); let h = 0, sa = 0, l = (mx+mn)/2;
+  if(mx!==mn){ const d = mx-mn; sa = l>.5 ? d/(2-mx-mn) : d/(mx+mn); h = mx===r ? (g-b)/d + (g<b?6:0) : mx===g ? (b-r)/d + 2 : (r-g)/d + 4; h /= 6; }
+  l = t<0 ? l*(1+t) : l*(1-t) + t;
+  const f = (p,q,x)=>{ if(x<0) x+=1; if(x>1) x-=1; return x<1/6 ? p+(q-p)*6*x : x<1/2 ? q : x<2/3 ? p+(q-p)*(2/3-x)*6 : p; };
+  if(!sa) r = g = b = l; else { const q = l<.5 ? l*(1+sa) : l+sa-l*sa, p = 2*l-q; r = f(p,q,h+1/3); g = f(p,q,h); b = f(p,q,h-1/3); }
+  return [r,g,b].map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('').toUpperCase();
+}
+async function coloresXlsx(leer, xml, tags){
+  try {
+    const st = await leer('xl/styles.xml'); if(!st) return {};
+    const d = xml(st), th = await leer('xl/theme/theme1.xml');
+    let tema = [];
+    if(th){ const esq = xml(th).getElementsByTagName('a:clrScheme')[0];
+      if(esq){ tema = Array.from(esq.children).map(n=>{ const c = n.getElementsByTagName('a:srgbClr')[0] || n.getElementsByTagName('a:sysClr')[0]; return (c?.getAttribute('val')?.length===6 ? c.getAttribute('val') : c?.getAttribute('lastClr')) || ''; });
+        [tema[0], tema[1], tema[2], tema[3]] = [tema[1], tema[0], tema[3], tema[2]]; } }
+    const propia = tags(d, 'indexedColors')[0] ? tags(tags(d,'indexedColors')[0], 'rgbColor').map(c=>(c.getAttribute('rgb')||'').slice(-6)) : null;
+    const colorDe = c => { if(!c) return '';
+      if(c.getAttribute('rgb')) return c.getAttribute('rgb').slice(-6).toUpperCase();
+      if(c.getAttribute('indexed')!=null){ const i = Number(c.getAttribute('indexed')); return (propia?.[i] || PALETA_XLS[i] || '').toUpperCase(); }
+      if(c.getAttribute('theme')!=null){ const b = tema[Number(c.getAttribute('theme'))]; return b ? tinte(b.toUpperCase(), Number(c.getAttribute('tint')||0)) : ''; }
+      return ''; };
+    const fills = tags(tags(d,'fills')[0] || d, 'fill').map(f=>{ const pf = f.getElementsByTagName('patternFill')[0];
+      if(!pf || (pf.getAttribute('patternType')||'none')==='none' || pf.getAttribute('patternType')==='gray125') return '';
+      const hex = colorDe(pf.getElementsByTagName('fgColor')[0]); return hex && hex!=='FFFFFF' ? '#'+hex : ''; });
+    const xfs = tags(tags(d,'cellXfs')[0] || d, 'xf');
+    return Object.fromEntries(xfs.map((x,i)=>[i, fills[Number(x.getAttribute('fillId')||0)] || '']).filter(([,v])=>v));
+  } catch(e){ console.warn('colores', e); return {}; }
+}
 async function leerXlsx(buf){
   const dv = new DataView(buf), u8 = new Uint8Array(buf), dec = new TextDecoder();
   let e = -1; for(let i=u8.length-22; i>=Math.max(0, u8.length-70000); i--){ if(dv.getUint32(i,true)===0x06054b50){ e = i; break; } }
@@ -3808,6 +3878,7 @@ async function leerXlsx(buf){
   const tags = (n, t) => Array.from(n.getElementsByTagName(t));
   const ss = await leer('xl/sharedStrings.xml');
   const compartidas = ss ? tags(xml(ss), 'si').map(si=>tags(si,'t').map(x=>x.textContent).join('')) : [];
+  const colorXf = await coloresXlsx(leer, xml, tags);
   const wb = xml(await leer('xl/workbook.xml')), rels = xml(await leer('xl/_rels/workbook.xml.rels') || '<r/>');
   const destino = {}; tags(rels, 'Relationship').forEach(r=>destino[r.getAttribute('Id')] = r.getAttribute('Target'));
   const hojas = [];
@@ -3815,9 +3886,9 @@ async function leerXlsx(buf){
     const rid = h.getAttribute('r:id') || h.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');
     let ruta = destino[rid] || ''; ruta = ruta.startsWith('/') ? ruta.slice(1) : 'xl/' + ruta.replace(/^\.\//,'');
     const t = await leer(ruta); if(!t) continue;
-    const filas = [];
+    const filas = [], colores = [];
     tags(xml(t), 'row').forEach(row=>{
-      const r = Number(row.getAttribute('r')) - 1 || filas.length, fila = [];
+      const r = Number(row.getAttribute('r')) - 1 || filas.length, fila = [], fcol = [];
       tags(row, 'c').forEach((c, i)=>{
         const ref = c.getAttribute('r'); let col = i;
         if(ref){ col = 0; for(const ch of ref.replace(/\d+/g,'')) col = col*26 + ch.charCodeAt(0) - 64; col--; }
@@ -3828,10 +3899,13 @@ async function leerXlsx(buf){
         else if(tipo==='b') val = v==='1' ? 'VERDADERO' : 'FALSO';
         else if(v!=null) val = tipo==='str' || tipo==='e' ? v : Number(v);
         fila[col] = val;
+        const st = c.getAttribute('s'); if(st && colorXf[st]) fcol[col] = colorXf[st];
       });
       filas[r] = Array.from(fila, x=>x ?? '');
+      colores[r] = fcol;
     });
-    hojas.push({ nombre: h.getAttribute('name') || `Hoja ${hojas.length+1}`, filas: Array.from(filas, f=>f || []) });
+    const fs = Array.from(filas, f=>f || []);
+    hojas.push({ nombre: h.getAttribute('name') || `Hoja ${hojas.length+1}`, filas: fs, colores: fs.map((_,i)=>colores[i] || []) });
   }
   if(!hojas.length) throw new Error('sin hojas');
   return hojas;
