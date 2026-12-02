@@ -1,7 +1,7 @@
 {
-  "version": "10.45.0",
+  "version": "10.45.1",
   "fecha": "2026-12-02",
   "novedades": [
-    "Importar: los colores del Excel (inactividad de FD, vacaciones…) se pueden asignar y se recuerdan"
+    "Al importar, las filas con el color de inactividad pasan a fijo discontinuo con su periodo de cese"
   ]
 }

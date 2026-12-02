@@ -802,6 +802,7 @@ html.oscuro .vexc-f{border-color:rgba(236,97,88,.35);border-left-color:var(--dan
 @media (max-width:760px){ .rcol{grid-template-columns:28px 1fr} .rcol select{grid-column:1/-1} }
 .imp-ajustes{display:flex!important;flex-wrap:wrap;gap:12px 28px} .imp-ajustes>p{flex-basis:100%} .imp-ajustes .negocios{flex-wrap:wrap}
 .rot-cambia{color:var(--aviso)}
+.rot-fd{color:var(--c-disc)} .rot-fd b{font-weight:600}
 .rot-modo .seg{flex-wrap:wrap;max-width:100%} .rot-modo .seg button{white-space:normal}
 .rot-modo{padding:12px 14px;border-radius:var(--radius);background:var(--surface-2)}
 /* sincronización */
@@ -1322,9 +1323,13 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.45.0';
+const APP_VERSION = '10.45.1';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
+  '10.45.1': [
+    { titulo:'El color de inactividad hace fijo discontinuo', donde:'Importar rotación y vacaciones',
+      texto:'Si una fila del archivo tiene días del color que has dicho que es inactividad, esa persona se apunta como fijo discontinuo y esos días quedan como su periodo de cese del año. Da igual que antes fuera de tiempo completo o parcial, o que sea nueva. En la revisión, cada fila enseña sus fechas de cese y avisa si cambia de contrato o si el cese no llega a 60 días.' },
+  ],
   '10.45.0': [
     { titulo:'Los colores del Excel también cuentan', donde:'Importar rotación y vacaciones',
       texto:'Al subir un archivo, la revisión enseña los colores que tienen las casillas, cuántas hay de cada uno y qué llevan escrito. Tú eliges qué significa cada color: inactividad (cese de los fijos discontinuos), vacaciones, baja, descanso, festivo… o nada. La app lo recuerda, así que el morado de Rampa y el color que se use en otros archivos solo hay que decirlo una vez.' },
@@ -3700,7 +3705,7 @@ function pintarRot(primera){
   const difDias = f => { const t = f.id && f.id!=='nuevo' ? S.trabajadores.find(x=>x.id===f.id) : null, a = t?.rot?.[y]?.split(','); return a ? diasFila(f).reduce((n,c,i)=>n + (COD_VAC.has(c)!==COD_VAC.has(a[i]||'') ? 1 : 0), 0) : 0; };
   const cambianVac = ROT.filas.filter(f=>difDias(f)).length;
   const filasHTML = ROT.filas.map((f,i)=>{ const est = f.id==='nuevo' ? 'nuevo' : !f.id ? 'nada' : f.como; const [cls, txt] = ESTADOS[est], a = antes(f);
-    return `<div class="imp-fila ${f.id?'':'ign'}"><span class="nf">${esc(f.nombre)}<span class="sub" style="display:block;font-weight:600">${f.grupo?`${esc(f.grupo)} · `:''}${f.num?`Nº ${esc(f.num)} · `:''}${ROT.modo==='vac'?'':`${f.trab} días de trabajo · `}<span class="${difDias(f)?'rot-cambia':''}">${f.vac} de vacaciones${a!=null ? (difDias(f) ? ` · ahora tiene ${a}, cambian ${difDias(f)} día${difDias(f)===1?'':'s'}` : ' · igual que ahora') : ''}</span>${f.ina ? ` · <span class="${(()=>{ const t = f.id && f.id!=='nuevo' ? S.trabajadores.find(x=>x.id===f.id) : null; return t && t.contrato!=='discontinuo' ? 'rot-cambia' : ''; })()}">${f.ina} días de inactividad${(()=>{ const t = f.id && f.id!=='nuevo' ? S.trabajadores.find(x=>x.id===f.id) : null; return t && t.contrato!=='discontinuo' ? ' (no es fijo discontinuo: no se aplica)' : ''; })()}</span>` : ''}</span></span><span></span>
+    return `<div class="imp-fila ${f.id?'':'ign'}"><span class="nf">${esc(f.nombre)}<span class="sub" style="display:block;font-weight:600">${f.grupo?`${esc(f.grupo)} · `:''}${f.num?`Nº ${esc(f.num)} · `:''}${ROT.modo==='vac'?'':`${f.trab} días de trabajo · `}<span class="${difDias(f)?'rot-cambia':''}">${f.vac} de vacaciones${a!=null ? (difDias(f) ? ` · ahora tiene ${a}, cambian ${difDias(f)} día${difDias(f)===1?'':'s'}` : ' · igual que ahora') : ''}</span>${f.ina ? ` · <span class="rot-fd">Fijo discontinuo · ${tramosIna(f, y).map(p=>p.desde===p.hasta?fCorto(p.desde):`${fCorto(p.desde)} – ${fCorto(p.hasta)}`).join(', ')} (${f.ina} días de cese)${(()=>{ const t = f.id && f.id!=='nuevo' ? S.trabajadores.find(x=>x.id===f.id) : null; return t && t.contrato!=='discontinuo' ? ` · <b>ahora es ${esc(CONTRATOS[t.contrato]?.nombre || t.contrato).toLowerCase()}: pasará a fijo discontinuo</b>` : ''; })()}${f.ina<MIN_INACTIVO?` · <b>menos de ${MIN_INACTIVO} días</b>`:''}</span>` : ''}</span></span><span></span>
       <select aria-label="Trabajador para ${esc(f.nombre)}" onchange="ROT.filas[${i}].id=this.value;ROT.filas[${i}].como='manual';pintarRot()">
         <option value="">No apuntar</option><option value="nuevo">Añadir como trabajador nuevo</option>${opciones}</select>
       <span class="est ${cls}">${f.id && f.id!=='nuevo' && usados[f.id]>1 ? 'Repetido: elige otro' : txt}</span></div>`; }).join('');
@@ -3714,7 +3719,7 @@ function pintarRot(primera){
         ${Object.entries(ROT.paleta).sort((a,b)=>b[1].n-a[1].n).map(([hx,p])=>{ const top = Object.entries(p.cods).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([c,n])=>`${c===''?'vacías':esc(c)} ${n}`).join(' · ');
           return `<div class="rcol"><i style="background:${hx}"></i><span class="rcol-t"><b>${p.n} casillas</b><small>${top}</small></span>
             <select aria-label="Qué significa el color ${hx}" onchange="ponerSigColor('${hx}', this.value)">${SIG_COLOR.map(([k,t])=>`<option value="${k}" ${sigColor(hx)===k?'selected':''}>${t}</option>`).join('')}</select></div>`; }).join('')}
-        <p class="muted" style="margin:6px 0 0;font-size:12.5px">Lo escrito en la casilla manda: el color solo rellena las casillas vacías. La inactividad se apunta como periodo de cese a los fijos discontinuos (y a los nuevos que la traigan).</p></div>` : ''}
+        <p class="muted" style="margin:6px 0 0;font-size:12.5px">Lo escrito en la casilla manda: el color solo rellena las casillas vacías. Quien tenga días del color de inactividad se apunta como fijo discontinuo, con esos días como su periodo de cese del año.</p></div>` : ''}
       <div class="imp-res"><span>${ROT.filas.length} filas</span>${ok?`<span class="est ok">${ok} emparejadas</span>`:''}${duda?`<span class="est duda">${duda} por revisar</span>`:''}${nuevos?`<span class="est nuevo">${nuevos} nuevas</span>`:''}${no?`<span class="est no">${no} sin apuntar</span>`:''}</div>
       ${(()=>{ const dup = [...new Set(ROT.filas.filter(f=>f.num && ROT.filas.filter(g=>g.num===f.num).length>1).map(f=>f.num))];
         return dup.length ? `<p class="aviso-suave" style="margin:0">El nº de empleado ${dup.join(', ')} sale en más de una fila (${ROT.filas.filter(f=>dup.includes(f.num)).map(f=>esc(f.nombre)).join(', ')}). No se apunta: ponlo a mano en su ficha.</p>` : ''; })()}
@@ -3735,7 +3740,7 @@ function pintarRot(primera){
 /* un nº de empleado que sale dos veces en el archivo o que ya tiene otro trabajador no se apunta */
 const numRepe = n => ROT.filas.filter(f=>f.num===n).length>1 || S.trabajadores.some(t=>t.num===n);
 function guardarRot(){
-  const y = ROT.y; let n = 0, nums = 0, cambian = 0, ceses = 0;
+  const y = ROT.y; let n = 0, nums = 0, cambian = 0, ceses = 0, pasanFD = 0;
   ROT.filas.filter(f=>f.id).forEach(f=>{
     let t;
     if(f.id==='nuevo'){ t = nuevoTrabajador({ id:uid(), nombre:f.nombre, num:f.num, ...(f.nombre.includes(',') ? separarNombre(f.nombre) : {}) }); t.nombre = nombreCompleto(t); S.trabajadores.push(t); }
@@ -3751,8 +3756,9 @@ function guardarRot(){
     } else t.rot[y] = diasFila(f).join(',');
     /* inactividad marcada por color: sustituye los periodos de cese de ese año */
     const tr = tramosIna(f, y);
-    if(tr.length){ if(f.id==='nuevo') t.contrato = 'discontinuo';
-      if(t.contrato==='discontinuo'){ t.cese = (t.cese||[]).filter(c=>c.hasta < `${y}-01-01` || c.desde > `${y}-12-31`).concat(tr).sort((a,b)=>a.desde.localeCompare(b.desde)); ceses++; } }
+    /* quien trae días de inactividad es fijo discontinuo: se le pone el contrato y sus periodos de cese de ese año */
+    if(tr.length){ if(t.contrato!=='discontinuo'){ t.contrato = 'discontinuo'; pasanFD++; }
+      t.cese = (t.cese||[]).filter(c=>c.hasta < `${y}-01-01` || c.desde > `${y}-12-31`).concat(tr).sort((a,b)=>a.desde.localeCompare(b.desde)); ceses++; }
     if(antesH!=null && hs(t.rot[y].split(','))!==antesH) cambian++;
     /* las desprogramaciones cuyo día ya no tiene vacaciones dejan de existir */
     if(desprogDe(t, y).length){ const a = t.rot[y].split(','); t.desprog[y] = desprogDe(t, y).filter(m=>COD_VAC.has(a[idxDia(m.a)])); }
@@ -3763,7 +3769,7 @@ function guardarRot(){
   const dup = [...new Set(ROT.filas.filter(f=>f.num && ROT.filas.filter(g=>g.num===f.num).length>1).map(f=>f.num))];
   const ROT_MODO = ROT.modo; S.anio = y; guardar(); cerrarRot(); pintar();
   if(UI.vista==='vacaciones') UI.vacTab = 'res';
-  toast(`${ROT_MODO==='vac'?'Vacaciones':'Rotación y vacaciones'} de ${y} apuntadas a ${n} trabajador${n===1?'':'es'}${cambian?` · a ${cambian} le${cambian===1?'':'s'} cambian las vacaciones`:''}${ceses?` · inactividad apuntada a ${ceses} fijo${ceses===1?'':'s'} discontinuo${ceses===1?'':'s'}`:''}${nums?` · ${nums} nº de empleado nuevos`:''}${dup.length?` · el nº ${dup.join(', ')} sale repetido en el archivo: ponlo a mano`:''}`);
+  toast(`${ROT_MODO==='vac'?'Vacaciones':'Rotación y vacaciones'} de ${y} apuntadas a ${n} trabajador${n===1?'':'es'}${cambian?` · a ${cambian} le${cambian===1?'':'s'} cambian las vacaciones`:''}${ceses?` · periodo de cese apuntado a ${ceses} fijo${ceses===1?'':'s'} discontinuo${ceses===1?'':'s'}`:''}${pasanFD?` (${pasanFD} pasa${pasanFD===1?'':'n'} a ser fijo${pasanFD===1?'':'s'} discontinuo${pasanFD===1?'':'s'})`:''}${nums?` · ${nums} nº de empleado nuevos`:''}${dup.length?` · el nº ${dup.join(', ')} sale repetido en el archivo: ponlo a mano`:''}`);
 }
 
 /* =========================================================
