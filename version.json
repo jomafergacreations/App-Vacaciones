@@ -1,8 +1,7 @@
 {
-  "version": "10.44.0",
+  "version": "10.44.1",
   "fecha": "2026-12-02",
   "novedades": [
-    "Importar el fichero de bajas de la Seguridad Social: solo se guardan nombre y fechas",
-    "Bajas abiertas que cuentan hasta hoy"
+    "Importar bajas: solo salen los trabajadores que ya tienes; el resto del archivo se descarta"
   ]
 }

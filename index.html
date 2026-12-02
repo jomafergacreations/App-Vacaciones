@@ -1317,9 +1317,13 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.44.0';
+const APP_VERSION = '10.44.1';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
+  '10.44.1': [
+    { titulo:'Bajas: solo tus trabajadores', donde:'Importar bajas',
+      texto:'Al subir el fichero de bajas, la revisión solo enseña a los trabajadores que ya tienes en la app. A los demás se les descarta al momento: no salen, no se guardan y no se crea ninguna ficha nueva. Del archivo solo se quedan las fechas de cada baja; lo demás no se guarda.' },
+  ],
   '10.44.0': [
     { titulo:'Importar bajas', donde:'Personal y Control de jornada',
       texto:'Con «Importar bajas» subes el fichero de bajas de la Seguridad Social (el FIE, aunque venga como .xls). La app junta los avisos de cada persona (baja, confirmaciones, alta, recaída) y te enseña sus bajas para revisarlas antes de apuntarlas. Del archivo solo se guardan el nombre y las fechas; lo demás (DNI, afiliación, bases, revisiones…) no se guarda en ningún sitio.' },
@@ -4039,7 +4043,7 @@ function abrirBajas(){
   $('#capa').innerHTML = `<div class="fondo" onclick="if(event.target===this)cerrarBajas()"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="bTit2">
     <div class="dlg-cab"><h2 id="bTit2">Importar bajas</h2><button class="cerrar" onclick="cerrarBajas()" aria-label="Cerrar">×</button></div>
     <div class="dlg-cuerpo">
-      <p style="margin:0">Sube el fichero de bajas de la Seguridad Social (el FIE). La app junta los avisos de cada persona y te enseña sus bajas para que lo revises antes de apuntar nada.</p>
+      <p style="margin:0">Sube el fichero de bajas de la Seguridad Social (el FIE). La app se queda solo con los trabajadores que ya tienes, junta los avisos de cada uno y te enseña sus bajas para que lo revises antes de apuntar nada. A quien no esté en la app se le descarta.</p>
       <label class="soltar" ondragover="event.preventDefault();this.classList.add('encima')" ondragleave="this.classList.remove('encima')" ondrop="event.preventDefault();this.classList.remove('encima');leerBajas(event.dataTransfer.files[0])">
         <input type="file" accept=".xls,.xml,.xlsx,.csv" onchange="leerBajas(this.files[0])">
         ${ICO.subir.replace('<svg','<svg width="30" height="30"')}<b>Elegir archivo</b><span class="muted">o arrástralo aquí · .xls del FIE, .xlsx o .csv</span></label>
@@ -4113,9 +4117,12 @@ function bajasDe(hojas){
   }
   return null;
 }
+/* solo siguen los que ya están en la app: a los demás se les descarta aquí mismo (no se enseñan ni se crean) */
 function prepararBajas(r, archivo){
-  BAJ = { archivo, otras:r.otras, avisos:r.avisos,
-    filas: r.personas.map(p=>{ const m = emparejar(p.nombre, []); return { nombre:p.nombre, bajas:p.bajas, id:m.id, como:m.id ? m.como : 'nada' }; }) };
+  const filas = r.personas.map(p=>{ const m = emparejar(p.nombre, []); return m.id ? { nombre:p.nombre, bajas:p.bajas, id:m.id, como:m.como } : null; }).filter(Boolean);
+  const fuera = r.personas.length - filas.length;
+  if(!filas.length){ cerrarBajas(); return toast(`Nadie de este archivo está en la app: no se apunta nada${fuera?` (${fuera} persona${fuera===1?'':'s'} descartada${fuera===1?'':'s'})`:''}`); }
+  BAJ = { archivo, otras:r.otras, fuera, filas };
   pintarBajas(true);
 }
 const tramoBaja = p => p.hasta ? `${fCorto(p.desde)}${p.hasta!==p.desde?` – ${fCorto(p.hasta)}`:''} ${p.hasta.slice(0,4)}` : `Desde el ${fCorto(p.desde)} ${p.desde.slice(0,4)} · sigue de baja`;
@@ -4128,7 +4135,7 @@ function cambioBaja(t, p){
   if(p.hasta) return ['ok', ex.hasta ? `Cambia el alta (antes ${fCorto(ex.hasta)})` : 'Se cierra: le dan el alta'];
   return ['', 'Ya tenía el alta: se deja'];
 }
-const EST_BAJ = { ...ESTADOS, nada:['no','No está en la app: no se apunta'] };
+const EST_BAJ = { ...ESTADOS, nada:['no','No apuntar'] };
 function pintarBajas(primera){
   const d0 = document.querySelector('#capa .dlg'), sc = d0 ? d0.scrollTop : 0;
   const opciones = S.trabajadores.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(t=>`<option value="${t.id}">${esc(t.nombre)}</option>`).join('');
@@ -4142,9 +4149,9 @@ function pintarBajas(primera){
   $('#capa').innerHTML = `<div class="fondo${primera?'':' quieto'}" onclick="if(event.target===this)cerrarBajas()"><div class="dlg ancho" role="dialog" aria-modal="true" aria-labelledby="bTit2">
     <div class="dlg-cab"><h2 id="bTit2">Revisa las bajas</h2><button class="cerrar" onclick="cerrarBajas()" aria-label="Cerrar">×</button></div>
     <div class="dlg-cuerpo">
-      <p class="muted" style="margin:0;font-size:14px">${esc(BAJ.archivo)} · ${BAJ.avisos} aviso${BAJ.avisos===1?'':'s'} de baja de ${BAJ.filas.length} persona${BAJ.filas.length===1?'':'s'}${BAJ.otras?` · ${BAJ.otras} de otras prestaciones (no son bajas): no se apuntan`:''}</p>
-      <div class="imp-res">${ok?`<span class="est ok">${ok} emparejadas</span>`:''}${duda?`<span class="est duda">${duda} por revisar</span>`:''}${no?`<span class="est no">${no} no están en la app</span>`:''}</div>
-      <p class="muted nota" style="margin:0">Una baja sin alta queda abierta y cuenta hasta hoy; se cierra sola cuando subas el archivo que trae el alta. Solo se guardan el nombre y las fechas.</p>
+      <p class="muted" style="margin:0;font-size:14px">${esc(BAJ.archivo)} · ${BAJ.filas.length} trabajador${BAJ.filas.length===1?'':'es'} de la app con bajas${BAJ.fuera?` · ${BAJ.fuera} persona${BAJ.fuera===1?'':'s'} del archivo no está${BAJ.fuera===1?'':'n'} en la app: descartada${BAJ.fuera===1?'':'s'}`:''}${BAJ.otras?` · ${BAJ.otras} aviso${BAJ.otras===1?'':'s'} de otras prestaciones (no son bajas): no se apunta${BAJ.otras===1?'':'n'}`:''}</p>
+      <div class="imp-res">${ok?`<span class="est ok">${ok} emparejadas</span>`:''}${duda?`<span class="est duda">${duda} por revisar</span>`:''}${no?`<span class="est no">${no} sin apuntar</span>`:''}</div>
+      <p class="muted nota" style="margin:0">Solo salen los trabajadores que ya tienes en la app; no se crea ninguno. De cada baja se guardan solo las fechas, y el resto del archivo se descarta. Una baja sin alta queda abierta y cuenta hasta hoy; se cierra sola cuando subas el archivo que trae el alta.</p>
       <div class="imp-filas"><div class="imp-fila baj tit"><span>En el archivo</span><span>Bajas</span><span>Trabajador</span><span></span></div>${filasHTML}</div>
     </div>
     <div class="dlg-pie"><button class="btn" onclick="abrirBajas()">Otro archivo</button><button class="btn primario" ${apuntar.length?'':'disabled'} onclick="guardarBajas()">${apuntar.length?`Apuntar bajas (${apuntar.length})`:'No hay nada nuevo'}</button></div></div></div>`;
