@@ -821,7 +821,7 @@ html.oscuro .vexc-f{border-color:rgba(236,97,88,.35);border-left-color:var(--dan
 .vres-caja-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px} .vres-caja-cab h3{margin:0}
 .vcupo{display:flex;flex-direction:column;padding:8px 0;border-top:1px solid var(--fino);font-size:13px} .vcupo span{color:var(--text)} .vcupo small{color:var(--gris);font-size:12px}
 .sup-p{display:inline-block;padding:0 6px;border-radius:99px;background:var(--senal-suave);color:var(--primary);font-size:10.5px;font-weight:600;vertical-align:1px}
-.grp-cupo{font-weight:500;color:var(--gris);font-size:11.5px;margin-left:6px}
+.grp-cupo{font:inherit;font-weight:500;color:var(--gris);font-size:11.5px;margin-left:6px;padding:1px 6px;border:0;border-radius:4px;background:none;cursor:pointer;text-align:left} .grp-cupo:hover{background:var(--senal-suave);color:var(--primary)} .grp-cupo b{font-weight:600;color:var(--aviso)}
 .voc-d.per{box-shadow:inset 0 0 0 1.5px var(--primary)} .voc-d.per.lleno{box-shadow:inset 0 0 0 2px var(--warning)}
 .voc-ley.per{box-shadow:inset 0 0 0 1.5px var(--primary)}
 .vgrid tfoot td.per{box-shadow:inset 0 2px 0 var(--primary)}
@@ -1468,9 +1468,13 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.50.1';
+const APP_VERSION = '10.50.2';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
+  '10.50.2': [
+    { titulo:'El cupo de las fechas, a la vista en el cuadrante', donde:'Vacaciones › Cuadrante',
+      texto:'La cabecera de cada grupo enseña su cupo del resto del año y, en ámbar, el de las fechas que caen en lo que estás viendo (por ejemplo «1 may – 31 may: máx. 1 a la vez»). Al pinchar el cupo se abre la configuración de ese grupo para cambiarlo.' },
+  ],
   '10.50.1': [
     { titulo:'El cupo dicho en palabras', donde:'Vacaciones › Resumen › Configurar cupos',
       texto:'Debajo de cada cupo de grupo sale lo que significa, por ejemplo «Pueden coincidir 2 agentes, o 1 agente y 1 supervisor; nunca 2 supervisores». Las casillas se llaman ahora «Total a la vez» (agentes y supervisores juntos) y «De ellos, supervisores».' },
@@ -3794,6 +3798,14 @@ function comboCierra(){ const l = $('#comboLista'), i = $('#comboIn'); if(l) l.h
 function comboElige(id){ UI.vacTrab = id; pintar(); }
 
 /* ---------- departamento ---------- */
+/* cupo de un grupo en la cabecera del cuadrante: el del resto del año y el de las fechas que caen en lo que se ve; al pincharlo se abre para cambiarlo */
+function grpCupoHTML(k, g, ini, fin){
+  const x = cuposDe(k).grupos?.[g]; if(!x) return '';
+  const base = limTxt(x.max, x.sup), fs = (x.tramos||[]).filter(p=>p.desde<=fin && ini<=p.hasta);
+  if(!base && !fs.length) return '';
+  const ap = `UI.cupG='${esc(g).replace(/'/g,"\\'")}';abrirCupos()`;
+  return ` <button type="button" class="grp-cupo" onclick="${ap}" title="Cambiar el cupo de ${esc(g)}">Cupo: ${base || 'sin límite'}${fs.map(p=>` · <b>${p.desde===p.hasta?fCorto(p.desde):`${fCorto(p.desde)} – ${fCorto(p.hasta)}`}: ${limTxt(p.max, p.sup) || 'sin límite'}</b>`).join('')}</button>`;
+}
 function vacDepartamento(ts, y){
   const zoom = UI.vacZoom || 'mes', m0 = Math.min(11, Math.max(0, UI.vacMes ?? (Number(hoyIso().slice(0,4))===y ? Number(hoyIso().slice(5,7))-1 : 0)));
   const nm = zoom==='mes' ? 1 : zoom==='tri' ? 3 : 12, desdeM = zoom==='anio' ? 0 : Math.min(m0, 12-nm);
@@ -3831,7 +3843,7 @@ function vacDepartamento(ts, y){
     <div class="vgrid-scroll"><table class="vgrid z-${zoom}">
       <thead><tr><th class="esq" rowspan="2">Trabajador</th>${meses.map(x=>`<th class="mes" colspan="${x.n}">${zoom==='anio'&&x.n<20?MESES[x.m]:MESES_L[x.m]}</th>`).join('')}</tr>
         <tr>${dias.map(d=>`<th class="dia${cls(d)}${sobre(d)?' sobre':''}"${sobre(d)?' title="Algún grupo o departamento incumple su cupo"':''}>${conTexto?`<small>${DIAS_SEM[diaSem(d)]}</small>${Number(d.slice(8))}`:''}</th>`).join('')}</tr></thead>
-      ${nombres.map(g=>`<tbody><tr class="grp"><th>${grpTxt(g)}${(()=>{ const t0 = grupos[g][0], k0 = orgClave(t0), ct = t0.grupo ? cupoTxt(k0, t0.grupo) : '', nf = t0.grupo ? (cuposDe(k0).grupos?.[t0.grupo]?.tramos?.length||0) : 0; return ct || nf ? ` <span class="grp-cupo">Cupo: ${ct || 'sin límite'}${nf ? ` · otro en ${nf} fecha${nf===1?'':'s'}` : ''}</span>` : ''; })()}</th><td colspan="${dias.length}"></td></tr>${grupos[g].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(fila).join('')}</tbody>`).join('')}
+      ${nombres.map(g=>`<tbody><tr class="grp"><th>${grpTxt(g)}${(()=>{ const t0 = grupos[g][0]; return t0.grupo ? grpCupoHTML(orgClave(t0), t0.grupo, ini, fin) : ''; })()}</th><td colspan="${dias.length}"></td></tr>${grupos[g].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(fila).join('')}</tbody>`).join('')}
       <tfoot><tr><th>De vacaciones</th>${cuenta(c=>c && COD_VAC.has(c))}</tr>${claves.map(k=>`<tr class="ftope"><th>${esc(orgClaveTxt(k))} <small>${topeDe(k)?`máx. ${topeDe(k)}`:'por cupo'}</small></th>${cuentaOrg(k)}</tr>`).join('')}<tr><th>Trabajan</th>${cuenta(c=>c==='T')}</tr></tfoot>
     </table></div>`;
 }

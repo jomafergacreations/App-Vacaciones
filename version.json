@@ -1,7 +1,7 @@
 {
-  "version": "10.50.1",
+  "version": "10.50.2",
   "fecha": "2026-12-02",
   "novedades": [
-    "El cupo dicho en palabras y avisos que dicen quién más está de vacaciones"
+    "El cupo de las fechas, a la vista en la cabecera de cada grupo del cuadrante"
   ]
 }
