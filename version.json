@@ -1,7 +1,7 @@
 {
-  "version": "10.47.1",
+  "version": "10.48.0",
   "fecha": "2026-12-02",
   "novedades": [
-    "Puntos de cada mes corregidos; las desprogramaciones puntúan en su día de destino"
+    "Cupos del departamento que estás mirando y periodos restringidos en un calendario"
   ]
 }
