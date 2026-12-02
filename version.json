@@ -1,7 +1,7 @@
 {
-  "version": "10.46.1",
+  "version": "10.46.2",
   "fecha": "2026-12-02",
   "novedades": [
-    "Pendiente abre directamente la ficha o la lista que hay que revisar"
+    "Cambiar de producto y departamento desde el lateral, de un clic"
   ]
 }

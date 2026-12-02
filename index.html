@@ -841,7 +841,17 @@ html.oscuro .vexc-f{border-color:rgba(236,97,88,.35);border-left-color:var(--dan
 .ctx-btn:hover{background:rgba(255,255,255,.12)}
 .ctx-btn i{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
 .ctx-btn span{display:flex;flex-direction:column;flex:1;min-width:0;font-size:13.5px;line-height:1.3;color:var(--marino-txt)} .ctx-btn span b{color:#fff;font-size:14.5px}
-.ctx-btn small{font-size:12px;color:#9DB4E8;flex:0 0 auto;align-self:flex-start;margin-top:2px}
+.ctx-flecha{width:18px;height:18px;flex:0 0 auto;color:#9DB4E8}
+.ctx-caja{position:relative}
+.ctx-menu{position:absolute;left:0;top:calc(100% + 6px);z-index:60;width:280px;padding:8px;border-radius:var(--radius-lg);background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow-lg);color:var(--text);animation:caer .16s var(--ease)}
+.ctx-menu[hidden]{display:none}
+.ctxm-prod{padding:4px 0 6px} .ctxm-prod+.ctxm-prod{border-top:1px solid var(--fino);padding-top:8px}
+.ctxm-tit{display:flex;align-items:center;gap:8px;padding:4px 8px;font-size:12px;font-weight:600;color:var(--gris)} .ctxm-tit i{width:9px;height:9px;border-radius:50%}
+.ctxm-dep{display:flex;align-items:center;justify-content:space-between;width:100%;padding:8px 10px 8px 25px;border:0;border-radius:var(--radius-sm);background:none;color:var(--text);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.ctxm-dep small{color:var(--gris);font-size:12px}
+.ctxm-dep:hover,.ctxm-dep:focus-visible{background:var(--surface-2)}
+.ctxm-dep.on{background:var(--senal-suave);color:var(--primary);font-weight:600}
+.ctxm-todo{display:block;width:100%;margin-top:6px;padding:8px 10px;border:0;border-top:1px solid var(--fino);background:none;color:var(--primary);font:inherit;font-size:13.5px;font-weight:500;text-align:left;cursor:pointer}
 .ctx-btn span b,.ctx-btn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* lateral: opciones más grandes */
 @media (min-width:1024px){
@@ -1352,7 +1362,7 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
     <span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(45 12 12)"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></g></svg></span>
     <h1>Control Planning<small>Menzies AGP</small></h1>
   </button>
-  <button class="ctx-btn" id="ctxBtn" hidden onclick="ponerCtx(CTX.negocio,'');ir('inicio')" title="Cambiar de producto o departamento"></button>
+  <div class="ctx-caja"><button class="ctx-btn" id="ctxBtn" hidden onclick="abrirCtxMenu()" aria-haspopup="true" aria-expanded="false" title="Cambiar de producto o departamento"></button><div class="ctx-menu" id="ctxMenu" hidden></div></div>
   <nav class="nav" id="nav" aria-label="Módulos">
     <span class="nav-tit">Módulos</span>
     <span class="nav-ind" id="navInd" hidden></span>
@@ -1378,9 +1388,13 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.46.1';
+const APP_VERSION = '10.46.2';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
+  '10.46.2': [
+    { titulo:'Cambiar de producto y departamento de un clic', donde:'Lateral, botón de arriba',
+      texto:'Al pulsar el botón con el producto y el departamento se abre un menú con los dos productos y sus tres departamentos, y cuántas personas tiene cada uno. Pinchas el que quieras y cambias directamente, estés en la pantalla que estés. Abajo del menú puedes volver a la elección de productos.' },
+  ],
   '10.46.1': [
     { titulo:'«Pendiente» te lleva directo', donde:'Resumen › Pendiente',
       texto:'Si hay una sola ficha sin jornada completa, al pulsarla se abre esa ficha con lo que falta marcado y el cursor puesto para escribirlo. Si hay varias, Personal enseña solo esas, para ir completándolas una a una. «No llegan» y «se pasan» abren Control de jornada filtrado por ese estado, y «sin rotación» abre Vacaciones con la lista de quiénes no la tienen. Funciona en cualquier producto y departamento.' },
@@ -2084,7 +2098,21 @@ function ponerCtx(negocio, depto){
 }
 function pintarCtx(){ const b = document.getElementById('ctxBtn'); if(!b) return;
   b.hidden = !CTX.negocio; if(!CTX.negocio) return;
-  b.innerHTML = `<i style="background:${NEGOCIOS[CTX.negocio].color}"></i><span><b>${NEGOCIOS[CTX.negocio].nombre}</b>${CTX.depto ? esc(CTX.depto) : 'Elige departamento'}</span><small>Cambiar</small>`; }
+  b.innerHTML = `<i style="background:${NEGOCIOS[CTX.negocio].color}"></i><span><b>${NEGOCIOS[CTX.negocio].nombre}</b>${CTX.depto ? esc(CTX.depto) : 'Sin departamento'}</span><svg class="ctx-flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 9 5-5 5 5M7 15l5 5 5-5"/></svg>`; }
+/* menú para cambiar de producto y departamento de un solo clic */
+function abrirCtxMenu(){
+  const m = document.getElementById('ctxMenu'), b = document.getElementById('ctxBtn'); if(!m) return;
+  if(!m.hidden){ cerrarCtxMenu(); return; }
+  m.innerHTML = Object.entries(NEGOCIOS).map(([k,n])=>`<div class="ctxm-prod"><span class="ctxm-tit"><i style="background:${n.color}"></i>${n.nombre}</span>
+    ${DEPTOS.map(d=>{ const c = S.trabajadores.filter(t=>t.negocio===k && t.depto===d).length, on = CTX.negocio===k && CTX.depto===d;
+      return `<button type="button" class="ctxm-dep${on?' on':''}" onclick="cerrarCtxMenu();ponerCtx('${k}','${d}');if(UI.vista==='inicio')pintar()"${on?' aria-current="true"':''}><span>${d}</span><small>${c} ${c===1?'persona':'personas'}</small></button>`; }).join('')}</div>`).join('')
+    + `<button type="button" class="ctxm-todo" onclick="cerrarCtxMenu();ponerCtx('','');ir('inicio')">Ver la elección de productos</button>`;
+  m.hidden = false; b.setAttribute('aria-expanded','true');
+  m.querySelector('.ctxm-dep.on, .ctxm-dep')?.focus();
+}
+function cerrarCtxMenu(){ const m = document.getElementById('ctxMenu'); if(m && !m.hidden){ m.hidden = true; document.getElementById('ctxBtn')?.setAttribute('aria-expanded','false'); } }
+document.addEventListener('pointerdown', e=>{ if(!e.target.closest('.ctx-caja')) cerrarCtxMenu(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') cerrarCtxMenu(); });
 /* resumen corto de un grupo de trabajadores para las tarjetas de elección */
 function datosCtx(ts){ const y = S.anio, c = corteDe(y), rs = c ? ts.map(t=>seguimientoDe(t, y, c)) : [];
   const claves = [...new Set(ts.map(orgClave))], exc = excesos(y, claves.filter(hayCupos));
