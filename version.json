@@ -1,7 +1,7 @@
 {
-  "version": "10.48.0",
+  "version": "10.49.0",
   "fecha": "2026-12-02",
   "novedades": [
-    "Cupos del departamento que estás mirando y periodos restringidos en un calendario"
+    "Cupos por fechas: máximos del departamento y de cada grupo en las fechas que marques"
   ]
 }
