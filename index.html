@@ -1424,9 +1424,15 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.47.0';
+const APP_VERSION = '10.47.1';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
+  '10.47.1': [
+    { titulo:'Puntos de cada mes corregidos', donde:'Vacaciones › Puntos',
+      texto:'En la versión anterior los puntos de los meses de marzo a noviembre salían desplazados un mes (julio contaba como junio, por ejemplo). Ya cuadran con la tabla del convenio: marzo 2, abril 4, mayo 5, junio 7, julio 11, agosto 12, octubre 6 y noviembre 0.' },
+    { titulo:'Las desprogramaciones puntúan donde quedan', donde:'Vacaciones › Puntos',
+      texto:'Los puntos salen de las vacaciones como están ahora: un día desprogramado puntúa en el día al que pasó. Si alguien pasa un día de julio a diciembre, puntúa como diciembre.' },
+  ],
   '10.47.0': [
     { titulo:'Puntos de vacaciones del convenio', donde:'Vacaciones › Puntos',
       texto:'Cada día de vacaciones suma los puntos de su mes según el convenio (art. 33); los de Semana Santa suman 8 más y los de puente, 2 más. La pestaña Puntos enseña los de cada uno y el orden para elegir el año siguiente: elige antes quien menos puntos gastó, y si empatan, quien menos gastó el año anterior.' },
@@ -3318,7 +3324,7 @@ const PUNTOS_SS = 8, PUNTOS_PUENTE = 2, REF_PUNTOS = 24;
 const PUNTOS_TABLA = [['Enero, del 1 al 7',8],['Enero, del 8 al 31',0],['Febrero',0],['Marzo',2],['Abril',4],['Mayo',5],['Junio',7],['Julio',11],['Agosto',12],['Septiembre, 1.ª quincena',10],['Septiembre, 2.ª quincena',6],['Octubre',6],['Noviembre',0],['Diciembre, 1.ª quincena',3],['Diciembre, 2.ª quincena',8]];
 function puntosMes(d){ const m = Number(d.slice(5,7)), dd = Number(d.slice(8));
   if(m===1) return dd<=7 ? 8 : 0; if(m===9) return dd<=15 ? 10 : 6; if(m===12) return dd<=15 ? 3 : 8;
-  return [0,0,0,2,4,5,7,11,12,0,6,0][m-1]; }
+  return [0,0,2,4,5,7,11,12,0,6,0,0][m-1]; }
 /* domingo de Pascua (algoritmo de Meeus) */
 function pascua(y){
   const a=y%19, b=Math.floor(y/100), c=y%100, d=Math.floor(b/4), e=b%4, f=Math.floor((b+8)/25), g=Math.floor((b-f+1)/3),
@@ -3470,6 +3476,7 @@ function vacPuntos(ts, y){
   return `${cal}${claves.map(grupo).join('') || '<p class="muted">Nadie con rotación.</p>'}
     <details class="vmas pts-mas"><summary>Cómo se cuentan los puntos</summary><div class="pts-mas-c">
       <p>Cada día de vacaciones (H) suma los puntos de su mes. Los días de Semana Santa suman ${PUNTOS_SS} más y los de un puente, ${PUNTOS_PUENTE} más. Los días de baja no cuentan.</p>
+      <p>Cuentan las vacaciones como están ahora en el calendario: un día desprogramado puntúa en el día al que pasó, no en el que tenía. Si alguien pasa un día de julio a diciembre, puntúa como diciembre.</p>
       <p>Para comparar a quien tiene distintos días de vacaciones, la suma se pasa por regla de tres a los días de referencia del departamento. A los fijos discontinuos se les aplica lo del convenio: × 365 / días contratados.</p>
       <p>Elige antes quien menos puntos gastó. Si empatan, quien menos gastó el año anterior.</p>${tablaPuntosHTML()}</div></details>`;
 }

@@ -1,7 +1,7 @@
 {
-  "version": "10.47.0",
+  "version": "10.47.1",
   "fecha": "2026-12-02",
   "novedades": [
-    "Puntos de vacaciones del convenio y orden para elegir el año siguiente"
+    "Puntos de cada mes corregidos; las desprogramaciones puntúan en su día de destino"
   ]
 }
