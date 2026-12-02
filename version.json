@@ -1,7 +1,7 @@
 {
-  "version": "10.45.1",
+  "version": "10.46.0",
   "fecha": "2026-12-02",
   "novedades": [
-    "Al importar, las filas con el color de inactividad pasan a fijo discontinuo con su periodo de cese"
+    "Resumen por producto y departamento, cupos de vacaciones y menú más grande"
   ]
 }
