@@ -965,6 +965,19 @@ table.pl-dir td{vertical-align:middle}
 .per-ico{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--senal-suave);color:var(--primary);margin-bottom:4px} .per-ico svg{width:20px;height:20px}
 .per-fie{flex:0 1 340px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px 14px;border-radius:var(--radius);background:var(--surface-2);font-size:13px} .per-fie span{color:var(--gris)}
 .per-btabla{overflow-x:auto}
+/* Pendiente (10.55): la pantalla de inicio es la lista de tareas del departamento */
+.ini-cab{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tp-sub{margin:4px 0 14px;color:var(--gris);font-size:14px}
+.tps{display:flex;flex-direction:column;gap:8px;max-width:980px}
+.tp{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);position:relative;overflow:hidden}
+.tp-g{position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--border-strong)} .tp-mal .tp-g{background:var(--mal)} .tp-aviso .tp-g{background:var(--aviso)} .tp-info .tp-g{background:var(--primary)}
+.tp-mal{background:linear-gradient(90deg,var(--mal-suave),var(--surface) 40%)}
+.tp-t{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0} .tp-t b{font-size:15px} .tp-t>span{font-size:13px;color:var(--gris);overflow:hidden;text-overflow:ellipsis}
+.tp-area{font-size:11.5px;font-weight:600;color:var(--mc,var(--gris))}
+.tp .btn{flex:none}
+.tp-ok{display:flex;flex-direction:column;align-items:center;gap:6px;padding:40px 20px;max-width:980px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);color:var(--ok);text-align:center}
+.tp-ok svg{width:42px;height:42px} .tp-ok b{font-size:18px;color:var(--text)} .tp-ok span{color:var(--gris);font-size:14px}
+@media (max-width:640px){ .tp{flex-wrap:wrap;padding:12px 14px} .tp .btn{width:100%} }
 /* elegir producto y departamento */
 .migas{margin:0 0 4px;font-size:13px;color:var(--gris)} .migas .enlace{font-size:13px} .migas b{color:var(--text);font-weight:600}
 .elecs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;max-width:1100px}
@@ -1504,7 +1517,7 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
   <nav class="nav" id="nav" aria-label="Módulos">
     <span class="nav-tit">Módulos</span>
     <span class="nav-ind" id="navInd" hidden></span>
-    <button class="nav-it" data-v="inicio" onclick="ir('inicio')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="8" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.5"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.5"/><rect x="3.5" y="14.5" width="7" height="6" rx="1.5"/></svg><span>Resumen</span></button>
+    <button class="nav-it" data-v="inicio" onclick="ir('inicio')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="m8 9 1.5 1.5L12 8M8 15l1.5 1.5L12 14M14.5 9.5H17M14.5 15.5H17"/></svg><span>Pendiente</span></button>
     <button class="nav-it" data-v="personal" onclick="ir('personal')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.5" cy="9" r="2.6"/><path d="M15.5 14.2c2.6-.3 4.6 1.2 5 4"/></svg><span>Personal</span></button>
     <button class="nav-it" data-v="jornada" onclick="ir('jornada')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg><span>Jornada</span></button>
     <button class="nav-it" data-v="vacaciones" onclick="ir('vacaciones')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Vacaciones</span></button>
@@ -1527,9 +1540,13 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.54.0';
+const APP_VERSION = '10.55.0';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
+  '10.55.0': [
+    { titulo:'La pantalla de inicio es ahora «Pendiente»', donde:'Lateral › Pendiente',
+      texto:'Al elegir producto y departamento ves la lista de lo que hay que hacer, lo más urgente primero. Por ejemplo: quién tiene vacaciones de más, días fuera de cupo, a quién le faltan vacaciones, quién no llega a su jornada, fichas sin completar, bajas sin fecha de alta o cambios sin copia. Cada tarea dice de qué apartado es, a quiénes afecta y lleva un botón que te lleva directamente a arreglarla. El antiguo Resumen con las cifras de cada módulo ya no está.' },
+  ],
   '10.54.0': [
     { titulo:'Personal tiene tres apartados', donde:'Personal',
       texto:'Arriba eliges «Ver mi plantilla» (la lista de siempre), «Añadir trabajador» (uno a mano, varios desde Excel o desde la rotación anual) o «Bajas». Los botones de importar ya no se amontonan sobre la lista.' },
@@ -2390,45 +2407,46 @@ function irSinRotacion(){ ir('vacaciones'); UI.vacTab = 'res'; UI.vacEst = 'sin'
 /* inicio: resumen del año del departamento elegido, un renglón por módulo y lo que está pendiente */
 const FLECHA_D = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 function vInicio(){
-  const ts = S.trabajadores.filter(enCtx), y = S.anio;
-  const pend = ts.filter(t=>faltaJornada(t)||faltaActividad(t)).length, cont = c => ts.filter(t=>t.contrato===c).length;
+  const ts = S.trabajadores.filter(enCtx), y = S.anio, k0 = CTX.negocio && CTX.depto ? `${CTX.negocio}|${CTX.depto}` : null;
   const c = corteDe(y), rs = c ? ts.map(t=>seguimientoDe(t, y, c)) : [], k = e => rs.filter(r=>grupoJ(r.estado)===e).length;
-  const conRot = ts.filter(t=>tieneRot(t, y)), sinRot = ts.length - conRot.length;
-  const diasH = conRot.reduce((a,t)=>a+(vacEnRot(t, y)||0),0), desp = ts.reduce((a,t)=>a+desprogDe(t, y).length,0);
-  const cif = (n, txt, cls='') => `<span class="icif ${cls}"><b data-n="${n}">${typeof n==='number' ? n.toLocaleString('es-ES') : n}</b><span>${txt}</span></span>`;
-  const mod = (v, ico, nom, desc, cifras, i) => `<button class="imod m-${v}" onclick="ir('${v}')"><span class="imod-ico">${ico}</span>
-      <span class="imod-txt"><h3>${nom}</h3><p>${desc}</p></span><span class="imod-cifras">${cifras}</span><span class="imod-ir">${FLECHA_D}</span></button>`;
-  /* lo pendiente, de más a menos urgente */
-  const p = [];
-  if(c && k('falta')) p.push(['v-mal', `${k('falta')} no van a llegar a su jornada`, 'Control de jornada · ver quiénes', "irJornadaEstado('falta')"]);
-  if(c && k('pasa')) p.push(['v-aviso', `${k('pasa')} se pasan o se van a pasar`, 'Control de jornada · ver quiénes', "irJornadaEstado('pasa')"]);
-  if(pend){ const una = pend===1 ? ts.find(t=>faltaJornada(t)||faltaActividad(t)) : null;
-    p.push(['v-aviso', `${pend} ficha${pend===1?'':'s'} sin jornada completa`, una ? `Personal · abrir la ficha de ${esc(una.nombre)}` : 'Personal · ver cuáles', 'abrirIncompletas()']); }
-  if(ts.length && sinRot) p.push(['v-aviso', `${sinRot} sin rotación de ${y}`, 'Vacaciones · ver quiénes', 'irSinRotacion()']);
-  if(ts.length && !c) p.push(['v-info', `Sin turnos importados de ${y}`, 'Control de jornada', "ir('jornada')"]);
-  if(AUTO.estado==='permiso') p.push(['v-aviso', 'Copia automática en pausa', `Pulsa para volver a permitir la carpeta «${esc(AUTO.handle?.name||'')}»`, 'permitirAuto()']);
-  if(AUTO.estado==='error') p.push(['v-mal', 'La copia automática ha fallado', esc(AUTO.error || 'Vuelve a elegir la carpeta'), 'abrirCopias()']);
+  const est = t => estadoVac(t, y), conRot = ts.filter(t=>tieneRot(t, y)), sinRot = ts.length - conRot.length;
+  const falta = ts.filter(t=>est(t)==='falta'), pasa = ts.filter(t=>est(t)==='pasa'), diasFalta = falta.reduce((a,t)=>a + vacDe(t) - vacEnRot(t, y), 0);
+  const inc = ts.filter(t=>faltaJornada(t)||faltaActividad(t)), juntos = ts.filter(sinSeparar), sinGrupo = conRot.filter(t=>!t.grupo);
+  const abiertas = ts.filter(t=>(t.bajas||[]).some(b=>b && b.desde && !b.hasta));
+  const fdCorto = ts.filter(t=>t.contrato==='discontinuo' && diasInactivo(t) < MIN_INACTIVO);
+  const exc = k0 && conRot.length ? excesos(y, [k0]) : [], diasExc = new Set(exc.flatMap(e=>{ const a = []; for(let d=e.desde; d<=e.hasta; d=sumaDias(d,1)) a.push(d); return a; })).size;
+  const quien = (l, n=3) => l.slice(0, n).map(t=>esc(t.nombre)).join(', ') + (l.length>n ? ` y ${l.length-n} más` : '');
+  /* cada tarea: [gravedad, área, qué pasa, detalle, botón, acción] */
+  const T = [];
+  if(c && k('falta')) T.push(['mal','Jornada', `${k('falta')} no van a llegar a su jornada`, 'Al ritmo que llevan no llegan al cómputo del año.', 'Ver quiénes', "irJornadaEstado('falta')"]);
+  if(c && k('pasa')) T.push(['aviso','Jornada', `${k('pasa')} se pasan o se van a pasar`, 'Llevan más horas de las que les tocan.', 'Ver quiénes', "irJornadaEstado('pasa')"]);
+  if(ts.length && !c) T.push(['info','Jornada', `Sin turnos de ${y}`, 'Importa los turnos semanales para seguir las horas de cada uno.', 'Importar turnos', 'abrirImportar()']);
+  if(pasa.length) T.push(['mal','Vacaciones', `${pasa.length} tiene${pasa.length===1?'':'n'} más vacaciones de las que le${pasa.length===1?'':'s'} tocan`, quien(pasa), 'Revisar', "UI.vacTab='res';UI.vacEst='pasa';ir('vacaciones')"]);
+  if(diasExc) T.push(['mal','Vacaciones', `${diasExc} día${diasExc===1?'':'s'} no cumple${diasExc===1?'':'n'} el cupo`, 'Hay más gente de vacaciones a la vez de la que se permite.', 'Ver los días', "UI.vacTab='res';UI.vacEst='';ir('vacaciones')"]);
+  if(falta.length) T.push(['aviso','Vacaciones', `A ${falta.length} le${falta.length===1?'':'s'} faltan vacaciones por poner`, `${diasFalta} días en total · ${quien(falta)}`, 'Ver quiénes', "UI.vacTab='res';UI.vacEst='falta';ir('vacaciones')"]);
+  if(ts.length && sinRot) T.push(['aviso','Vacaciones', `${sinRot} sin rotación de ${y}`, 'Sin rotación no se ven sus vacaciones ni cuentan en los cupos.', 'Importar rotación', 'abrirRotaciones()']);
+  if(k0 && conRot.length && !hayCupos(k0)) T.push(['info','Vacaciones', 'Cupos sin configurar', 'Di cuántos pueden estar de vacaciones a la vez para que la app avise.', 'Configurar cupos', 'abrirCupos()']);
+  if(sinGrupo.length && k0 && hayCupos(k0)) T.push(['info','Vacaciones', `${sinGrupo.length} sin grupo de rotación`, `No cuentan en el cupo de ningún grupo · ${quien(sinGrupo)}`, 'Ponerles grupo', 'abrirCupos()']);
+  if(inc.length) T.push(['aviso','Personal', `${inc.length} ficha${inc.length===1?'':'s'} sin jornada completa`, quien(inc), inc.length===1 ? 'Abrir la ficha' : 'Ver cuáles', 'abrirIncompletas()']);
+  if(fdCorto.length) T.push(['aviso','Personal', `${fdCorto.length} fijo${fdCorto.length===1?'':'s'} discontinuo${fdCorto.length===1?'':'s'} con menos de ${MIN_INACTIVO} días de inactividad`, quien(fdCorto), 'Ver quiénes', "UI.perTab='plan';UI.filtro=['discontinuo'];ir('personal')"]);
+  if(abiertas.length) T.push(['info','Personal', `${abiertas.length} baja${abiertas.length===1?'':'s'} sin fecha de alta`, `Siguen contando hasta hoy · ${quien(abiertas)}`, 'Ver bajas', "UI.perTab='bajas';ir('personal')"]);
+  if(juntos.length) T.push(['info','Personal', `${juntos.length} con el nombre y los apellidos juntos`, 'Sepáralos para que se ordenen y se encuentren bien.', 'Separarlos', 'abrirSeparar()']);
+  if(AUTO.estado==='permiso') T.push(['aviso','Copias', 'Copia automática en pausa', `Hay que volver a permitir la carpeta «${esc(AUTO.handle?.name||'')}».`, 'Permitir', 'permitirAuto()']);
+  if(AUTO.estado==='error') T.push(['mal','Copias', 'La copia automática ha fallado', esc(AUTO.error || 'Vuelve a elegir la carpeta'), 'Revisar', 'abrirCopias()']);
   const sinCopia = !SYNC.token && AUTO.estado!=='ok' && AUTO.estado!=='permiso' && S.modificado && (!S.ultimaCopia || S.ultimaCopia.el < S.modificado);
-  if(ts.length && sinCopia) p.push(['v-info', 'Hay cambios sin copia guardada', S.ultimaCopia ? `Última copia: ${fechaCorta(S.ultimaCopia.el)}` : 'Aún no has guardado ninguna', 'guardarCopia()']);
-  const hoy = new Date().toLocaleDateString('es-ES', { weekday:'long', day:'numeric', month:'long' });
-  return `<div class="ini-cab anim"><div><div><p class="migas"><button class="enlace" onclick="ponerCtx('','')">Productos</button> › <button class="enlace" onclick="ponerCtx('${CTX.negocio}','')">${NEGOCIOS[CTX.negocio]?.nombre||''}</button> › <b>${esc(CTX.depto)}</b></p><h2>Resumen de ${y}</h2><p>${hoy.charAt(0).toUpperCase()+hoy.slice(1)} · ${ts.length ? `${ts.length} personas en plantilla` : 'todavía no hay personal'}</p></div></div>
+  if(ts.length && sinCopia) T.push(['info','Copias', 'Hay cambios sin copia guardada', S.ultimaCopia ? `Última copia: ${fechaCorta(S.ultimaCopia.el)}` : 'Aún no has guardado ninguna.', 'Guardar copia', 'guardarCopia()']);
+  const ORD = { mal:0, aviso:1, info:2 }; T.sort((a,b)=>ORD[a[0]]-ORD[b[0]]);
+  const nMal = T.filter(t=>t[0]==='mal').length, nAv = T.filter(t=>t[0]==='aviso').length;
+  const AREA = { Jornada:'m-jornada', Vacaciones:'m-vacaciones', Personal:'m-personal', Copias:'' };
+  const tarea = ([g, area, txt, det, btn, acc], i) => `<div class="tp tp-${g} anim" style="--i:${Math.min(i+2, 8)}"><i class="tp-g"></i>
+      <span class="tp-t"><small class="tp-area ${AREA[area]}">${area}</small><b>${txt}</b><span>${det}</span></span>
+      <button class="btn${g==='mal'?' primario':''}" onclick="${acc}">${btn}</button></div>`;
+  return `<div class="ini-cab anim"><div><p class="migas"><button class="enlace" onclick="ponerCtx('','')">Productos</button> › <button class="enlace" onclick="ponerCtx('${CTX.negocio}','')">${NEGOCIOS[CTX.negocio]?.nombre||''}</button> › <b>${esc(CTX.depto)}</b></p><h2>Pendiente</h2></div>
       <div class="ini-der"><div class="anio" title="Año"><button onclick="cambiarAnio(-1)" aria-label="Año anterior">‹</button><b>${y}</b><button onclick="cambiarAnio(1)" aria-label="Año siguiente">›</button></div>${pulsadorHTML()}</div></div>
-    <div class="ini-grid">
-      <section class="ini-mods anim" style="--i:1" aria-label="Módulos">
-        ${mod('personal', ICO.personal, 'Personal', 'Fichas, contratos y jornada de cada trabajador',
-          cif(ts.length,'en plantilla') + cif(cont('completo'),'tiempo completo') + cif(cont('parcial'),'tiempo parcial') + cif(cont('discontinuo'),'fijos discontinuos'))}
-        ${mod('jornada', ICO.jornada, 'Control de jornada', c ? `Turnos hasta la semana ${numSemana(c.ultima)}` : `Sin turnos de ${y}`,
-          c ? cif(k('bien'),'van a llegar', k('bien')?'v-ok':'') + cif(k('falta'),'no llegan', k('falta')?'v-mal':'') + cif(k('pasa'),'se pasan', k('pasa')?'v-aviso':'') + cif(k('sin'),'sin horas')
-            : cif('—','van a llegar') + cif('—','no llegan') + cif('—','se pasan') + cif('—','sin horas'))}
-        ${mod('vacaciones', ICO.calendario, 'Vacaciones', 'Rotaciones, calendarios y desprogramaciones',
-          cif(conRot.length,'con rotación') + cif(sinRot,'sin rotación', sinRot&&ts.length?'v-aviso':'') + cif(diasH,'días de vacaciones') + cif(desp,'desprogramadas'))}
-      </section>
-      <aside class="ini-pend anim" style="--i:2"><h3>Pendiente <span>${p.length}</span></h3>
-        ${p.length ? p.map(([cls, txt, sub, acc])=>`<button class="pend ${cls}" onclick="${acc}"><i></i><span><b>${txt}</b><small>${sub}</small></span></button>`).join('')
-          : `<p class="pend-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.6 2.5L16 9.5"/></svg>Todo al día</p>`}
-        <p class="ini-dato">${AUTO.estado==='ok' ? `Copia automática en «${esc(AUTO.handle.name)}»${AUTO.ultima ? ` · ${fechaHora(AUTO.ultima)}` : ''}` : AUTO.estado==='off' && FS_OK && !SYNC.token ? `${S.ultimaCopia ? `Última copia: ${fechaHora(S.ultimaCopia.el)}. ` : ''}<button class="enlace" onclick="abrirCopias()">Activar la copia automática en una carpeta</button>` : SYNC.token ? `Sincronizado con tus dispositivos${SYNC.ult ? ` · ${fechaHora(SYNC.ult)}` : ''}` : S.ultimaCopia ? `Última copia guardada: ${fechaHora(S.ultimaCopia.el)}` : 'Todavía no has guardado ninguna copia. <button class="enlace" onclick="abrirSync()">Sincronizar entre dispositivos</button>'}</p>
-      </aside>
-    </div>`;
+    <p class="tp-sub anim" style="--i:1">${!ts.length ? 'Todavía no hay nadie en este departamento.' : T.length ? `${T.length} cosa${T.length===1?'':'s'} por hacer en ${esc(CTX.depto)}${nMal?`: ${nMal} urgente${nMal===1?'':'s'}`:''}${nAv?`${nMal?', ':': '}${nAv} importante${nAv===1?'':'s'}`:''}. Primero lo más urgente.` : ''}</p>
+    ${!ts.length ? `<div class="tarjeta vacio anim" style="--i:2"><h3>Nadie en ${esc(CTX.depto)}</h3><p>Añade a los trabajadores o importa la rotación del año.</p><div class="fila" style="justify-content:center"><button class="btn primario" onclick="UI.perTab='alta';ir('personal')">${ICO.mas} Añadir trabajadores</button></div></div>`
+      : T.length ? `<div class="tps">${T.map(tarea).join('')}</div>`
+      : `<div class="tp-ok anim" style="--i:2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.6 2.5L16 9.5"/></svg><b>Todo al día</b><span>No hay nada pendiente en ${esc(CTX.depto)} para ${y}.</span></div>`}`;
 }
 /* el pulsador del resumen guarda una copia; su piloto se enciende en verde si la copia está al día */
 function pulsadorHTML(){
