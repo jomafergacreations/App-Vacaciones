@@ -958,6 +958,13 @@ table.pl-dir td{vertical-align:middle}
 .tm .l1 .pl-av{width:28px;height:28px;font-size:11px;margin-right:2px} .tm .l1 .pl-av+b{flex:1;text-align:left}
 @media (max-width:640px){ .pl-res{padding:14px} .pl-hoyres{flex:1 1 100%} .pl-res .vr-l{flex:1 1 calc(50% - 8px)} }
 
+.per-tabs{margin:0 0 14px} .per-n{display:inline-block;margin-left:4px;padding:0 6px;border-radius:99px;background:var(--mal-suave);color:var(--mal);font-size:11px;font-weight:700}
+.per-alta{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:14px}
+.per-op{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:18px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--surface);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.per-op:hover{border-color:var(--primary);background:var(--senal-suave)} .per-op b{font-size:15.5px} .per-op>span:last-child{font-size:13px;color:var(--gris);line-height:1.4}
+.per-ico{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--senal-suave);color:var(--primary);margin-bottom:4px} .per-ico svg{width:20px;height:20px}
+.per-fie{flex:0 1 340px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px 14px;border-radius:var(--radius);background:var(--surface-2);font-size:13px} .per-fie span{color:var(--gris)}
+.per-btabla{overflow-x:auto}
 /* elegir producto y departamento */
 .migas{margin:0 0 4px;font-size:13px;color:var(--gris)} .migas .enlace{font-size:13px} .migas b{color:var(--text);font-weight:600}
 .elecs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;max-width:1100px}
@@ -1520,9 +1527,15 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.53.0';
+const APP_VERSION = '10.54.0';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
+  '10.54.0': [
+    { titulo:'Personal tiene tres apartados', donde:'Personal',
+      texto:'Arriba eliges «Ver mi plantilla» (la lista de siempre), «Añadir trabajador» (uno a mano, varios desde Excel o desde la rotación anual) o «Bajas». Los botones de importar ya no se amontonan sobre la lista.' },
+    { titulo:'Bajas en su propio sitio', donde:'Personal › Bajas',
+      texto:'Ves quién está de baja hoy y todas las bajas del año, con sus fechas y días; pulsa una para abrir la ficha de esa persona. El botón «Adjuntar bajas» sube el fichero FIE de la Seguridad Social. La pestaña lleva en rojo cuántos están de baja hoy.' },
+  ],
   '10.53.0': [
     { titulo:'Personal es ahora la lista de quién es quién', donde:'Personal',
       texto:'Personal enseña a cada persona con sus iniciales, su contrato, la jornada pactada, su grupo (y si es supervisor), sus días de vacaciones y cómo está hoy: en activo, de baja, de vacaciones o inactivo. Arriba, una barra con cuántos hay de cada contrato (pulsa uno para ver solo a esos) y cuántos están hoy de baja o de vacaciones.' },
@@ -2123,7 +2136,7 @@ let S;
 try { S = normalizar(JSON.parse(localStorage.getItem(CLAVE))); } catch(e){ S = estadoInicial(); }
 /* cada cambio apunta la hora (para comparar con las copias); guardar(false) guarda sin marcar */
 const guardar = (marca=true) => { if(marca) S.modificado = new Date().toISOString(); try { localStorage.setItem(CLAVE, JSON.stringify(S)); } catch(e){ toast('No se ha podido guardar en este navegador'); } if(marca){ programarSync(); programarAuto(); } };
-let UI = { vista:'inicio', buscar:'', filtro:[], filtroJ:[], fAbierto:null, segJ:'semana', fProd:[], fDep:[], vacTab:'res', vacZoom:'mes', vacMes:null, vacTrab:null, vacQ:'', vacCon:[], vacProd:[], vacDep:[], edit:null, fichaJ:null, fjVer:'semana' };
+let UI = { vista:'inicio', perTab:'plan', buscar:'', filtro:[], filtroJ:[], fAbierto:null, segJ:'semana', fProd:[], fDep:[], vacTab:'res', vacZoom:'mes', vacMes:null, vacTrab:null, vacQ:'', vacCon:[], vacProd:[], vacDep:[], edit:null, fichaJ:null, fjVer:'semana' };
 try { const u = JSON.parse(sessionStorage.getItem('cp-ui')||'{}'); if(u.vista) UI.vista=u.vista; } catch(e){}
 
 /* =========================================================
@@ -2479,17 +2492,17 @@ function vPersonal(){
       <div class="vr-ley">${CT.map(([k,tx])=>`<button class="vr-l${fsel('filtro').length===1&&fpasa('filtro',k)?' on':''}${cuenta(k)?'':' cero'}" onclick="UI.filtro=fsel('filtro').length===1&&fpasa('filtro','${k}')?[]:['${k}'];pintar()"><i style="background:${CONTRATOS[k].color}"></i><b>${cuenta(k)}</b><span>${tx}</span></button>`).join('')}</div></div>
     <div class="pl-hoyres"><b>Hoy</b><span><i class="pl-hoy baja">${nBaja}</i> de baja</span><span><i class="pl-hoy vac">${nVac}</i> de vacaciones</span>${nIna?`<span><i class="pl-hoy ina">${nIna}</i> inactivos</span>`:''}
       <small>${nSup} supervisor${nSup===1?'':'es'}${nSinGr?` · ${nSinGr} sin grupo`:''}${todos.filter(t=>t.reducido).length?` · ${todos.filter(t=>t.reducido).length} con reducción`:''}</small></div></section>`;
-    return cab + resumenPl + `
-    ${todos.filter(sinSeparar).length ? `<div class="banda anim" style="--i:2"><span><b>${todos.filter(sinSeparar).length} trabajador${todos.filter(sinSeparar).length===1?'':'es'}</b> tienen el nombre y los apellidos juntos.</span><button class="btn" onclick="abrirSeparar()">Separarlos</button></div>` : ''}
+    if(UI.soloInc) UI.perTab = 'plan';
+    const tab = UI.perTab || 'plan';
+    const tabs = `<div class="seg vtabs per-tabs anim" role="tablist" aria-label="Personal">${[['plan','Ver mi plantilla'],['alta','Añadir trabajador'],['bajas','Bajas']].map(([k,tx])=>`<button role="tab" aria-selected="${tab===k}" class="${tab===k?'on':''}" onclick="UI.perTab='${k}';pintar()">${tx}${k==='bajas'&&nBaja?` <span class="per-n">${nBaja}</span>`:''}</button>`).join('')}</div>`;
+    if(tab==='alta') return cab + tabs + perAlta(todos);
+    if(tab==='bajas') return cab + tabs + perBajas(todos);
+    return cab + tabs + resumenPl + `
     <div class="tarjeta anim" style="--i:2">
       <div class="barra-herr">
         <input class="buscar" type="search" placeholder="Buscar por nombre o número" value="${esc(UI.buscar)}" aria-label="Buscar" oninput="UI.buscar=this.value;clearTimeout(window._b);window._b=setTimeout(()=>{pintar();const i=document.querySelector('.buscar');i.focus();i.setSelectionRange(i.value.length,i.value.length)},200)">
         <div class="anio" title="Año"><button onclick="cambiarAnio(-1)" aria-label="Año anterior">‹</button><b>${S.anio}</b><button onclick="cambiarAnio(1)" aria-label="Año siguiente">›</button></div>
         <span class="esp"></span>
-        <button class="btn" onclick="abrirImportar()">${ICO.subir} Importar turnos</button>
-        <button class="btn" onclick="abrirBajas()">${ICO.subir} Importar bajas</button>
-        <button class="btn" onclick="abrirPegar()">${ICO.pegar} Añadir desde Excel</button>
-        <button class="btn primario" onclick="abrirFicha()">${ICO.mas} Añadir trabajador</button>
       </div>
       ${UI.soloInc ? `<div class="banda solo-inc"><span>Solo las <b>${ts.length} fichas sin jornada completa</b>. Pulsa cada una para completarla.</span><button class="btn" onclick="UI.soloInc=false;pintar()">Ver todos</button></div>` : ''}
       ${(()=>{ const n = contador(todosT, { filtro:(t,v)=>t.contrato===v, fProd:(t,v)=>t.negocio===v, fDep:(t,v)=>t.depto===v });
@@ -2499,6 +2512,31 @@ function vPersonal(){
     </div>`;
 }
 
+/* Personal › Añadir trabajador: uno a mano o varios desde Excel */
+function perAlta(todos){
+  const ns = todos.filter(sinSeparar).length;
+  return `<div class="per-alta anim" style="--i:1">
+    <button class="per-op" onclick="abrirFicha()"><span class="per-ico">${ICO.mas}</span><b>Añadir un trabajador</b><span>Rellena su ficha: nombre, contrato, jornada, grupo y vacaciones.</span></button>
+    <button class="per-op" onclick="abrirPegar()"><span class="per-ico">${ICO.pegar}</span><b>Añadir varios desde Excel</b><span>Sube la plantilla en .xlsx o .csv, o pega las filas. Revisas la lista antes de añadirlos y no repite a los que ya están.</span></button>
+    <button class="per-op" onclick="abrirRotaciones()"><span class="per-ico">${ICO.calendario}</span><b>Desde la rotación anual</b><span>Al importar la rotación del año se añaden quienes aún no estén, con su grupo y sus vacaciones.</span></button>
+  </div>
+  ${ns ? `<div class="banda anim" style="--i:2"><span><b>${ns} trabajador${ns===1?'':'es'}</b> tienen el nombre y los apellidos juntos.</span><button class="btn" onclick="abrirSeparar()">Separarlos</button></div>` : ''}`;
+}
+/* Personal › Bajas: quién está de baja hoy y las bajas del año; se adjunta el fichero FIE */
+function perBajas(todos){
+  const y = S.anio, hoy = hoyIso(), ini = `${y}-01-01`, fin = `${y}-12-31`;
+  const filas = []; todos.forEach(t=>(t.bajas||[]).forEach(b=>{ if(!b || !b.desde) return; const h = finBaja(b); if(h<ini || b.desde>fin) return;
+    const d0 = b.desde<ini ? ini : b.desde, d1 = h>fin ? fin : h; filas.push({ t, b, abierta:!b.hasta, hoy: b.desde<=hoy && hoy<=h, dias: Math.round((Date.parse(d1)-Date.parse(d0))/864e5)+1 }); }));
+  filas.sort((a,b)=>(b.hoy-a.hoy) || b.b.desde.localeCompare(a.b.desde));
+  const ahora = filas.filter(f=>f.hoy), personas = new Set(filas.map(f=>f.t.id)).size, dias = filas.reduce((a,f)=>a+f.dias,0);
+  const fila = f => `<tr onclick="abrirFicha('${f.t.id}')"><td><span class="nombre">${esc(f.t.nombre)}</span></td><td>${fmt(f.b.desde)}</td><td>${f.abierta ? '<span class="pl-hoy baja">Sigue de baja</span>' : fmt(f.b.hasta)}</td><td class="num">${f.dias} día${f.dias===1?'':'s'}</td><td>${f.hoy ? '<span class="pl-hoy baja">De baja hoy</span>' : ''}</td></tr>`;
+  return `<section class="pl-res anim" style="--i:1"><div class="pl-res-t"><h3>${ahora.length ? `${ahora.length} de baja hoy` : 'Nadie de baja hoy'}</h3>
+      <p class="muted" style="margin:0">${filas.length ? `${filas.length} baja${filas.length===1?'':'s'} en ${y}, de ${personas} persona${personas===1?'':'s'}: ${dias} días en total.` : `Ninguna baja apuntada en ${y}.`}</p></div>
+    <div class="per-fie"><b>Adjuntar bajas</b><span>Sube el fichero FIE de la Seguridad Social. De él solo se guardan el nombre y las fechas de cada baja.</span><button class="btn primario" onclick="abrirBajas()">${ICO.subir} Adjuntar bajas</button></div></section>
+  <div class="tarjeta anim" style="--i:2"><div class="barra-herr"><div class="anio" title="Año"><button onclick="cambiarAnio(-1)" aria-label="Año anterior">‹</button><b>${y}</b><button onclick="cambiarAnio(1)" aria-label="Año siguiente">›</button></div><span class="esp"></span><span class="muted" style="font-size:13px">Para apuntar una baja a mano, abre la ficha de esa persona.</span></div>
+    ${filas.length ? `<div class="per-btabla"><table class="plantilla pl-dir"><thead><tr><th>Trabajador</th><th>Desde</th><th>Hasta</th><th class="num">Días en ${y}</th><th></th></tr></thead><tbody>${filas.map(fila).join('')}</tbody></table></div>` : `<p class="muted" style="margin:10px 0">No hay bajas de ${y} en lo que estás mirando.</p>`}
+  </div>`;
+}
 /* resumen de la inactividad de un fijo discontinuo, para la lista */
 function ceseTxt(t){
   if(t.contrato!=='discontinuo') return '';

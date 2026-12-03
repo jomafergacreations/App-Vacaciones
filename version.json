@@ -1,7 +1,7 @@
 {
-  "version": "10.53.0",
+  "version": "10.54.0",
   "fecha": "2026-12-03",
   "novedades": [
-    "Personal es la lista de quién es quién; las horas, solo en Jornada"
+    "Personal con tres apartados: Ver mi plantilla, Añadir trabajador y Bajas"
   ]
 }
