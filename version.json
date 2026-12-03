@@ -1,7 +1,7 @@
 {
-  "version": "10.50.3",
-  "fecha": "2026-12-02",
+  "version": "10.51.0",
+  "fecha": "2026-12-03",
   "novedades": [
-    "Se ve qué grupos tienen fechas con otro cupo"
+    "Resumen de vacaciones más sencillo, con gráfico por meses"
   ]
 }
