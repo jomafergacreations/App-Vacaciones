@@ -944,6 +944,20 @@ html.oscuro table.pts thead th{background:#1E2430;color:var(--gris)}
 @media (max-width:1180px){ .vr-cuerpo{grid-template-columns:1fr} }
 @media (max-width:640px){ .vr-estado{padding:14px} .vr-tit h3{font-size:15.5px} .vr-l{flex:1 1 calc(50% - 8px)} .vr-cupo{flex:1 1 100%} .vr-graf{gap:2px} .vr-col{height:110px;width:80%} .vr-m small{display:none} .vr-nm{font-size:11px} .vr-v{font-size:10.5px} .vr-p{grid-template-columns:minmax(0,1fr) 40px 80px} .vr-pb{display:none} .vr-pe.sin{grid-column:2/-1} }
 
+/* Personal como directorio (10.53): quién es quién, sin horas */
+.pl-res{display:flex;gap:14px 24px;align-items:stretch;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 18px;margin-bottom:14px}
+.pl-res-t{flex:1 1 480px;min-width:0} .pl-res-t h3{margin:0 0 10px;font-size:17px}
+.pl-hoyres{flex:0 1 300px;display:flex;flex-wrap:wrap;align-content:center;gap:8px 14px;padding:12px 14px;border-radius:var(--radius);background:var(--surface-2);font-size:13.5px}
+.pl-hoyres>b{flex-basis:100%;font-size:13px;color:var(--gris);font-weight:600} .pl-hoyres span{display:flex;align-items:center;gap:6px} .pl-hoyres i{font-style:normal;font-weight:700} .pl-hoyres small{flex-basis:100%;color:var(--gris);font-size:12px}
+.pl-quien{display:flex;align-items:center;gap:10px} .pl-quien>span:last-child{display:flex;flex-direction:column;min-width:0} .pl-quien .sub{display:flex;gap:4px;align-items:center}
+.pl-av{flex:none;display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:color-mix(in srgb, var(--cc) 14%, var(--surface));color:var(--cc);font-size:12px;font-weight:700;letter-spacing:.02em}
+.pl-hoy{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.pl-hoy.ok{background:var(--surface-2);color:var(--gris)} .pl-hoy.baja{background:var(--mal-suave);color:var(--mal)} .pl-hoy.vac{background:var(--ok-suave);color:var(--ok)} .pl-hoy.ina{background:var(--aviso-suave);color:var(--aviso)}
+.pl-hoyres .pl-hoy{min-width:26px;text-align:center}
+table.pl-dir td{vertical-align:middle}
+.tm .l1 .pl-av{width:28px;height:28px;font-size:11px;margin-right:2px} .tm .l1 .pl-av+b{flex:1;text-align:left}
+@media (max-width:640px){ .pl-res{padding:14px} .pl-hoyres{flex:1 1 100%} .pl-res .vr-l{flex:1 1 calc(50% - 8px)} }
+
 /* elegir producto y departamento */
 .migas{margin:0 0 4px;font-size:13px;color:var(--gris)} .migas .enlace{font-size:13px} .migas b{color:var(--text);font-weight:600}
 .elecs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;max-width:1100px}
@@ -1506,9 +1520,15 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.52.0';
+const APP_VERSION = '10.53.0';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
+  '10.53.0': [
+    { titulo:'Personal es ahora la lista de quién es quién', donde:'Personal',
+      texto:'Personal enseña a cada persona con sus iniciales, su contrato, la jornada pactada, su grupo (y si es supervisor), sus días de vacaciones y cómo está hoy: en activo, de baja, de vacaciones o inactivo. Arriba, una barra con cuántos hay de cada contrato (pulsa uno para ver solo a esos) y cuántos están hoy de baja o de vacaciones.' },
+    { titulo:'Las horas, solo en Jornada', donde:'Personal y Jornada',
+      texto:'Las horas hechas, las que quedan y la jornada anual ya no salen en Personal: están en Jornada, que es donde se sigue cómo va cada uno. Así las dos pantallas no se repiten.' },
+  ],
   '10.52.0': [
     { titulo:'Puntos tiene su propio apartado', donde:'Lateral › Puntos',
       texto:'Los puntos de vacaciones ya no están dentro de Vacaciones: tienen su apartado en el menú, debajo de Vacaciones. Ahí ves los puntos de cada uno, el orden en que elige el año siguiente y el botón «Festivos, puentes y referencia». Vacaciones se queda con Resumen, Cuadrante y Por trabajador.' },
@@ -2423,7 +2443,7 @@ function contarCifras(){
 function vPersonal(){
   const todosT = plantilla(), todos = todosT.filter(enOrg);
   const cab = `<div class="portada m-personal anim"><h2><span class="pict">${ICO.personal}</span>Personal</h2>
-    <p>Los trabajadores con su contrato, su jornada y las horas que llevan.</p></div>`;
+    <p>Quién es quién: su contrato, la jornada pactada, su grupo y cómo está hoy. Las horas que llevan, en Jornada.</p></div>`;
   if(!todosT.length) return cab + `<div class="tarjeta vacio anim" style="--i:1"><h3>Todavía no hay nadie</h3><p>Añade a los trabajadores uno a uno o pega la lista desde tu Excel.</p>
     <div class="fila" style="justify-content:center"><button class="btn primario" onclick="abrirFicha()">${ICO.mas} Añadir trabajador</button><button class="btn" onclick="abrirPegar()">${ICO.pegar} Añadir desde Excel</button></div></div>`;
   const cuenta = c => todos.filter(t=>t.contrato===c).length;
@@ -2434,32 +2454,37 @@ function vPersonal(){
     .sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
   const avisos = t => faltaJornada(t) ? '<span class="aviso">Falta la jornada</span>' : faltaActividad(t) ? `<span class="aviso">Sin actividad en ${S.anio}</span>` : '';
   const avisoFD = t => t.contrato==='discontinuo' && diasInactivo(t) < MIN_INACTIVO ? `<div><span class="aviso">Para ${diasInactivo(t)} días: mínimo ${MIN_INACTIVO}</span></div>` : '';
+  const varias = new Set(todos.map(orgClave)).size > 1, hoy = hoyIso();
+  const ini = t => (t.nom||'').trim() && (t.ape||'').trim() ? t.nom.trim()[0] + t.ape.trim()[0] : (t.nombre||'?').replace(',', ' ').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('');
+  const jorTxt = t => conBanda(t) ? `${sinGarantia(t)?'Sin garantía':`${nh(mesesFD(t))} meses`} · ${bandaPct()}` : `${semanaEf(t)==null?'—':nh(semanaEf(t))+' h/sem'} · ${pctEf(t)==null?'—':nh(pctEf(t))+' %'}`;
+  /* cómo está hoy: de baja, parado (fijo discontinuo), de vacaciones o en activo */
+  const hoyDe = t => { const c = diaDe(t, hoy);
+    return c==='B' ? '<span class="pl-hoy baja">De baja</span>' : c==='INA' ? '<span class="pl-hoy ina">Inactivo</span>' : COD_VAC.has(c||'') ? '<span class="pl-hoy vac">De vacaciones</span>' : '<span class="pl-hoy ok">En activo</span>'; };
+  const grupoTd = t => `${t.grupo ? esc(t.grupo) : '<span class="muted">Sin grupo</span>'}${esSup(t)?' <span class="sup-p">Sup.</span>':''}`;
   const filas = ts.map(t=>{ const c = CONTRATOS[t.contrato];
     return `<tr onclick="abrirFicha('${t.id}')">
-      <td><div class="nombre">${esc(t.nombre)}</div>${t.num||t.negocio||t.depto?`<div class="sub">${negocioChip(t)}${t.depto?` ${esc(t.depto)}`:''}${t.num?`${t.negocio||t.depto?' · ':''}Nº ${esc(t.num)}`:''}</div>`:''}</td>
+      <td><div class="pl-quien"><span class="pl-av" style="--cc:${c.color}">${esc(ini(t).toUpperCase())}</span><span><span class="nombre">${esc(t.nombre)}</span>${t.num||varias?`<span class="sub">${t.num?`Nº ${esc(t.num)}`:''}${varias?`${t.num?' · ':''}${negocioChip(t)}${t.depto?` ${esc(t.depto)}`:''}`:''}</span>`:''}</span></div></td>
       <td><span class="chip ${t.contrato}">${c.nombre}</span>${sinGarantia(t)?' <span class="chip singar">Sin garantía</span>':''}${t.reducido?' <span class="chip reducida">Reducida</span>':''}${t.concretado?` <span class="chip concretada">${esc(horarioTxt(t))}</span>`:''}</td>
-      <td class="num">${conBanda(t)?bandaSemana():semanaEf(t)==null?'—':nh(semanaEf(t))+' h'}${t.reducido&&semanaDe(t)!=null?`<div class="sub">de ${nh(semanaDe(t))} h</div>`:''}</td>
-      <td class="num">${conBanda(t)?bandaPct():pctEf(t)==null?'—':nh(pctEf(t))+' %'}</td>
-      <td class="num">${t.contrato==='discontinuo'?`${diasActividad(t)} días${ceseTxt(t)?`<div class="sub">${ceseTxt(t)}</div>`:''}${avisoFD(t)}`:'<span class="muted">Todo el año</span>'}</td>
-      <td class="num">${avisos(t) || (conBanda(t) ? `<span class="anual">${entre(rangoDe(t).min, rangoDe(t).max)}</span><div class="sub">${sinGarantia(t)?'sin jornada garantizada':`${nh(mesesFD(t))} meses`}${diasBaja(t)?` · ${diasBaja(t)} días de baja`:''}</div>`
-        : `<span class="anual">${nh(computoDe(t))} h</span>${diasBaja(t)?`<div class="sub">de ${nh(anualDe(t))} h · ${diasBaja(t)} días de baja</div>`:''}`)}</td>
-      <td class="num">${horasCelda(t)}</td>
-      <td class="num">${quedanCelda(t)}</td></tr>`; }).join('');
-  const tarjetas = ts.map(t=>`<button class="tm" onclick="abrirFicha('${t.id}')"><div class="l1"><b>${esc(t.nombre)}</b><span class="chip ${t.contrato}">${CONTRATOS[t.contrato].corto}</span></div>${t.negocio||t.depto?`<div class="l0">${negocioChip(t)}${t.depto?` ${esc(t.depto)}`:''}</div>`:''}
-      <div class="l2"><span>${conBanda(t)?(sinGarantia(t)?'Sin garantía · ':`${nh(mesesFD(t))} meses · `)+bandaPct():`${semanaEf(t)==null?'—':nh(semanaEf(t))+' h/sem'} · ${pctEf(t)==null?'—':nh(pctEf(t))+' %'}`}${t.reducido?' · reducida':''}${t.concretado?' · '+esc(horarioTxt(t)):''}</span>${avisos(t) || `<b>${conBanda(t)?entre(rangoDe(t).min, rangoDe(t).max):nh(computoDe(t))+' h'}</b>`}</div>
-      ${faltaJornada(t)||faltaActividad(t) ? '' : `<div class="l3"><span>Hechas <b>${nh(hechasDe(t))} h</b></span><span>${quedanCelda(t, true)}</span></div>${barra(t)}`}</button>`).join('');
-    return cab + `<div class="resumen anim" style="--i:1">
-      <div class="cifra"><b>${todos.length}</b><span>trabajadores${[todos.filter(t=>t.reducido).length && `${todos.filter(t=>t.reducido).length} con reducción`, todos.filter(t=>t.concretado).length && `${todos.filter(t=>t.concretado).length} con horario concretado`].filter(Boolean).map(x=>', '+x).join('')}</span></div>
-      <div class="cifra" style="--cc:var(--c-completo)"><b>${cuenta('completo')}</b><span>tiempo completo</span></div>
-      <div class="cifra" style="--cc:var(--c-parcial)"><b>${cuenta('parcial')}</b><span>tiempo parcial</span></div>
-      <div class="cifra" style="--cc:var(--c-disc)"><b>${cuenta('discontinuo')}</b><span>fijos discontinuos</span></div>
-      <div class="cifra" style="--cc:var(--senal)"><b>${nh(total)} h</b><span>jornada anual en ${S.anio}${nSinG?`, sin contar ${nSinG===1?'1 que va':`${nSinG} que van`} por banda`:''}${totalHechas?`, ${nh(totalHechas)} h hechas`:''}</span></div>
-    </div>
+      <td>${avisos(t) || `${jorTxt(t)}${t.reducido&&semanaDe(t)!=null?`<div class="sub">de ${nh(semanaDe(t))} h</div>`:''}${t.contrato==='discontinuo'?`<div class="sub">${ceseTxt(t)}</div>${avisoFD(t)}`:''}`}</td>
+      <td>${grupoTd(t)}</td>
+      <td class="num">${vacDe(t)} días</td>
+      <td>${hoyDe(t)}</td></tr>`; }).join('');
+  const tarjetas = ts.map(t=>`<button class="tm" onclick="abrirFicha('${t.id}')"><div class="l1"><span class="pl-av" style="--cc:${CONTRATOS[t.contrato].color}">${esc(ini(t).toUpperCase())}</span><b>${esc(t.nombre)}</b><span class="chip ${t.contrato}">${CONTRATOS[t.contrato].corto}</span></div>
+      <div class="l2"><span>${avisos(t) || jorTxt(t)}${t.reducido?' · reducida':''}</span>${hoyDe(t)}</div>
+      <div class="l3"><span>${grupoTd(t)}</span><span>${vacDe(t)} días de vacaciones</span></div></button>`).join('');
+  const nSup = todos.filter(esSup).length, nBaja = todos.filter(t=>diaDe(t, hoy)==='B').length, nIna = todos.filter(t=>diaDe(t, hoy)==='INA').length, nVac = todos.filter(t=>COD_VAC.has(diaDe(t, hoy)||'')).length, nSinGr = todos.filter(t=>!t.grupo).length;
+  const CT = [['completo','Tiempo completo'],['parcial','Tiempo parcial'],['discontinuo','Fijos discontinuos']];
+  const resumenPl = `<section class="pl-res anim" style="--i:1"><div class="pl-res-t"><h3>${todos.length} persona${todos.length===1?'':'s'}</h3>
+      <div class="vr-barra">${CT.filter(([k])=>cuenta(k)).map(([k])=>`<i style="flex:${cuenta(k)};background:${CONTRATOS[k].color}"></i>`).join('')}</div>
+      <div class="vr-ley">${CT.map(([k,tx])=>`<button class="vr-l${fsel('filtro').length===1&&fpasa('filtro',k)?' on':''}${cuenta(k)?'':' cero'}" onclick="UI.filtro=fsel('filtro').length===1&&fpasa('filtro','${k}')?[]:['${k}'];pintar()"><i style="background:${CONTRATOS[k].color}"></i><b>${cuenta(k)}</b><span>${tx}</span></button>`).join('')}</div></div>
+    <div class="pl-hoyres"><b>Hoy</b><span><i class="pl-hoy baja">${nBaja}</i> de baja</span><span><i class="pl-hoy vac">${nVac}</i> de vacaciones</span>${nIna?`<span><i class="pl-hoy ina">${nIna}</i> inactivos</span>`:''}
+      <small>${nSup} supervisor${nSup===1?'':'es'}${nSinGr?` · ${nSinGr} sin grupo`:''}${todos.filter(t=>t.reducido).length?` · ${todos.filter(t=>t.reducido).length} con reducción`:''}</small></div></section>`;
+    return cab + resumenPl + `
     ${todos.filter(sinSeparar).length ? `<div class="banda anim" style="--i:2"><span><b>${todos.filter(sinSeparar).length} trabajador${todos.filter(sinSeparar).length===1?'':'es'}</b> tienen el nombre y los apellidos juntos.</span><button class="btn" onclick="abrirSeparar()">Separarlos</button></div>` : ''}
     <div class="tarjeta anim" style="--i:2">
       <div class="barra-herr">
         <input class="buscar" type="search" placeholder="Buscar por nombre o número" value="${esc(UI.buscar)}" aria-label="Buscar" oninput="UI.buscar=this.value;clearTimeout(window._b);window._b=setTimeout(()=>{pintar();const i=document.querySelector('.buscar');i.focus();i.setSelectionRange(i.value.length,i.value.length)},200)">
-        <div class="anio" title="Año de la jornada anual"><button onclick="cambiarAnio(-1)" aria-label="Año anterior">‹</button><b>${S.anio}</b><button onclick="cambiarAnio(1)" aria-label="Año siguiente">›</button></div>
+        <div class="anio" title="Año"><button onclick="cambiarAnio(-1)" aria-label="Año anterior">‹</button><b>${S.anio}</b><button onclick="cambiarAnio(1)" aria-label="Año siguiente">›</button></div>
         <span class="esp"></span>
         <button class="btn" onclick="abrirImportar()">${ICO.subir} Importar turnos</button>
         <button class="btn" onclick="abrirBajas()">${ICO.subir} Importar bajas</button>
@@ -2469,7 +2494,7 @@ function vPersonal(){
       ${UI.soloInc ? `<div class="banda solo-inc"><span>Solo las <b>${ts.length} fichas sin jornada completa</b>. Pulsa cada una para completarla.</span><button class="btn" onclick="UI.soloInc=false;pintar()">Ver todos</button></div>` : ''}
       ${(()=>{ const n = contador(todosT, { filtro:(t,v)=>t.contrato===v, fProd:(t,v)=>t.negocio===v, fDep:(t,v)=>t.depto===v });
         return barraFiltros([filtroGrupo('Contrato','filtro',OPS_CONTRATO(),n('filtro')), filtroGrupo('Producto','fProd',OPS_PROD(),n('fProd')), filtroGrupo('Departamento','fDep',OPS_DEP(),n('fDep'))], ['filtro','fProd','fDep'], ts.length, todosT.length); })()}
-      ${ts.length ? `<div class="tabla-escritorio"><table class="plantilla"><thead><tr><th>Trabajador</th><th>Contrato</th><th class="num">Horas a la semana</th><th class="num">Porcentaje</th><th class="num">Actividad</th><th class="num">Jornada anual ${S.anio}</th><th class="num">Hechas</th><th class="num">Quedan</th></tr></thead><tbody>${filas}</tbody></table></div>
+      ${ts.length ? `<div class="tabla-escritorio"><table class="plantilla pl-dir"><thead><tr><th>Trabajador</th><th>Contrato</th><th>Jornada pactada</th><th>Grupo</th><th class="num">Vacaciones</th><th>Hoy</th></tr></thead><tbody>${filas}</tbody></table></div>
         <div class="tarjetas-movil">${tarjetas}</div>` : '<p class="muted" style="margin:10px 0">Nadie coincide con la búsqueda o los filtros.</p>'}
     </div>`;
 }
