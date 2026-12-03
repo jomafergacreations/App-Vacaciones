@@ -1,7 +1,7 @@
 {
-  "version": "10.51.0",
+  "version": "10.52.0",
   "fecha": "2026-12-03",
   "novedades": [
-    "Resumen de vacaciones más sencillo, con gráfico por meses"
+    "Puntos tiene su propio apartado en el menú"
   ]
 }
