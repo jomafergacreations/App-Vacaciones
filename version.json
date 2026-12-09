@@ -1,7 +1,7 @@
 {
-  "version": "10.55.0",
-  "fecha": "2026-12-03",
+  "version": "10.56.0",
+  "fecha": "2026-12-09",
   "novedades": [
-    "La pantalla de inicio es ahora la lista de tareas pendientes"
+    "Excel de días disponibles para un fijo discontinuo"
   ]
 }
