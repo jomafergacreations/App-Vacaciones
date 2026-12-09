@@ -1,7 +1,7 @@
 {
-  "version": "10.56.0",
+  "version": "10.56.1",
   "fecha": "2026-12-09",
   "novedades": [
-    "Excel de días disponibles para un fijo discontinuo"
+    "Excel de días disponibles más claro, para mandarlo al trabajador"
   ]
 }

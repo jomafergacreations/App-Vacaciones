@@ -981,7 +981,7 @@ table.pl-dir td{vertical-align:middle}
 .dlg.dispo{width:min(640px,100%)}
 .dispo-campos{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin:14px 0 8px} .dispo-campos label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--gris)} .dispo-campos select{width:100%}
 .dispo-regla{margin:6px 0 10px;font-size:13.5px}
-.dispo-cifras{display:flex;flex-wrap:wrap;gap:8px} .dispo-cifras span{padding:6px 10px;border-radius:var(--radius);background:var(--surface-2);font-size:13px} .dispo-cifras b{font-size:16px;margin-right:4px}
+.dispo-correo{margin-top:12px} .dispo-correo>summary{cursor:pointer;color:var(--primary);font-size:13.5px;padding:4px 0} .dispo-correo textarea{width:100%;margin:8px 0;font:inherit;font-size:13px;resize:vertical} .dispo-cifras{display:flex;flex-wrap:wrap;gap:8px} .dispo-cifras span{padding:6px 10px;border-radius:var(--radius);background:var(--surface-2);font-size:13px} .dispo-cifras b{font-size:16px;margin-right:4px}
 .dispo-cifras .ok{background:var(--ok-suave);color:var(--ok)} .dispo-cifras .mal{background:var(--mal-suave);color:var(--mal)} .dispo-cifras .ina{background:var(--surface-2)}
 @media (max-width:640px){ .dispo-campos{grid-template-columns:1fr 1fr} .dispo-campos label:first-child{grid-column:1/-1} }
 /* elegir producto y departamento */
@@ -1546,9 +1546,13 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.56.0';
+const APP_VERSION = '10.56.1';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
+  '10.56.1': [
+    { titulo:'Excel de días disponibles, listo para mandar', donde:'Vacaciones › Por trabajador › Días disponibles',
+      texto:'El Excel es ahora un calendario de pared: los 12 meses, de lunes a domingo, con el número de cada día en su color (verde puede, rojo no, gris inactividad, verde oscuro sus vacaciones; en blanco los días que no trabaja). Debajo, la lista de periodos en los que puede coger vacaciones. Ya no lleva los nombres de sus compañeros ni la leyenda: en la ventana tienes un texto para el correo con la leyenda y el botón «Copiar el texto».' },
+  ],
   '10.56.0': [
     { titulo:'Excel de días disponibles para un fijo discontinuo', donde:'Vacaciones › Por trabajador › Días disponibles',
       texto:'En la ficha de vacaciones de un fijo discontinuo, el botón «Días disponibles» descarga un Excel con su calendario del año en el grupo que elijas y como agente o supervisor. Los días que puede coger salen en verde y los que no en rojo, porque ya hay alguien de su mismo puesto de vacaciones en ese grupo. Su inactividad sale en gris y sus vacaciones ya puestas con «H». Una segunda hoja, «Por qué no», dice quién ocupa cada tramo en rojo.' },
@@ -4033,7 +4037,7 @@ function pintarDispo(){
   $('#capa').innerHTML = `<div class="fondo quieto" onclick="if(event.target===this){DISPO=null;vaciarCapa()}"><div class="dlg dispo" role="dialog" aria-modal="true" aria-labelledby="dTit">
     <div class="dlg-cab"><h2 id="dTit">Días disponibles en Excel</h2><button class="cerrar" onclick="DISPO=null;vaciarCapa()" aria-label="Cerrar">×</button></div>
     <div class="dlg-cuerpo">
-      <p class="muted" style="margin:0">Un Excel con el calendario del año: en <b style="color:var(--ok)">verde</b> los días de trabajo que puede coger, en <b style="color:var(--mal)">rojo</b> los que no (ya hay alguien de su puesto en el grupo) y en <b>gris</b> su inactividad.</p>
+      <p class="muted" style="margin:0">Un Excel para mandárselo al trabajador: su calendario del año, mes a mes, con los días que puede coger en <b style="color:var(--ok)">verde</b>, los que no en <b style="color:var(--mal)">rojo</b> y su inactividad en <b>gris</b>, y debajo la lista de periodos libres. No lleva los nombres de sus compañeros.</p>
       <div class="dispo-campos">
         <label>Trabajador<select onchange="DISPO.id=this.value;const t=S.trabajadores.find(x=>x.id===this.value);DISPO.sup=esSup(t);if(t.grupo)DISPO.g=t.grupo;pintarDispo()">${fds.map(x=>`<option value="${x.id}"${x.id===t.id?' selected':''}>${esc(x.nombre)}${x.contrato==='discontinuo'?' (FD)':''}</option>`).join('')}</select></label>
         <label>En el grupo<select onchange="DISPO.g=this.value;pintarDispo()">${gs.map(g=>`<option${g===DISPO.g?' selected':''}>${esc(g)}</option>`).join('') || '<option value="">Sin grupos</option>'}</select></label>
@@ -4043,6 +4047,7 @@ function pintarDispo(){
       <p class="dispo-regla">${DISPO.sup ? 'Como <b>supervisor</b> no puede coger los días en que ya hay otro supervisor del grupo de vacaciones.' : 'Como <b>agente</b> no puede coger los días en que ya hay otro agente del grupo de vacaciones.'} Coincidir con alguien del otro puesto sí se puede.</p>
       ${d.sinRot ? `<div class="banda"><span>${esc(t.nombre)} no tiene rotación de ${DISPO.y}: se toman todos los días como de trabajo.</span></div>` : ''}
       <div class="dispo-cifras"><span class="ok"><b>${d.n.puede}</b> días que puede coger</span><span class="mal"><b>${d.n.no}</b> que no</span><span class="ina"><b>${d.n.ina}</b> de inactividad</span>${d.n.h?`<span><b>${d.n.h}</b> ya de vacaciones</span>`:''}</div>
+      <details class="dispo-correo"><summary>Texto para el correo</summary><textarea id="dispoTxt" rows="12" readonly>${esc(textoDispo())}</textarea><button class="btn" onclick="copiarDispo()">Copiar el texto</button></details>
     </div>
     <div class="dlg-pie"><button class="btn" onclick="DISPO=null;vaciarCapa()">Cancelar</button><button class="btn primario" onclick="descargarDispo()" ${DISPO.g?'':'disabled'}>${ICO.bajar||''} Descargar Excel</button></div></div></div>`;
 }
@@ -4084,26 +4089,27 @@ const xesc = v => String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/
 const colL = n => { let s = ''; n++; while(n){ const m = (n-1)%26; s = String.fromCharCode(65+m) + s; n = Math.floor((n-1)/26); } return s; };
 /* hoja: filas = [[{v, s}]], ancho de columnas, celdas combinadas */
 function hojaXml(filas, anchos, uniones=[]){
-  const row = (cs, r) => `<row r="${r+1}">${cs.map((c, i)=>{ if(c==null) return ''; const ref = colL(i)+(r+1), s = c.s ? ` s="${c.s}"` : '';
+  const row = (cs, r) => `<row r="${r+1}"${cs.h?` ht="${cs.h}" customHeight="1"`:''}>${cs.map((c, i)=>{ if(c==null) return ''; const ref = colL(i)+(r+1), s = c.s ? ` s="${c.s}"` : '';
     return c.v==null || c.v==='' ? `<c r="${ref}"${s}/>` : typeof c.v==='number' ? `<c r="${ref}"${s}><v>${c.v}</v></c>` : `<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${xesc(c.v)}</t></is></c>`; }).join('')}</row>`;
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" showGridLines="0"/></sheetViews><cols>${anchos.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${filas.map(row).join('')}</sheetData>${uniones.length?`<mergeCells count="${uniones.length}">${uniones.map(u=>`<mergeCell ref="${u}"/>`).join('')}</mergeCells>`:''}<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`;
 }
 const XLSX_ESTILOS = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
-<fonts count="6"><font><sz val="10"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font><font><b/><sz val="10"/><name val="Calibri"/></font><font><sz val="10"/><color rgb="FF9C0006"/><name val="Calibri"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><sz val="10"/><color rgb="FF006100"/><name val="Calibri"/></font></fonts>
-<fills count="8"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE9EFF8"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFC7CE"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFBFBFBF"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFC6EFCE"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1E7F4C"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF2F2F2"/></patternFill></fill></fills>
-<borders count="2"><border/><border><left style="thin"><color rgb="FFD0D0D0"/></left><right style="thin"><color rgb="FFD0D0D0"/></right><top style="thin"><color rgb="FFD0D0D0"/></top><bottom style="thin"><color rgb="FFD0D0D0"/></bottom></border></borders>
+<fonts count="10"><font><sz val="10"/><name val="Calibri"/></font><font><b/><sz val="16"/><color rgb="FF14233F"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="10"/><color rgb="FF9C0006"/><name val="Calibri"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="10"/><color rgb="FF006100"/><name val="Calibri"/></font><font><sz val="9"/><color rgb="FF808080"/><name val="Calibri"/></font><font><b/><sz val="12"/><color rgb="FF14233F"/><name val="Calibri"/></font><font><sz val="10"/><color rgb="FFB0B0B0"/><name val="Calibri"/></font><font><sz val="11"/><color rgb="FF595959"/><name val="Calibri"/></font></fonts>
+<fills count="7"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE9EFF8"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFC7CE"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD9D9D9"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFC6EFCE"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1E7F4C"/></patternFill></fill></fills>
+<borders count="2"><border/><border><left style="thin"><color rgb="FFFFFFFF"/></left><right style="thin"><color rgb="FFFFFFFF"/></right><top style="thin"><color rgb="FFFFFFFF"/></top><bottom style="thin"><color rgb="FFFFFFFF"/></bottom></border></borders>
 <cellStyleXfs count="1"><xf/></cellStyleXfs>
-<cellXfs count="11"><xf/>
-<xf fontId="1" applyFont="1"/>
-<xf fontId="2" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
-<xf borderId="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
-<xf fontId="3" fillId="3" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
-<xf fillId="4" borderId="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<cellXfs count="12"><xf/>
+<xf fontId="1" applyFont="1" applyAlignment="1"><alignment vertical="center"/></xf>
+<xf fontId="9" applyFont="1" applyAlignment="1"><alignment vertical="center"/></xf>
+<xf fontId="7" fillId="2" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf fontId="6" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
 <xf fontId="5" fillId="5" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf fontId="3" fillId="3" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf fontId="9" fillId="4" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
 <xf fontId="4" fillId="6" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
-<xf fillId="7" applyFill="1"/>
-<xf fontId="2" applyFont="1"/>
-<xf applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf>
+<xf fontId="8" borderId="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf fontId="2" applyFont="1" applyAlignment="1"><alignment vertical="center"/></xf>
+<xf fontId="0" applyAlignment="1"><alignment vertical="center"/></xf>
 </cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
 function xlsxLibro(hojas){
   const ws = hojas.map((h,i)=>`<sheet name="${xesc(h.nombre)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('');
@@ -4116,36 +4122,57 @@ function xlsxLibro(hojas){
     ...hojas.map((h,i)=>[`xl/worksheets/sheet${i+1}.xml`, h.xml])
   ]);
 }
+/* periodos que puede coger: días «puede» seguidos (los días que no son de trabajo no cortan) */
+function tramosDispo(dias, y){
+  const out = []; let cur = null;
+  diasDelAnio(y).forEach(d=>{ const e = dias[d].e;
+    if(e==='puede'){ if(cur){ cur.hasta = d; cur.n++; } else { cur = { desde:d, hasta:d, n:1 }; out.push(cur); } }
+    else if(e!=='libre') cur = null; });
+  return out;
+}
+const fLargo = d => { const x = new Date(d+'T12:00:00'); return `${x.getDate()} de ${MESES_L[x.getMonth()].toLowerCase()}`; };
+/* el texto de la leyenda para pegar en el correo */
+function textoDispo(){
+  const { t, n } = calcDispo(), y = DISPO.y, puesto = DISPO.sup ? 'supervisor' : 'agente';
+  return `Hola,\n\nTe adjunto el calendario de ${y} con los días en los que puedes coger vacaciones en el ${DISPO.g}.\n\nCómo leerlo:\n· Verde: días de trabajo que puedes coger (${n.puede} en total).\n· Rojo: días que no puedes coger, porque ya hay otro ${puesto} del grupo de vacaciones.\n· Gris: tu periodo de inactividad.\n· Verde oscuro: vacaciones que ya tienes puestas.\n· En blanco: días que no trabajas (descansos y festivos).\n\nAl final del archivo tienes la lista de periodos libres. Dime qué días eliges.\n\nUn saludo.`;
+}
+async function copiarDispo(){
+  try { await navigator.clipboard.writeText(textoDispo()); toast('Texto copiado: pégalo en el correo'); }
+  catch(e){ const a = $('#dispoTxt'); a.select(); document.execCommand('copy'); toast('Texto copiado'); }
+}
+/* el Excel para el trabajador: 12 calendarios de mes (3 por fila), sin nombres de compañeros */
 async function descargarDispo(){
-  const { t, dias, n } = calcDispo(), y = DISPO.y, g = DISPO.g, puesto = DISPO.sup ? 'supervisor' : 'agente';
-  const ESt = { puede:6, no:4, ina:5, h:7, libre:3 };
-  const filas = [
-    [{ v:`Días de vacaciones disponibles · ${t.nombre}`, s:1 }],
-    [{ v:`${orgClaveTxt(orgClave(t))} · ${g} · como ${puesto} · ${y}` }],
-    [{ v: DISPO.sup ? 'No puede coger los días en que ya hay otro supervisor del grupo de vacaciones.' : 'No puede coger los días en que ya hay otro agente del grupo de vacaciones.' }],
-    [],
-    [{ v:'Mes', s:2 }, ...Array.from({length:31},(_,i)=>({ v:i+1, s:2 }))]
-  ];
-  MESES_L.forEach((nm, m)=>{ const dn = new Date(Date.UTC(y, m+1, 0)).getUTCDate();
-    filas.push([{ v:nm, s:9 }, ...Array.from({length:31},(_,i)=>{ if(i>=dn) return { v:'', s:8 };
-      const d = `${y}-${String(m+1).padStart(2,'0')}-${String(i+1).padStart(2,'0')}`, x = dias[d];
-      return { v: x.e==='h' ? 'H' : x.e==='ina' || x.e==='no' ? '' : x.c, s: ESt[x.e] }; })]); });
-  filas.push([], [{ v:'Leyenda', s:9 }],
-    [{ v:'', s:6 }, { v:`Puede cogerlo (${n.puede} días)` }], [{ v:'', s:4 }, { v:`No puede: ya hay otro ${puesto} del grupo de vacaciones (${n.no} días)` }],
-    [{ v:'', s:5 }, { v:`Su periodo de inactividad (${n.ina} días)` }], [{ v:'H', s:7 }, { v:`Ya tiene vacaciones (${n.h} días)` }],
-    [{ v:'R', s:3 }, { v:'No es día de trabajo (descanso, festivo…)' }]);
-  const hoja1 = hojaXml(filas, [12, ...Array(31).fill(4.2)], ['A1:AF1','A2:AF2','A3:AF3', ...[0,1,2,3,4].map(i=>`B${filas.length-4+i}:AF${filas.length-4+i}`)]);
-  /* hoja 2: los tramos que no puede coger y quién los ocupa */
-  const tr = []; let cur = null;
-  diasDelAnio(y).forEach(d=>{ const x = dias[d];
-    if(x.e==='no'){ const q = x.quien.map(p=>p.nombre).sort().join(', ');
-      if(cur && cur.q===q && cur.hasta===sumaDias(d,-1)) cur.hasta = d; else { cur = { desde:d, hasta:d, q }; tr.push(cur); } }
-    else if(x.e!=='libre') cur = null; });
-  const filas2 = [[{ v:`Días que no puede coger · ${t.nombre}`, s:1 }], [], [{ v:'Desde', s:2 }, { v:'Hasta', s:2 }, { v:'De vacaciones', s:2 }],
-    ...tr.map(p=>[{ v:fmt(p.desde), s:3 }, { v:fmt(p.hasta), s:3 }, { v:p.q, s:10 }])];
-  if(!tr.length) filas2.push([{ v:'Ninguno: puede coger cualquier día de trabajo.' }]);
-  const blob = xlsxLibro([{ nombre:'Calendario', xml: hoja1 }, { nombre:'Por qué no', xml: hojaXml(filas2, [16, 16, 60]) }]);
-  const nombre = `dias-disponibles_${normNombre(t.nombre).replace(/\s+/g,'-')}_${g.replace(/\s+/g,'-')}_${y}.xlsx`;
+  const { t, dias, n } = calcDispo(), y = DISPO.y, g = DISPO.g;
+  const ES = { puede:5, no:6, ina:7, h:8, libre:9 };
+  const filas = [], uniones = [], vacia = () => [];
+  const r = (cs, h) => { cs.h = h; filas.push(cs); return filas.length; };
+  r([{ v:`Tus vacaciones de ${y}`, s:1 }], 28); uniones.push('A1:W1');
+  r([{ v:`${t.nombre} · ${g}`, s:2 }], 18); uniones.push('A2:W2');
+  r([{ v:`Puedes coger ${n.puede} días de los que trabajas. Los días en verde son los que puedes elegir.`, s:2 }], 18); uniones.push('A3:W3');
+  r(vacia(), 10);
+  for(let fila=0; fila<4; fila++){
+    const m0 = fila*3, base = filas.length; /* filas: título, días de la semana, 6 semanas, separación */
+    const bloque = Array.from({length:8}, ()=>[]);
+    for(let k=0; k<3; k++){
+      const m = m0+k, c0 = k*8, p = `${y}-${String(m+1).padStart(2,'0')}-01`, dn = new Date(Date.UTC(y, m+1, 0)).getUTCDate(), ini = diaSem(p);
+      bloque[0][c0] = { v:MESES_L[m], s:3 }; for(let j=1;j<7;j++) bloque[0][c0+j] = { v:'', s:3 };
+      uniones.push(`${colL(c0)}${base+1}:${colL(c0+6)}${base+1}`);
+      ['L','M','X','J','V','S','D'].forEach((w,j)=>bloque[1][c0+j] = { v:w, s:4 });
+      for(let i=0; i<dn; i++){ const pos = ini+i, sem = Math.floor(pos/7), dsem = pos%7, d = sumaDias(p, i);
+        bloque[2+sem][c0+dsem] = { v:i+1, s:ES[dias[d].e] }; }
+    }
+    bloque.forEach((cs, i)=>{ const out = Array.from({length:23}, (_,j)=>cs[j] || null); r(out, i===0 ? 22 : i===1 ? 16 : 22); });
+    r(vacia(), 10);
+  }
+  /* periodos libres */
+  const tr = tramosDispo(dias, y);
+  r([{ v:'Periodos en los que puedes coger vacaciones', s:10 }], 22); uniones.push(`A${filas.length}:W${filas.length}`);
+  if(!tr.length) r([{ v:'Ninguno este año.', s:11 }], 18);
+  tr.forEach(p=>{ r([{ v: p.desde===p.hasta ? `El ${fLargo(p.desde)}` : `Del ${fLargo(p.desde)} al ${fLargo(p.hasta)}`, s:11 }, ...Array(10).fill(null), { v:`${p.n} día${p.n===1?'':'s'} de trabajo`, s:2 }], 18);
+    uniones.push(`A${filas.length}:K${filas.length}`, `L${filas.length}:W${filas.length}`); });
+  const anchos = Array.from({length:23}, (_,j)=> j%8===7 ? 2 : 4.6);
+  const blob = xlsxLibro([{ nombre:`Vacaciones ${y}`, xml: hojaXml(filas, anchos, uniones) }]);
+  const nombre = `vacaciones-${y}_${normNombre(t.nombre).replace(/\s+/g,'-')}.xlsx`;
   const archivo = new File([blob], nombre, { type: blob.type });
   if(matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files:[archivo] })){
     try { await navigator.share({ files:[archivo], title: nombre }); return; } catch(e){ if(e.name==='AbortError') return; }
