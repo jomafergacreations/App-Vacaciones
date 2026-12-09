@@ -1,7 +1,5 @@
 {
-  "version": "10.56.1",
+  "version": "10.56.2",
   "fecha": "2026-12-09",
-  "novedades": [
-    "Excel de días disponibles más claro, para mandarlo al trabajador"
-  ]
+  "novedades": "El Excel de días disponibles vuelve a la cuadrícula de meses y días, y enseña la rotación del trabajador."
 }
