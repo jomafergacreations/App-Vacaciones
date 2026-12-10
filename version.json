@@ -1,5 +1,5 @@
 {
-  "version": "10.56.2",
-  "fecha": "2026-12-09",
-  "novedades": "El Excel de días disponibles vuelve a la cuadrícula de meses y días, y enseña la rotación del trabajador."
+  "version": "10.57.0",
+  "fecha": "2026-12-10",
+  "novedades": "Días disponibles: cupo de 1 agente y 1 supervisor en todo el departamento."
 }

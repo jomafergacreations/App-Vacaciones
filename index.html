@@ -1546,11 +1546,12 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.56.2';
+const APP_VERSION = '10.57.0';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
-  '10.56.2': [
-    { titulo:'El Excel de días disponibles, en cuadrícula y con la rotación', donde:'Vacaciones › Por trabajador › Días disponibles', texto:'Vuelve al formato de un mes por fila y un día por columna, más limpio: encima de cada día va su letra de la semana, y en las casillas sale su rotación (R descanso, F festivo, X, AJ, PR…) donde toque, además de las vacaciones ya puestas. A la derecha de cada mes, cuántos días puede coger. Todo cabe en una hoja y los periodos libres van en la segunda. El texto para el correo explica las letras.' }
+  '10.57.0': [
+    { titulo:'Días disponibles: cupo de todo el departamento', donde:'Vacaciones › Por trabajador › Días disponibles', texto:'Ahora el Excel cuenta a todo el departamento, sea cual sea el grupo: a la vez puede haber como mucho 1 agente y 1 supervisor de vacaciones. Un agente puede coincidir con un supervisor, pero el día se bloquea si ya hay otro agente, o un supervisor y un agente. Con «Cuenta a: Un grupo» se puede seguir mirando solo un grupo.' },
+    { titulo:'Comprueba quién es supervisor', donde:'Días disponibles', texto:'El diálogo dice cuántos agentes y supervisores cuenta. Los supervisores son los marcados en Cupos › Grupos y personas: si falta alguno, contará como agente.' }
   ],
   '10.56.1': [
     { titulo:'Excel de días disponibles, listo para mandar', donde:'Vacaciones › Por trabajador › Días disponibles',
@@ -4031,7 +4032,7 @@ function vacDepartamento(ts, y){
 let DISPO = null;
 function abrirDispo(id){
   const t0 = S.trabajadores.find(x=>x.id===id); if(!t0) return;
-  DISPO = { id, g: t0.grupo || gruposDe(orgClave(t0))[0] || '', sup: esSup(t0), y: S.anio };
+  DISPO = { id, g: t0.grupo || gruposDe(orgClave(t0))[0] || '', sup: esSup(t0), y: S.anio, amb: 'dep' };
   pintarDispo();
 }
 function pintarDispo(){
@@ -4043,21 +4044,25 @@ function pintarDispo(){
       <p class="muted" style="margin:0">Un Excel para mandárselo al trabajador: su calendario del año, mes a mes, con los días que puede coger en <b style="color:var(--ok)">verde</b>, los que no en <b style="color:var(--mal)">rojo</b> y su inactividad en <b>gris</b>, y debajo la lista de periodos libres. No lleva los nombres de sus compañeros.</p>
       <div class="dispo-campos">
         <label>Trabajador<select onchange="DISPO.id=this.value;const t=S.trabajadores.find(x=>x.id===this.value);DISPO.sup=esSup(t);if(t.grupo)DISPO.g=t.grupo;pintarDispo()">${fds.map(x=>`<option value="${x.id}"${x.id===t.id?' selected':''}>${esc(x.nombre)}${x.contrato==='discontinuo'?' (FD)':''}</option>`).join('')}</select></label>
-        <label>En el grupo<select onchange="DISPO.g=this.value;pintarDispo()">${gs.map(g=>`<option${g===DISPO.g?' selected':''}>${esc(g)}</option>`).join('') || '<option value="">Sin grupos</option>'}</select></label>
+        <label>Cuenta a<select onchange="DISPO.amb=this.value;pintarDispo()"><option value="dep"${DISPO.amb==='dep'?' selected':''}>Departamento</option><option value="grp"${DISPO.amb==='grp'?' selected':''}>Un grupo</option></select></label>
+        ${DISPO.amb==='grp' ? `<label>Grupo<select onchange="DISPO.g=this.value;pintarDispo()">${gs.map(g=>`<option${g===DISPO.g?' selected':''}>${esc(g)}</option>`).join('') || '<option value="">Sin grupos</option>'}</select></label>` : ''}
         <label>Como<select onchange="DISPO.sup=this.value==='sup';pintarDispo()"><option value="ag"${!DISPO.sup?' selected':''}>Agente</option><option value="sup"${DISPO.sup?' selected':''}>Supervisor</option></select></label>
         <label>Año<select onchange="DISPO.y=Number(this.value);pintarDispo()">${[S.anio-1,S.anio,S.anio+1].map(a=>`<option${a===DISPO.y?' selected':''}>${a}</option>`).join('')}</select></label>
       </div>
-      <p class="dispo-regla">${DISPO.sup ? 'Como <b>supervisor</b> no puede coger los días en que ya hay otro supervisor del grupo de vacaciones.' : 'Como <b>agente</b> no puede coger los días en que ya hay otro agente del grupo de vacaciones.'} Coincidir con alguien del otro puesto sí se puede.</p>
+      <p class="dispo-regla">A la vez, como mucho <b>1 agente y 1 supervisor</b> de vacaciones en ${ambDispo()}. Como <b>${DISPO.sup?'supervisor':'agente'}</b>, ${esc(t.nombre.split(',').pop().trim() || t.nombre)} puede coincidir con un ${DISPO.sup?'agente':'supervisor'}, pero no con otro ${DISPO.sup?'supervisor':'agente'} ni con dos ${DISPO.sup?'agentes':'supervisores'}.</p>
+      <p class="muted" style="margin:0;font-size:13px">Cuenta a ${d.nAg} agente${d.nAg===1?'':'s'} y ${d.nSup} supervisor${d.nSup===1?'':'es'} (además de él o ella). Los supervisores son los marcados como tal en Cupos › Grupos y personas: ${d.nSup ? 'revisa que estén todos.' : '<b style="color:var(--mal)">no hay ninguno marcado</b>, así que todos cuentan como agentes.'}</p>
       ${d.sinRot ? `<div class="banda"><span>${esc(t.nombre)} no tiene rotación de ${DISPO.y}: se toman todos los días como de trabajo.</span></div>` : ''}
       <div class="dispo-cifras"><span class="ok"><b>${d.n.puede}</b> días que puede coger</span><span class="mal"><b>${d.n.no}</b> que no</span><span class="ina"><b>${d.n.ina}</b> de inactividad</span>${d.n.h?`<span><b>${d.n.h}</b> ya de vacaciones</span>`:''}</div>
       <details class="dispo-correo"><summary>Texto para el correo</summary><textarea id="dispoTxt" rows="12" readonly>${esc(textoDispo())}</textarea><button class="btn" onclick="copiarDispo()">Copiar el texto</button></details>
     </div>
-    <div class="dlg-pie"><button class="btn" onclick="DISPO=null;vaciarCapa()">Cancelar</button><button class="btn primario" onclick="descargarDispo()" ${DISPO.g?'':'disabled'}>${ICO.bajar||''} Descargar Excel</button></div></div></div>`;
+    <div class="dlg-pie"><button class="btn" onclick="DISPO=null;vaciarCapa()">Cancelar</button><button class="btn primario" onclick="descargarDispo()" ${DISPO.amb==='dep'||DISPO.g?'':'disabled'}>${ICO.bajar||''} Descargar Excel</button></div></div></div>`;
 }
 /* día a día: 'ina' | 'h' | 'puede' | 'no' | 'libre' (no es día de trabajo) + quién lo impide */
 function calcDispo(){
   const t = S.trabajadores.find(x=>x.id===DISPO.id), y = DISPO.y, k = orgClave(t), g = DISPO.g, sup = DISPO.sup;
-  const otros = S.trabajadores.filter(x=>x.id!==t.id && orgClave(x)===k && x.grupo===g && esSup(x)===sup);
+  /* a la vez, como mucho 1 agente y 1 supervisor (en todo el departamento o en el grupo elegido) */
+  const todos = S.trabajadores.filter(x=>x.id!==t.id && orgClave(x)===k && (DISPO.amb==='dep' || x.grupo===g));
+  const mismo = todos.filter(x=>esSup(x)===sup), otro = todos.filter(x=>esSup(x)!==sup);
   const sinRot = !tieneRot(t, y), dias = {}, n = { puede:0, no:0, ina:0, h:0 };
   diasDelAnio(y).forEach(d=>{
     const c = diaDe(t, d) || '';
@@ -4065,13 +4070,15 @@ function calcDispo(){
     if(c==='INA'){ e = 'ina'; n.ina++; }
     else if(COD_VAC.has(c)){ e = 'h'; n.h++; }
     else if(c==='T' || c==='' || c==='?' || sinRot){
-      quien = otros.filter(x=>COD_VAC.has(diaDe(x, d)||''));
+      const vm = mismo.filter(x=>COD_VAC.has(diaDe(x, d)||'')), vo = otro.filter(x=>COD_VAC.has(diaDe(x, d)||''));
+      quien = vm.length || vo.length>=2 ? [...vm, ...vo] : [];
       e = quien.length ? 'no' : 'puede'; n[e]++;
     } else e = 'libre';
     dias[d] = { e, c: c==='T'||c==='?' ? '' : c, quien };
   });
-  return { t, dias, n, sinRot };
+  return { t, dias, n, sinRot, nSup: todos.filter(esSup).length, nAg: todos.filter(x=>!esSup(x)).length };
 }
+const ambDispo = () => DISPO.amb==='dep' ? 'todo el departamento' : `el ${DISPO.g}`;
 /* ---- escribir un .xlsx sin librerías ---- */
 const CRC_T = (()=>{ const t = new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = c&1 ? 0xEDB88320^(c>>>1) : c>>>1; t[n]=c>>>0; } return t; })();
 const crc32 = b => { let c = 0xFFFFFFFF; for(let i=0;i<b.length;i++) c = CRC_T[(c^b[i])&0xFF]^(c>>>8); return (c^0xFFFFFFFF)>>>0; };
@@ -4145,7 +4152,7 @@ function textoDispo(){
   const { n, dias } = calcDispo(), y = DISPO.y, puesto = DISPO.sup ? 'supervisor' : 'agente';
   const cods = [...new Set(Object.values(dias).filter(x=>x.e==='libre' && x.c).map(x=>x.c))].sort();
   const letras = cods.map(c=>`${c} = ${(COD_NOMBRE[c] || DIA_EST[c]?.nombre || c).toLowerCase()}`).join(', ');
-  return `Hola,\n\nTe adjunto el calendario de ${y} con los días en los que puedes coger vacaciones en el ${DISPO.g}. Cada fila es un mes y cada columna, un día.\n\nCómo leerlo:\n· Verde: días de trabajo que puedes coger (${n.puede} en total).\n· Rojo: días que no puedes coger, porque ya hay otro ${puesto} del grupo de vacaciones.\n· Gris: tu periodo de inactividad.\n· Verde oscuro con H: vacaciones que ya tienes puestas.\n${letras ? `· En blanco con letra: tu rotación (${letras}).\n` : ''}\nA la derecha de cada mes tienes cuántos días puedes coger ese mes, y al final, la lista de periodos libres. Dime qué días eliges.\n\nUn saludo.`;
+  return `Hola,\n\nTe adjunto el calendario de ${y} con los días en los que puedes coger vacaciones. Cada fila es un mes y cada columna, un día.\n\nCómo leerlo:\n· Verde: días de trabajo que puedes coger (${n.puede} en total).\n· Rojo: días que no puedes coger, porque ya hay otro ${puesto} de vacaciones, o ya hay dos ${DISPO.sup?'agentes':'supervisores'} (a la vez puede haber como mucho un agente y un supervisor${DISPO.amb==='dep'?' en todo el departamento':` en el ${DISPO.g}`}).\n· Gris: tu periodo de inactividad.\n· Verde oscuro con H: vacaciones que ya tienes puestas.\n${letras ? `· En blanco con letra: tu rotación (${letras}).\n` : ''}\nA la derecha de cada mes tienes cuántos días puedes coger ese mes, y al final, la lista de periodos libres. Dime qué días eliges.\n\nUn saludo.`;
 }
 async function copiarDispo(){
   try { await navigator.clipboard.writeText(textoDispo()); toast('Texto copiado: pégalo en el correo'); }
@@ -4160,7 +4167,7 @@ async function descargarDispo(){
   const r = (cs, h) => { const out = Array.from({length:NC}, (_,j)=>cs[j] || null); out.h = h; filas.push(out); return filas.length; };
   const ancho = (i, txt, s, h) => { const f = r({0:{ v:txt, s }}, h); uniones.push(`A${f}:${ULT}${f}`); return f; };
   ancho(0, `Tus vacaciones de ${y}`, 1, 24);
-  ancho(0, `${t.nombre} · ${g}`, 2, 18);
+  ancho(0, DISPO.amb==='grp' ? `${t.nombre} · ${g}` : t.nombre, 2, 18);
   ancho(0, `Puedes coger ${n.puede} días de los que trabajas: son los que están en verde.${n.h ? ` Ya tienes ${n.h} de vacaciones puestos.` : ''}`, 2, 18);
   r({}, 4);
   const cab = { 0:{ v:'', s:12 }, 33:{ v:'Puedes', s:13 } };
