@@ -1,0 +1,115 @@
+"""Prueba de humo de Control Planning: hay que pasarla ANTES de publicar cada versión.
+
+Abre la app con datos inventados (nunca datos reales: este repositorio es público),
+recorre todas las pantallas y diálogos, elige días y pone vacaciones en escritorio y móvil,
+y falla si aparece cualquier error de JavaScript.
+
+Uso:  python3 pruebas/humo.py [ruta/a/index.html]
+Necesita Playwright para Python y Chrome (/usr/bin/google-chrome) o el Chromium de Playwright.
+"""
+import json, os, random, sys, datetime
+from playwright.sync_api import sync_playwright
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+INDEX = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(RAIZ, 'index.html'))
+Y = datetime.date.today().year + (1 if datetime.date.today().month >= 10 else 0)
+random.seed(7)
+
+def rotacion(y, fd=False):
+    n = (datetime.date(y, 12, 31) - datetime.date(y, 1, 1)).days + 1
+    cod = []
+    for i in range(n):
+        d = datetime.date(y, 1, 1) + datetime.timedelta(days=i)
+        r = random.random()
+        cod.append('R' if d.weekday() >= 5 else 'F' if r < .02 else 'H' if r < .08 else 'X' if r < .09 else '')
+    return ','.join(cod)
+
+def datos():
+    ts = []
+    nombres = ['ALBA', 'BRUNO', 'CARLA', 'DIEGO', 'ELENA', 'FABIO', 'GLORIA', 'HUGO', 'IRIS', 'JAIME', 'LUCIA', 'MARIO']
+    for i, nom in enumerate(nombres):
+        fd = i in (2, 7)
+        t = {'id': f'p{i}', 'nom': nom, 'ape': f'PRUEBA {chr(65+i)}', 'negocio': 'gh', 'depto': 'Pasaje',
+             'contrato': 'discontinuo' if fd else ['completo', 'parcial'][i % 2],
+             'modo': 'pct', 'valor': 100 if i % 2 == 0 else 60, 'grupo': f'Grupo {1 + i % 3}',
+             'rol': 'sup' if i in (0, 5, 9) else '', 'rot': {str(Y): rotacion(Y, fd)},
+             'horas': {}, 'bajas': [{'desde': f'{Y}-02-03', 'hasta': f'{Y}-02-10'}] if i == 4 else []}
+        if fd:
+            t['cese'] = [{'desde': f'{Y}-01-01', 'hasta': f'{Y}-03-15'}, {'desde': f'{Y}-11-01', 'hasta': f'{Y}-12-14'}]
+        ts.append(t)
+    lunes = datetime.date(Y, 1, 4) - datetime.timedelta(days=datetime.date(Y, 1, 4).weekday())
+    for s in range(8):
+        for t in ts:
+            t['horas'][str(lunes + datetime.timedelta(weeks=s))] = 30 + random.randint(0, 10)
+    return {'trabajadores': ts, 'anio': Y,
+            'cupos': {'gh|Pasaje': {'anios': {str(Y): {'dep': {'max': None, 'ag': 1, 'sup': 1, 'tramos': [{'desde': f'{Y}-07-01', 'hasta': f'{Y}-08-31', 'max': None, 'ag': 2, 'sup': 1}]},
+                                                     'grupos': {'Grupo 1': {'max': 1, 'sup': None, 'tramos': []}}}}}}}
+
+PASOS = [
+    "ir('inicio')", "ir('personal')", "UI.perTab='alta';pintar()", "UI.perTab='bajas';pintar()", "UI.perTab='plan';pintar()",
+    "ir('jornada')", "abrirJornada('p1')", "vaciarCapa()",
+    "ir('vacaciones')", "UI.vacTab='res';pintar()", "UI.vacTab='dep';UI.vacZoom='mes';pintar()", "UI.vacZoom='tri';pintar()", "UI.vacZoom='anio';pintar()",
+    "UI.vacTab='trab';UI.vacTrab='p2';pintar()", "ir('puntos')",
+    "abrirFicha('p1')", "vaciarCapa()", "abrirFicha('p2')", "vaciarCapa()", "abrirFicha()", "vaciarCapa()",
+    "abrirCupos()", "cupAnio(1)", "cupAnio(-1)", "cupAmbito&&cupAmbito('Grupo 1')", "vaciarCapa()",
+    "abrirPuntos()", "vaciarCapa()", "abrirDispo('p2')", "DISPO.amb='grp';pintarDispo()", "vaciarCapa()",
+    "abrirDesprogs('p1')", "vaciarCapa()", "abrirCopias()", "vaciarCapa()", "abrirRotaciones()", "vaciarCapa()",
+    "abrirImportar()", "vaciarCapa()", "abrirBajas()", "vaciarCapa()", "abrirPegar()", "vaciarCapa()",
+    "abrirSeparar()", "vaciarCapa()", "abrirNovedades()", "vaciarCapa()", "abrirSync()", "vaciarCapa()",
+    "abrirCtxMenu&&abrirCtxMenu()", "cerrarCtxMenu&&cerrarCtxMenu()", "cambiarTema()", "cambiarTema()", "cambiarTema()",
+]
+
+def elegir_y_poner(pg, t, vista):
+    """Arrastra sobre tres días de trabajo de t, comprueba que sale el menú y pone vacaciones."""
+    dd = pg.evaluate(f"(()=>{{const t=S.trabajadores.find(x=>x.id==='{t}');return diasDelAnio({Y}).filter(d=>admiteVac(t,d)).slice(60,63)}})()")
+    m = int(dd[0][5:7]) - 1
+    pg.evaluate(f"S.anio={Y};UI.vacTab='{vista}';UI.vacTrab='{t}';UI.vacZoom='mes';UI.vacMes={m};ir('vacaciones')")
+    pg.wait_for_timeout(300)
+    a = pg.locator(f'[data-t="{t}"][data-d="{dd[0]}"]').first; b = pg.locator(f'[data-t="{t}"][data-d="{dd[-1]}"]').first
+    a.scroll_into_view_if_needed(); b1 = a.bounding_box(); b2 = b.bounding_box()
+    pg.mouse.move(b1['x'] + 4, b1['y'] + 4); pg.mouse.down(); pg.mouse.move(b2['x'] + 4, b2['y'] + 4, steps=4); pg.mouse.up()
+    pg.wait_for_timeout(250)
+    if not pg.evaluate("!!document.getElementById('menuDia') && !document.getElementById('menuDia').hidden"):
+        return f'no sale el menú del día ({vista}, {t})'
+    antes = pg.evaluate(f"vacEnRot(S.trabajadores.find(x=>x.id==='{t}'),{Y})")
+    pg.evaluate("aplicarDia('H')"); pg.wait_for_timeout(200)
+    despues = pg.evaluate(f"vacEnRot(S.trabajadores.find(x=>x.id==='{t}'),{Y})")
+    if despues <= antes:
+        return f'no se ponen las vacaciones ({vista}, {t}: {antes} → {despues})'
+    pg.keyboard.press('Control+z'); pg.wait_for_timeout(150)
+    return None
+
+def main():
+    fallos = []
+    with sync_playwright() as p:
+        chrome = '/usr/bin/google-chrome'
+        b = p.chromium.launch(executable_path=chrome) if os.path.exists(chrome) else p.chromium.launch()
+        for ancho in (1536, 390):
+            pg = b.new_page(viewport={'width': ancho, 'height': 900})
+            errores = []
+            pg.on('pageerror', lambda e: errores.append(str(e)))
+            pg.on('dialog', lambda d: d.accept())
+            pg.add_init_script("localStorage.setItem('control-planning-v10', %s);localStorage.setItem('control-planning-v10-ctx','{\"negocio\":\"gh\",\"depto\":\"Pasaje\"}')" % json.dumps(json.dumps(datos())))
+            pg.goto('file://' + INDEX); pg.wait_for_timeout(600)
+            for paso in PASOS:
+                n = len(errores)
+                try:
+                    pg.evaluate(paso); pg.wait_for_timeout(120)
+                except Exception as e:
+                    errores.append(f'{e}'.split('\n')[0])
+                if len(errores) > n:
+                    fallos.append(f'[{ancho}px] {paso}: {errores[-1]}')
+            if ancho > 1000:
+                for vista in ('trab', 'dep'):
+                    for t in ('p1', 'p2', 'p0'):
+                        n = len(errores)
+                        r = elegir_y_poner(pg, t, vista)
+                        if r: fallos.append(f'[{ancho}px] {r}')
+                        if len(errores) > n: fallos.append(f'[{ancho}px] menú del día {vista} {t}: {errores[-1]}')
+            pg.close()
+    if fallos:
+        print('FALLA la prueba de humo:'); [print(' -', f) for f in fallos]; sys.exit(1)
+    print(f'Prueba de humo superada: {len(PASOS)} pasos × 2 anchos y vacaciones puestas en 6 casos, sin errores.')
+
+if __name__ == '__main__':
+    main()

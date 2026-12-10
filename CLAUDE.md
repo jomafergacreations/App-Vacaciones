@@ -14,6 +14,8 @@ En el mismo commit:
 2. Añadir en `NOVEDADES` una entrada con la nueva versión y sus puntos `{ titulo, donde, texto }`. En español, claro y desde su punto de vista. No hay recorrido al actualizar: solo se enseñan las de la versión actual, todas juntas, en el botón «Novedades» de la barra (`abrirNovedades`; punto amarillo con `puntoNovedades` hasta que se abre, guarda `S.versionVista`). Nunca acumular versiones anteriores ni volver a un recorrido con «Siguiente».
 3. Poner la misma versión en `version.json`, con un resumen corto en `novedades`. La app abierta lo consulta cada minuto y bloquea la pantalla hasta que se actualice; el aviso solo lleva el botón «Actualizar ahora» (no enseña la lista).
 
+4. ANTES de publicar, pasar `python3 pruebas/humo.py` (prueba de humo con datos inventados: recorre todas las pantallas y diálogos en escritorio y móvil, elige días y pone vacaciones en Cuadrante y Por trabajador, y falla con cualquier error de JavaScript). Si falla, no se publica. Si un cambio toca algo que la prueba no recorre, añadirlo a `PASOS` o a `elegir_y_poner` en el mismo commit. El usuario lo pidió tras la 10.59.0, que rompió el menú para poner vacaciones (una `y` sin definir al pasar los cupos a ir por año): arreglar algo no puede romper otra cosa. En la prueba nunca datos reales: el repositorio es público.
+
 Si `version.json` lleva una versión mayor que la de `index.html`, la app entra en bucle de actualización: subirlas siempre juntas.
 
 ## Estructura actual
