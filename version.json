@@ -1,5 +1,5 @@
 {
-  "version": "10.57.0",
+  "version": "10.58.0",
   "fecha": "2026-12-10",
-  "novedades": "Días disponibles: cupo de 1 agente y 1 supervisor en todo el departamento."
+  "novedades": "Cupo del departamento por puesto: agentes y supervisores a la vez, sea del grupo que sea."
 }
