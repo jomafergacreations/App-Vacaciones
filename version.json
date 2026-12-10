@@ -1,5 +1,5 @@
 {
-  "version": "10.59.0",
+  "version": "10.59.1",
   "fecha": "2026-12-10",
-  "novedades": "Los cupos de vacaciones van por año: cada año tiene los suyos."
+  "novedades": "Arreglado: vuelve a salir el menú para poner vacaciones."
 }

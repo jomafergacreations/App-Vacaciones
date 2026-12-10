@@ -1547,12 +1547,11 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.59.0';
+const APP_VERSION = '10.59.1';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
-  '10.59.0': [
-    { titulo:'Cada año tiene sus cupos', donde:'Vacaciones › Cupos', texto:'Los cupos ya no valen para siempre: arriba de «Cupos» eliges el año con las flechas y pones los de ese año (departamento, grupos y fechas). Lo que tenías se ha quedado en el año en que estás trabajando. Un año sin cupos no avisa de nada; para empezar uno nuevo, «Copiar los de 2027» y cambias lo que sea distinto. Quién está en cada grupo y quién es supervisor sigue siendo lo mismo para todos los años.' },
-    { titulo:'El Excel de días disponibles usa el cupo del año', donde:'Vacaciones › Por trabajador › Días disponibles', texto:'Con «Cuenta a: Departamento» toma los agentes y supervisores a la vez que hayas puesto en el cupo de ese año, también en sus fechas. Si ese año no tiene cupo por puestos, usa 1 agente y 1 supervisor.' }
+  '10.59.1': [
+    { titulo:'Vuelve a salir el menú para poner vacaciones', donde:'Vacaciones › Cuadrante y Por trabajador', texto:'En la 10.59.0, al elegir días con los cupos puestos, el menú para poner vacaciones no salía. Ya está arreglado: elige los días y sale el menú como siempre, con los avisos de cupo.' }
   ],
   '10.56.1': [
     { titulo:'Excel de días disponibles, listo para mandar', donde:'Vacaciones › Por trabajador › Días disponibles',
@@ -4390,7 +4389,7 @@ function abrirMenuDia(){
         return `<div class="mdia-desp mdia-desp-mod"><b>Desprogramación</b>: esta vacación venía del ${fCorto(m.de)}.<span><button type="button" class="btn" onclick="cambiarDesprog('${t.id}',${yy},${kk})">Cambiar el día</button><button type="button" class="btn" onclick="cerrarMenuDia();quitarDesprog('${t.id}',${yy},${kk})">Deshacer</button></span></div>`; })()
       : a===b && COD_VAC.has(codigoDia(t, a)||'') ? `<button type="button" class="mdia-desp" onclick="empezarDesprog()"><b>Desprogramar</b>: pasar este día de vacaciones a otra fecha <small>${desprogDe(t, Number(a.slice(0,4))).length} de ${DESPROG} usadas</small></button>` : ''}
     <div class="mdia-ops">${OPS_DIA.map(([k,txt,cls],i)=>`<button type="button" class="${i<2?'grande':''}" onclick="aplicarDia('${k}')"${k==='H'&&!trab?' disabled title="Ningún día de trabajo en lo elegido"':''}><i class="${cls}">${k==='-H'?'—':k==='T'?'':k}</i>${txt}${k==='H'&&trab<n?` <small>${trab ? `${trab} día${trab===1?'':'s'}` : 'no se puede'}</small>`:''}</button>`).join('')}</div>
-    ${(()=>{ if(!hayCupos(orgClave(t), y)) return ''; const ma = ds.map(d=>[d, admiteVac(t, d, codigoDia(t, d)) || COD_VAC.has(codigoDia(t, d)||'') ? motivosCupo(t, d) : []]).filter(([,m])=>m.length);
+    ${(()=>{ if(!hayCupos(orgClave(t), anioD(a))) return ''; const ma = ds.map(d=>[d, admiteVac(t, d, codigoDia(t, d)) || COD_VAC.has(codigoDia(t, d)||'') ? motivosCupo(t, d) : []]).filter(([,m])=>m.length);
       return ma.length ? `<div class="mdia-tope"><b>Cupo:</b> ${ma.length===1 ? `el ${fCorto(ma[0][0])}` : `${ma.length} de estos días`} no cumple${ma.length===1?'':'n'} el cupo.<ul>${ma.slice(0,3).map(([d,m])=>`<li>${fCorto(d)}: ${esc(m.join('; '))}</li>`).join('')}${ma.length>3?`<li>y ${ma.length-3} más</li>`:''}</ul></div>` : ''; })()}
     <p class="mdia-pie">Lleva <b>${h} de ${vacDe(t)}</b> días de vacaciones${h<vacDe(t)?` (le faltan ${vacDe(t)-h})`:h>vacDe(t)?` (${h-vacDe(t)} de más)`:''}. Las vacaciones solo van en días de trabajo: ni descansos, ni festivos${t.contrato==='discontinuo'?', ni inactividad':''}. ${SEL.tactil?'Toca':'Pincha'} otro día suyo para alargar${SEL.tactil?'':', o arrastra'}.</p>`;
   const nuevo = !m.parentNode; if(nuevo) document.body.appendChild(m);
