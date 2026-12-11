@@ -49,7 +49,7 @@ PASOS = [
     "ir('inicio')", "ir('personal')", "UI.perTab='alta';pintar()", "UI.perTab='bajas';pintar()", "UI.perTab='plan';pintar()",
     "ir('jornada')", "abrirJornada('p1')", "vaciarCapa()",
     "ir('vacaciones')", "UI.vacTab='res';pintar()", "UI.vacTab='dep';UI.vacZoom='mes';pintar()", "UI.vacZoom='tri';pintar()", "UI.vacZoom='anio';pintar()",
-    "UI.vacTab='trab';UI.vacTrab='p2';pintar()", "ir('puntos')",
+    "UI.vacTab='trab';UI.vacTrab='p2';pintar()", "if(!document.querySelector('.vd.cupo-si') || !document.querySelector('.vd.cupo-no')) throw new Error('Por trabajador: faltan los colores de cupo')", "UI.vacTab='dep';UI.vacZoom='mes';UI.vacMes=6;pintar();if(!document.querySelector('td.cupo-si')) throw new Error('Cuadrante: faltan los colores de cupo')", "ir('puntos')",
     "abrirFicha('p1')", "vaciarCapa()", "abrirFicha('p2')", "vaciarCapa()", "abrirFicha()", "vaciarCapa()",
     "abrirCupos()", "cupAnio(1)", "cupAnio(-1)", "cupAmbito&&cupAmbito('Grupo 1')", "vaciarCapa()",
     "abrirPuntos()", "vaciarCapa()", "abrirDispo('p2')", "DISPO.solo=true;pintarDispo()", "DISPO.solo=false;pintarDispo()", "DISPO.amb='grp';pintarDispo()", "vaciarCapa()",
