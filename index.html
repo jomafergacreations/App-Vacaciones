@@ -979,7 +979,28 @@ table.pl-dir td{vertical-align:middle}
 .tp-ok{display:flex;flex-direction:column;align-items:center;gap:6px;padding:40px 20px;max-width:980px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);color:var(--ok);text-align:center}
 .tp-ok svg{width:42px;height:42px} .tp-ok b{font-size:18px;color:var(--text)} .tp-ok span{color:var(--gris);font-size:14px}
 @media (max-width:640px){ .tp{flex-wrap:wrap;padding:12px 14px} .tp .btn{width:100%} }
-.dlg.dispo{width:min(640px,100%)}
+.dlg.dispo{width:min(1180px,100%)}
+/* la hoja para hacer captura y mandar al trabajador: siempre en claro, como un papel */
+.dh-scroll{overflow-x:auto;margin-top:14px;border-radius:10px}
+.dh{background:#fff;color:#1B2230;border:1px solid #DDE3EC;border-radius:10px;padding:18px 20px 16px;width:max-content;min-width:100%;box-sizing:border-box;font-feature-settings:"tnum";color-scheme:light}
+.dh-cab{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:12px}
+.dh-cab h3{margin:0;font-size:20px;font-weight:700;color:#14233F} .dh-cab p{margin:2px 0 0;font-size:13.5px;color:#4A5568} .dh-cab .dh-n{font-size:13.5px;color:#4A5568;text-align:right} .dh-cab .dh-n b{display:block;font-size:24px;color:#0F6B3A;line-height:1.1}
+.dh table{border-collapse:separate;border-spacing:2px;font-size:12px}
+.dh th{font-weight:600;color:#14233F} .dh thead th{font-size:11px;color:#5B6678;font-weight:600;padding:0 0 2px}
+.dh th.dh-mes{text-align:left;padding-right:8px;font-size:12.5px;white-space:nowrap}
+.dh td{width:25px;height:32px;padding:0;text-align:center;vertical-align:middle;border-radius:4px;position:relative}
+.dh td i{position:absolute;top:2px;left:0;right:0;font-style:normal;font-size:8.5px;line-height:1;color:inherit;opacity:.6} .dh td i.fin{font-weight:700;opacity:.85}
+.dh td b{display:block;padding-top:9px;font-size:11.5px;font-weight:700}
+.dh .p{background:#C6EFCE;color:#0F5A2E} .dh .n{background:#FFC7CE;color:#9C0006} .dh .a{background:repeating-linear-gradient(135deg,#D9D9D9 0 4px,#E6E6E6 4px 8px);color:#555}
+.dh .h{background:#1E7F4C;color:#fff} .dh .l{background:#fff;color:#404040;box-shadow:inset 0 0 0 1px #D5DAE1} .dh .x{background:transparent}
+.dh td.dh-c{width:auto;padding-left:8px;font-weight:700;font-size:13px;color:#0F6B3A;text-align:left} .dh td.dh-c.cero{color:#A0A7B2;font-weight:500}
+.dh-ley{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:12.5px;color:#2D3748} .dh-ley span{display:inline-flex;align-items:center;gap:6px} .dh-ley em{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:4px;font-style:normal;font-size:10px;font-weight:700}
+.dh-per{margin-top:12px;padding-top:10px;border-top:1px solid #E3E8EF;font-size:13px;color:#2D3748} .dh-per h4{margin:0 0 6px;font-size:13.5px;color:#14233F} .dh-per ul{margin:0;padding:0;list-style:none;columns:3;column-gap:24px} .dh-per li{padding:2px 0;break-inside:avoid} .dh-per li span{color:#6B7585}
+.dispo-cap{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--gris)}
+.dlg.dispo.solo .dlg-cuerpo>*:not(.dh-scroll){display:none} .dlg.dispo.solo .dlg-cab,.dlg.dispo.solo .dlg-pie{display:none} .dlg.dispo.solo{width:max-content;max-width:100%} .dlg.dispo.solo .dh-scroll{margin:0} .dlg.dispo.solo .dlg-cuerpo{padding:0}
+.dispo-volver{position:fixed;top:14px;left:14px;z-index:5}
+@media (max-width:640px){ .dispo-volver{left:50%;transform:translateX(-50%)} .fondo:has(.dlg.dispo.solo){align-items:center;justify-content:center} .dlg.dispo.solo{border-radius:10px;animation:none} }
+@media (max-width:640px){ .dh-per ul{columns:1} }
 .dispo-campos{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin:14px 0 8px} .dispo-campos label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--gris)} .dispo-campos select{width:100%}
 .dispo-regla{margin:6px 0 10px;font-size:13.5px}
 .dispo-correo{margin-top:12px} .dispo-correo>summary{cursor:pointer;color:var(--primary);font-size:13.5px;padding:4px 0} .dispo-correo textarea{width:100%;margin:8px 0;font:inherit;font-size:13px;resize:vertical} .dispo-cifras{display:flex;flex-wrap:wrap;gap:8px} .dispo-cifras span{padding:6px 10px;border-radius:var(--radius);background:var(--surface-2);font-size:13px} .dispo-cifras b{font-size:16px;margin-right:4px}
@@ -1547,11 +1568,11 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.59.1';
+const APP_VERSION = '10.60.0';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
-  '10.59.1': [
-    { titulo:'Vuelve a salir el menú para poner vacaciones', donde:'Vacaciones › Cuadrante y Por trabajador', texto:'En la 10.59.0, al elegir días con los cupos puestos, el menú para poner vacaciones no salía. Ya está arreglado: elige los días y sale el menú como siempre, con los avisos de cupo.' }
+  '10.60.0': [
+    { titulo:'Días disponibles, en la propia app y sin Excel', donde:'Vacaciones › Por trabajador › Días disponibles', texto:'Ya no se descarga un Excel: el calendario del trabajador sale en el propio diálogo, listo para hacerle una captura y mandárselo. Lleva un mes por fila y un día por columna, con su rotación (R, F, X…), los días que puede coger en verde, los que no en rojo, su inactividad en gris, sus vacaciones ya puestas, la leyenda y los periodos libres. «Solo la hoja» deja en pantalla solo el calendario, sin nada alrededor, para que la captura salga limpia; «Volver» te devuelve al diálogo.' }
   ],
   '10.56.1': [
     { titulo:'Excel de días disponibles, listo para mandar', donde:'Vacaciones › Por trabajador › Días disponibles',
@@ -4085,10 +4106,10 @@ function abrirDispo(id){
 function pintarDispo(){
   const t = S.trabajadores.find(x=>x.id===DISPO.id), k = orgClave(t), gs = gruposDe(k), d = calcDispo();
   const fds = S.trabajadores.filter(x=>orgClave(x)===k).sort((a,b)=>(a.contrato!=='discontinuo')-(b.contrato!=='discontinuo') || a.nombre.localeCompare(b.nombre,'es'));
-  $('#capa').innerHTML = `<div class="fondo quieto" onclick="if(event.target===this){DISPO=null;vaciarCapa()}"><div class="dlg dispo" role="dialog" aria-modal="true" aria-labelledby="dTit">
-    <div class="dlg-cab"><h2 id="dTit">Días disponibles en Excel</h2><button class="cerrar" onclick="DISPO=null;vaciarCapa()" aria-label="Cerrar">×</button></div>
+  $('#capa').innerHTML = `<div class="fondo quieto" onclick="if(event.target===this){DISPO=null;vaciarCapa()}">${DISPO.solo ? '<button class="btn dispo-volver" onclick="DISPO.solo=false;pintarDispo()">Volver</button>' : ''}<div class="dlg dispo${DISPO.solo?' solo':''}" role="dialog" aria-modal="true" aria-labelledby="dTit">
+    <div class="dlg-cab"><h2 id="dTit">Días disponibles</h2><button class="cerrar" onclick="DISPO=null;vaciarCapa()" aria-label="Cerrar">×</button></div>
     <div class="dlg-cuerpo">
-      <p class="muted" style="margin:0">Un Excel para mandárselo al trabajador: su calendario del año, mes a mes, con los días que puede coger en <b style="color:var(--ok)">verde</b>, los que no en <b style="color:var(--mal)">rojo</b> y su inactividad en <b>gris</b>, y debajo la lista de periodos libres. No lleva los nombres de sus compañeros.</p>
+      <p class="muted" style="margin:0">Su calendario del año para mandárselo: hazle una captura a la hoja de abajo. Lleva su rotación, los días que puede coger en <b style="color:var(--ok)">verde</b>, los que no en <b style="color:var(--mal)">rojo</b>, su inactividad en <b>gris</b>, la leyenda y los periodos libres. No lleva los nombres de sus compañeros.</p>
       <div class="dispo-campos">
         <label>Trabajador<select onchange="DISPO.id=this.value;const t=S.trabajadores.find(x=>x.id===this.value);DISPO.sup=esSup(t);if(t.grupo)DISPO.g=t.grupo;pintarDispo()">${fds.map(x=>`<option value="${x.id}"${x.id===t.id?' selected':''}>${esc(x.nombre)}${x.contrato==='discontinuo'?' (FD)':''}</option>`).join('')}</select></label>
         <label>Cuenta a<select onchange="DISPO.amb=this.value;pintarDispo()"><option value="dep"${DISPO.amb==='dep'?' selected':''}>Departamento</option><option value="grp"${DISPO.amb==='grp'?' selected':''}>Un grupo</option></select></label>
@@ -4104,9 +4125,14 @@ function pintarDispo(){
       <p class="muted" style="margin:0;font-size:13px">Cuenta a ${d.nAg} agente${d.nAg===1?'':'s'} y ${d.nSup} supervisor${d.nSup===1?'':'es'} (además de él o ella). Los supervisores son los marcados como tal en Cupos › Grupos y personas: ${d.nSup ? 'revisa que estén todos.' : '<b style="color:var(--mal)">no hay ninguno marcado</b>, así que todos cuentan como agentes.'}</p>
       ${d.sinRot ? `<div class="banda"><span>${esc(t.nombre)} no tiene rotación de ${DISPO.y}: se toman todos los días como de trabajo.</span></div>` : ''}
       <div class="dispo-cifras"><span class="ok"><b>${d.n.puede}</b> días que puede coger</span><span class="mal"><b>${d.n.no}</b> que no</span><span class="ina"><b>${d.n.ina}</b> de inactividad</span>${d.n.h?`<span><b>${d.n.h}</b> ya de vacaciones</span>`:''}</div>
-      <details class="dispo-correo"><summary>Texto para el correo</summary><textarea id="dispoTxt" rows="12" readonly>${esc(textoDispo())}</textarea><button class="btn" onclick="copiarDispo()">Copiar el texto</button></details>
+      ${DISPO.amb==='grp' && !DISPO.g ? '<div class="banda"><span>Elige un grupo para ver sus días.</span></div>' : hojaDispoHTML()}
+      <div class="dispo-cap"><span>Para la captura, «Solo la hoja» deja en pantalla solo el calendario.</span><details class="dispo-correo" style="margin:0"><summary>Texto para el correo</summary><textarea id="dispoTxt" rows="12" readonly>${esc(textoDispo())}</textarea><button class="btn" onclick="copiarDispo()">Copiar el texto</button></details></div>
     </div>
-    <div class="dlg-pie"><button class="btn" onclick="DISPO=null;vaciarCapa()">Cancelar</button><button class="btn primario" onclick="descargarDispo()" ${DISPO.amb==='dep'||DISPO.g?'':'disabled'}>${ICO.bajar||''} Descargar Excel</button></div></div></div>`;
+    <div class="dlg-pie"><button class="btn" onclick="DISPO=null;vaciarCapa()">Cerrar</button><button class="btn primario" onclick="DISPO.solo=true;pintarDispo()" ${DISPO.amb==='dep'||DISPO.g?'':'disabled'}>Solo la hoja</button></div></div></div>`;
+  /* «Solo la hoja»: si no cabe en la pantalla (móvil), se encoge entera para que salga en una sola captura */
+  const h = $('#dispoHoja'); if(h){ h.style.zoom = ''; const w = h.scrollWidth, cab = h.parentElement.clientWidth;
+    const sc = DISPO.solo ? Math.min(1, (innerWidth - 16) / w, (innerHeight - 70) / h.scrollHeight) : Math.min(1, cab / w);
+    if(sc < 1 && (DISPO.solo || sc > .6)) h.style.zoom = sc.toFixed(3); }
 }
 /* día a día: 'ina' | 'h' | 'puede' | 'no' | 'libre' (no es día de trabajo) + quién lo impide */
 function calcDispo(){
@@ -4205,6 +4231,32 @@ function tramosDispo(dias, y){
   return out;
 }
 const fLargo = d => { const x = new Date(d+'T12:00:00'); return `${x.getDate()} de ${MESES_L[x.getMonth()].toLowerCase()}`; };
+/* la hoja que se ve en la app, para hacerle una captura y mandarla al trabajador (sin nombres de compañeros) */
+function hojaDispoHTML(){
+  const { t, dias, n, sinRot } = calcDispo(), y = DISPO.y, cls = { puede:'p', no:'n', ina:'a', h:'h', libre:'l' };
+  const fest = sinRot ? new Set(festivosDe(y).map(f=>f.d)) : null, cods = new Set();
+  const nom = (t.nom && t.ape) ? `${t.nom} ${t.ape}`.toLowerCase().replace(/(^|\s)\S/g, c=>c.toUpperCase()) : t.nombre;
+  const filas = MESES_L.map((mes, m)=>{
+    const dn = new Date(Date.UTC(y, m+1, 0)).getUTCDate(); let libres = 0, tds = '';
+    for(let i=1; i<=31; i++){
+      if(i>dn){ tds += '<td class="x"></td>'; continue; }
+      const d = `${y}-${String(m+1).padStart(2,'0')}-${String(i).padStart(2,'0')}`, x = dias[d], ds = diaSem(d);
+      let v = x.e==='h' ? 'H' : x.e==='libre' ? (x.c || '') : (fest && fest.has(d) && x.e!=='ina' ? 'F' : '');
+      if(x.e==='libre' && x.c) cods.add(x.c); if(v==='F' && fest) cods.add('F');
+      if(x.e==='puede') libres++;
+      tds += `<td class="${cls[x.e]}" title="${fmt(d)}"><i class="${ds>=5?'fin':''}">${'LMXJVSD'[ds]}</i><b>${v}</b></td>`;
+    }
+    return `<tr><th class="dh-mes" scope="row">${mes}</th>${tds}<td class="dh-c${libres?'':' cero'}">${libres}</td></tr>`;
+  }).join('');
+  const tr = tramosDispo(dias, y);
+  const letras = [...cods].sort().map(c=>`<span><em class="l" style="box-shadow:inset 0 0 0 1px #D5DAE1">${c}</em>${esc((COD_NOMBRE[c] || c).replace(/^./, x=>x.toUpperCase()))}</span>`).join('');
+  return `<div class="dh-scroll"><div class="dh" id="dispoHoja">
+    <div class="dh-cab"><div><h3>Tus vacaciones de ${y}</h3><p>${esc(nom)}</p></div><div class="dh-n"><b>${n.puede}</b>días que puedes coger</div></div>
+    <table><thead><tr><th></th>${Array.from({length:31},(_,i)=>`<th scope="col">${i+1}</th>`).join('')}<th scope="col" style="padding-left:8px;text-align:left">Puedes</th></tr></thead><tbody>${filas}</tbody></table>
+    <div class="dh-ley"><span><em class="p"></em>Puedes cogerlo</span><span><em class="n"></em>No puedes: ya está cubierto el cupo de vacaciones</span>${n.ina?'<span><em class="a"></em>Tu inactividad</span>':''}${n.h?'<span><em class="h">H</em>Vacaciones que ya tienes</span>':''}${letras}</div>
+    <div class="dh-per"><h4>Periodos en los que puedes coger vacaciones</h4>${tr.length ? `<ul>${tr.map(p=>`<li>${p.desde===p.hasta ? `El ${fLargo(p.desde)}` : `Del ${fLargo(p.desde)} al ${fLargo(p.hasta)}`} <span>· ${p.n} día${p.n===1?'':'s'} de trabajo</span></li>`).join('')}</ul>` : '<p style="margin:0">Ninguno este año.</p>'}</div>
+  </div></div>`;
+}
 /* el texto de la leyenda para pegar en el correo */
 function textoDispo(){
   const { n, dias } = calcDispo(), y = DISPO.y, puesto = DISPO.sup ? 'supervisor' : 'agente';
@@ -4287,7 +4339,7 @@ function vacTrabajador(lista, t, y, filtros=''){
         <h3 class="vnombre">${esc(t.nombre)}</h3>
         <button class="btn" onclick="UI.vacTrab='${lista[(i+1)%lista.length].id}';pintar()" aria-label="Siguiente" title="Siguiente">›</button></div>
       <span class="vquien"><span class="chip ${t.contrato}">${CONTRATOS[t.contrato].corto}</span> ${negocioChip(t)} ${t.depto?esc(t.depto):''}${t.grupo?` · ${esc(t.grupo)}`:''}${t.num?` · Nº ${esc(t.num)}`:''}</span>
-      ${t.contrato==='discontinuo' ? `<button class="btn" onclick="abrirDispo('${t.id}')" title="Excel con los días que puede coger en el grupo que elijas">${ICO.bajar} Días disponibles</button>` : ''}<button class="btn" onclick="abrirFicha('${t.id}')">Abrir ficha</button></div>
+      ${t.contrato==='discontinuo' ? `<button class="btn" onclick="abrirDispo('${t.id}')" title="Su calendario con los días que puede coger, para hacerle una captura y mandárselo">${ICO.calendario} Días disponibles</button>` : ''}<button class="btn" onclick="abrirFicha('${t.id}')">Abrir ficha</button></div>
     <div class="vprog">
       <div class="vprog-cab"><b>Vacaciones de ${y}</b>${tieneRot(t, y) ? `<span class="vprog-est ${estadoVac(t, y)}">${estadoVac(t, y)==='ok'?'Todo puesto':estadoVac(t, y)==='falta'?`Le faltan ${vacDe(t)-h} días`:`Tiene ${h-vacDe(t)} de más`}</span>` : ''}</div>
       ${barraVac(t, y, true)}

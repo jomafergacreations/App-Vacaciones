@@ -52,7 +52,7 @@ PASOS = [
     "UI.vacTab='trab';UI.vacTrab='p2';pintar()", "ir('puntos')",
     "abrirFicha('p1')", "vaciarCapa()", "abrirFicha('p2')", "vaciarCapa()", "abrirFicha()", "vaciarCapa()",
     "abrirCupos()", "cupAnio(1)", "cupAnio(-1)", "cupAmbito&&cupAmbito('Grupo 1')", "vaciarCapa()",
-    "abrirPuntos()", "vaciarCapa()", "abrirDispo('p2')", "DISPO.amb='grp';pintarDispo()", "vaciarCapa()",
+    "abrirPuntos()", "vaciarCapa()", "abrirDispo('p2')", "DISPO.solo=true;pintarDispo()", "DISPO.solo=false;pintarDispo()", "DISPO.amb='grp';pintarDispo()", "vaciarCapa()",
     "abrirDesprogs('p1')", "vaciarCapa()", "abrirCopias()", "vaciarCapa()", "abrirRotaciones()", "vaciarCapa()",
     "abrirImportar()", "vaciarCapa()", "abrirBajas()", "vaciarCapa()", "abrirPegar()", "vaciarCapa()",
     "abrirSeparar()", "vaciarCapa()", "abrirNovedades()", "vaciarCapa()", "abrirSync()", "vaciarCapa()",
