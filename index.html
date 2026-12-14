@@ -801,6 +801,10 @@ kbd{display:inline-block;min-width:18px;padding:0 5px;border:1px solid var(--bor
 .it-lista-cab{display:flex;align-items:baseline;gap:10px;margin-top:2px} .it-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px}
 .it-p{display:grid;grid-template-columns:1fr auto;grid-template-areas:"n e" "m e";gap:1px 10px;align-items:center;text-align:left;border:1px solid var(--border);border-radius:8px;background:var(--surface);padding:8px 10px;cursor:pointer;font:inherit;color:inherit}
 .it-p:hover{border-color:var(--primary);background:var(--senal-suave)} .it-n{grid-area:n;font-weight:600;font-size:13px} .it-m{grid-area:m;font-size:12px;color:var(--gris)} .it-p .aj-p{grid-area:e}
+.ciclo-tab{overflow-x:auto} .ciclo-tab table{border-collapse:collapse;font-size:13px} .ciclo-tab th{font-weight:600;color:var(--gris);padding:4px 6px;text-align:center}
+.ciclo-tab td{padding:3px} .ciclo-tab input{width:52px;text-align:center;padding:6px 4px} .ciclo-tot{font-weight:600;white-space:nowrap;padding-left:8px!important}
+.ciclo-res{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:12px} .ciclo-res>div{background:var(--surface-2);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.ciclo-res small{color:var(--gris);font-size:12px} .ciclo-res b{font-size:18px} .ciclo-res span{font-size:12px;color:var(--gris)} .ciclo-mas{color:var(--aviso)} .ciclo-menos{color:var(--mal)}
 .aj-cab{display:flex;align-items:baseline;gap:10px;margin-bottom:4px} .aj-cab h3{margin:0;font-size:16px} .aj-como{margin:0 0 10px;font-size:13px;max-width:900px}
 .aj-scroll{overflow-x:auto} .aj-tab th,.aj-tab td{white-space:nowrap} .aj-tab tbody tr{cursor:pointer} .aj-tab tbody th{font-weight:600} .aj-tab .sub{font-size:11.5px;color:var(--gris);font-weight:400}
 .aj-p{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap} .aj-p.ok{background:var(--ok-suave);color:var(--ok)} .aj-p.aviso{background:var(--aviso-suave);color:var(--aviso)} .aj-p.mal{background:var(--mal-suave);color:var(--mal)}
@@ -1602,12 +1606,13 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.67.0';
+const APP_VERSION = '10.68.0';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
-  '10.67.0': [
-    { titulo:'Cada módulo empieza con sus apartados', donde:'Personal, Jornada, Vacaciones y Puntos', texto:'Al entrar en un módulo del lateral ya no sale directamente una tabla llena de datos: ves sus apartados en tarjetas grandes, cada una con lo que hace y una cifra rápida. Personal: Mi plantilla, Añadir trabajadores y Bajas. Jornada: Control de jornada, Seguimiento por semanas, Ajustes de jornada e Importar turnos. Vacaciones: Resumen, Cuadrante, Calendario de cada trabajador, Cupos e Importar rotación y vacaciones. Puntos: Puntos y orden de elección, y Festivos, puentes y referencia.' },
-    { titulo:'Moverse entre apartados', donde:'Arriba de cada apartado', texto:'Dentro de un apartado, arriba ves dónde estás («Vacaciones › Cuadrante»): pulsa el nombre del módulo para volver a sus tarjetas, o los botones de la derecha para saltar a otro apartado del mismo módulo. Pulsar el módulo en el lateral también vuelve a sus tarjetas. Los avisos de Pendiente siguen llevando directo a donde hay que arreglar algo.' }
+  '10.68.0': [
+    { titulo:'Rotación propia con horas distintas cada semana', donde:'Personal › ficha del trabajador › ¿Tiene rotación propia?', texto:'Para quien tiene una rotación suya que se repite: escribe las horas de cada día de cada semana del ciclo (las semanas que haga falta) y en qué fecha empieza su semana 1. La app calcula sola las horas que hace en el año con su rotación (sin vacaciones, festivos ni bajas), su media semanal y la diferencia con su jornada.' },
+    { titulo:'Su rotación del año, a partir del ciclo', donde:'La misma ficha', texto:'«Poner su rotación del año según el ciclo» marca como trabajo los días con horas y como descanso los que no, sin tocar las vacaciones, festivos, ajustes ni permisos que ya tenga. Así sale bien en Vacaciones y en los cupos.' },
+    { titulo:'Sus ajustes de jornada, con sus horas reales', donde:'Jornada › Ajustes de jornada', texto:'Si es tiempo completo, sus AJ se calculan con las horas de cada día de su ciclo, no con 8 h al día: lo que pase de su jornada se divide entre su media de horas por día trabajado. Sale como caso aparte («rotación propia»).' }
   ],
   '10.56.1': [
     { titulo:'Excel de días disponibles, listo para mandar', donde:'Vacaciones › Por trabajador › Días disponibles',
@@ -2173,7 +2178,7 @@ function separarNombre(s){
   return { ape:w.slice(0,k).join(' '), nom:w.slice(k).join(' ') };
 }
 const numPos = v => { const n = typeof v==='number' ? v : num(v); return n!=null && n>=0 ? n : null; };
-const nuevoTrabajador = (o={}) => ({ id:null, nombre:'', nom:'', ape:'', num:'', vac:null, meses:null, rot:{}, desprog:{}, grupo:'', negocio:'', depto:'', contrato:'completo', garantizada:true, modo:'semana', valor:null, actividad:[], cese:[], reducido:false, red:{modo:'semana', valor:null}, concretado:false, horario:{turno:'', desde:'', hasta:''}, bajas:[], horas:{}, ...o });
+const nuevoTrabajador = (o={}) => ({ id:null, ciclo:null, nombre:'', nom:'', ape:'', num:'', vac:null, meses:null, rot:{}, desprog:{}, grupo:'', negocio:'', depto:'', contrato:'completo', garantizada:true, modo:'semana', valor:null, actividad:[], cese:[], reducido:false, red:{modo:'semana', valor:null}, concretado:false, horario:{turno:'', desde:'', hasta:''}, bajas:[], horas:{}, ...o });
 function normalizar(d){
   const b = estadoInicial();
   d = Object.assign(b, d || {});
@@ -2186,7 +2191,7 @@ function normalizar(d){
     nom: t.nom, ape: t.ape, garantizada: t.garantizada !== false,
     negocio: NEGOCIOS[t.negocio] ? t.negocio : '', depto: normDepto(t.depto),
     cese: Array.isArray(t.cese) && t.cese.length ? t.cese : inactividadDe(t.actividad),
-    vac: numPos(t.vac), meses: numPos(t.meses), grupo: String(t.grupo||'').trim(), rol: t.rol==='sup' ? 'sup' : '',
+    vac: numPos(t.vac), meses: numPos(t.meses), grupo: String(t.grupo||'').trim(), rol: t.rol==='sup' ? 'sup' : '', ciclo: normCiclo(t.ciclo),
     desprog: Object.fromEntries(Object.entries(t.desprog && typeof t.desprog==='object' ? t.desprog : {}).filter(([y,v])=>/^\d{4}$/.test(y) && Array.isArray(v)).map(([y,v])=>[y, v.filter(m=>m && m.de && m.a)])),
     rot: Object.fromEntries(Object.entries(t.rot && typeof t.rot==='object' ? t.rot : {}).filter(([y,v])=>/^\d{4}$/.test(y) && typeof v==='string')),
   })).map(t=>({ ...t,
@@ -2351,18 +2356,43 @@ function anualDe(t, y=S.anio){
    horas al día (su jornada semanal efectiva, con reducción si la tiene, entre 5) × días de trabajo efectivo del año
    (los de su rotación en los que trabaja, sin vacaciones, festivos, descansos, permisos ni bajas; los AJ ya puestos cuentan como trabajo)
    − su jornada (el cómputo, con las bajas descontadas) = horas de más; ÷ horas al día = días de AJ que le tocan */
+/* Rotación propia (desde la 10.68): un ciclo de semanas que se repite, con las horas de cada día (0 = no trabaja).
+   t.ciclo = { desde:'AAAA-MM-DD' (lunes de su semana 1), h:[[L,M,X,J,V,S,D], …] } o null */
+function normCiclo(c){
+  if(!c || typeof c!=='object' || !Array.isArray(c.h) || !c.h.length) return null;
+  const h = c.h.slice(0, 26).map(w=>Array.from({length:7}, (_,i)=>{ const v = Number(Array.isArray(w) ? w[i] : 0); return isFinite(v) && v>0 ? Math.min(24, Math.round(v*100)/100) : 0; }));
+  return { desde: /^\d{4}-\d{2}-\d{2}$/.test(c.desde||'') ? lunesDe(c.desde) : lunesDe(`${new Date().getFullYear()}-01-01`), h };
+}
+const semCiclo = (c, d) => { const n = c.h.length, k = Math.floor(Math.round((pd(d) - pd(c.desde)) / 864e5) / 7); return ((k % n) + n) % n; };
+const horasCiclo = (t, d) => t.ciclo ? (t.ciclo.h[semCiclo(t.ciclo, d)][diaSem(d)] || 0) : null;
+/* horas de ese día: las de su rotación propia o, si no tiene, su jornada semanal entre 5 */
+const horasDia = (t, d) => t.ciclo ? horasCiclo(t, d) : (semanaEf(t) || 0) / 5;
+const mediaCiclo = c => c ? c.h.reduce((a,w)=>a + w.reduce((x,v)=>x+v, 0), 0) / c.h.length : null;
+/* lo que hace en el año con su rotación propia: días de su rotación en que trabaja (o del ciclo, si no hay rotación del año) */
+function anioCiclo(t, y=S.anio){
+  if(!t.ciclo) return null;
+  let dias = 0, horas = 0; const conRot = tieneRot(t, y);
+  diasDelAnio(y).forEach(d=>{ const c = conRot ? diaDe(t, d) : (enCese(t, d) ? 'INA' : 'T'), h = horasCiclo(t, d);
+    if((c==='T' || c==='AJ') && h>0){ dias++; horas += h; } });
+  return { dias, horas, conRot, media: mediaCiclo(t.ciclo) };
+}
 function ajustesDe(t, y=S.anio){
   if(t.contrato!=='completo') return null;
-  const sem = semanaEf(t), hd = sem ? sem / 5 : null, comp = computoDe(t, y);
-  if(!hd || comp==null) return { inc:true };
-  if(!tieneRot(t, y)) return { sinRot:true, hd };
-  let dias = 0, aj = 0, sinDato = 0;
-  diasDelAnio(y).forEach(d=>{ const c = diaDe(t, d); if(c==='T') dias++; else if(c==='AJ'){ dias++; aj++; } else if(c==='?' || c==null) sinDato++; });
+  const sem = semanaEf(t), comp = computoDe(t, y);
+  let hd = t.ciclo ? null : (sem ? sem / 5 : null);
+  if((!t.ciclo && !hd) || comp==null) return { inc:true };
+  if(!tieneRot(t, y)) return { sinRot:true, hd: hd ?? mediaCiclo(t.ciclo) / 5, propia: !!t.ciclo };
+  let dias = 0, aj = 0, sinDato = 0, horas = 0;
+  diasDelAnio(y).forEach(d=>{ const c = diaDe(t, d);
+    if(c==='T' || c==='AJ'){ const h = horasDia(t, d); if(t.ciclo && !(h>0)) return; dias++; horas += h; if(c==='AJ') aj++; }
+    else if(c==='?' || c==null) sinDato++; });
+  if(t.ciclo) hd = dias ? horas / dias : null;   /* con rotación propia, su media por día trabajado */
+  if(!hd) return { inc:true };
   /* las vacaciones que le tocan y aún no están puestas también se quitan (irán en días de trabajo) */
-  const vacPend = Math.max(0, vacDe(t) - (vacEnRot(t, y) || 0)); dias -= vacPend;
-  const horas = dias * hd, sobra = horas - comp, tocan = Math.max(0, sobra / hd), ent = Math.floor(tocan + 1e-9);
+  const vacPend = Math.max(0, vacDe(t) - (vacEnRot(t, y) || 0)); dias -= vacPend; horas -= vacPend * hd;
+  const sobra = horas - comp, tocan = Math.max(0, sobra / hd), ent = Math.floor(tocan + 1e-9);
   const dif = aj - tocan, est = dif <= -1 ? 'falta' : dif >= 1 ? 'pasa' : 'ok';
-  return { hd, dias, horas, comp, sobra, tocan, ent, resto: (tocan - ent) * hd, aj, dif, est, sinDato, vacPend };
+  return { hd, dias, horas, comp, sobra, tocan, ent, resto: (tocan - ent) * hd, aj, dif, est, sinDato, vacPend, propia: !!t.ciclo };
 }
 /* AJ por grupo y por días de vacaciones (desde la 10.63): cada grupo tiene su rotación, así que a todos los del grupo
    con los mismos días de vacaciones (24, 26, 30…) y las mismas horas al día les corresponden los mismos AJ.
@@ -2370,11 +2400,15 @@ function ajustesDe(t, y=S.anio){
 function casosAJ(ts, y=S.anio){
   const m = new Map();
   ts.filter(t=>t.contrato==='completo' && tieneRot(t, y)).forEach(t=>{
-    const r = rotDe(t, y), sem = semanaEf(t), comp = anualDe(t, y); if(!sem || comp==null) return;
-    const hd = sem / 5, v = vacDe(t), base = r.filter(c=>c==='' || c==='AJ' || COD_VAC.has(c)).length;
-    const g = t.grupo || 'Sin grupo', k = `${g}|${v}|${hd}|${base}|${comp}`;
-    if(!m.has(k)){ const dias = base - v, tocan = Math.max(0, (dias * hd - comp) / hd), ent = Math.floor(tocan + 1e-9);
-      m.set(k, { g, v, hd, base, comp, dias, tocan, ent, resto:(tocan - ent) * hd, ts:[] }); }
+    const r = rotDe(t, y), sem = semanaEf(t), comp = anualDe(t, y); if((!sem && !t.ciclo) || comp==null) return;
+    const v = vacDe(t), ds = diasDelAnio(y), esBase = (c, i) => (c==='' || c==='AJ' || COD_VAC.has(c)) && (!t.ciclo || horasCiclo(t, ds[i]) > 0);
+    const base = r.filter(esBase).length; if(!base) return;
+    /* con rotación propia, cada uno es su propio caso: sus horas son las de su ciclo */
+    const hBase = t.ciclo ? r.reduce((a, c, i)=>a + (esBase(c, i) ? horasCiclo(t, ds[i]) : 0), 0) : base * sem / 5;
+    const hd = hBase / base, g = (t.grupo || 'Sin grupo') + (t.ciclo ? ' · rotación propia' : '');
+    const k = t.ciclo ? `propia|${t.id}|${v}` : `${g}|${v}|${hd}|${base}|${comp}`;
+    if(!m.has(k)){ const dias = base - v, horas = dias * hd, tocan = Math.max(0, (horas - comp) / hd), ent = Math.floor(tocan + 1e-9);
+      m.set(k, { g, v, hd, base, comp, dias, horas, tocan, ent, resto:(tocan - ent) * hd, propia: !!t.ciclo, ts:[] }); }
     m.get(k).ts.push(t);
   });
   return [...m.values()].sort((a,b)=>a.g.localeCompare(b.g, 'es', {numeric:true}) || a.v - b.v || a.hd - b.hd || a.base - b.base);
@@ -2801,6 +2835,23 @@ function pintarFicha(primera){
         ${hz.turno==='propia' ? `<label style="margin-top:10px">Cómo es su horario o rotación<input value="${esc(hz.nota||'')}" maxlength="120" placeholder="Por ejemplo: 5×2, mañanas de lunes a viernes" oninput="UI.edit.horario.nota=this.value" autocomplete="off"></label>` : ''}
         <p class="muted" style="margin:8px 0 0;font-size:13.5px">Elige su turno, o «Horario/rotación propia» si tiene uno suyo, y, si quieres, el horario. No cambia sus horas.</p>` : ''}
     </div>`;
+  const ci = e.ciclo, aC = ci ? anioCiclo(e, S.anio) : null, DL = ['L','M','X','J','V','S','D'];
+  const bCiclo = `<div class="bloque"><h3>¿Tiene rotación propia?</h3>
+      <div class="seg" role="group"><button type="button" class="${ci?'':'on'}" onclick="UI.edit.ciclo=null;pintarFicha()">No</button><button type="button" class="${ci?'on':''}" onclick="if(!UI.edit.ciclo)UI.edit.ciclo={desde:lunesDe('${S.anio}-01-01'),h:[[8,8,8,8,8,0,0]]};pintarFicha()">Sí</button></div>
+      ${ci ? `<p class="muted" style="margin:10px 0 8px;font-size:13.5px">Escribe las horas de cada día de cada semana de su ciclo (vacío = no trabaja). El ciclo se repite desde la semana 1 y la app calcula sola su año.</p>
+        <div class="ciclo-tab"><table><thead><tr><th>Semana</th>${DL.map(x=>`<th>${x}</th>`).join('')}<th>Total</th><th></th></tr></thead><tbody>
+        ${ci.h.map((w,i)=>`<tr><th>${i+1}</th>${w.map((v,j)=>`<td><input inputmode="decimal" aria-label="Semana ${i+1}, ${DL[j]}" value="${v?nh(v):''}" onchange="UI.edit.ciclo.h[${i}][${j}]=Math.max(0,num(this.value)||0);pintarFicha()"></td>`).join('')}<td class="ciclo-tot">${nh(w.reduce((a,b)=>a+b,0))} h</td>
+          <td>${ci.h.length>1?`<button type="button" class="quitar" aria-label="Quitar la semana ${i+1}" onclick="UI.edit.ciclo.h.splice(${i},1);pintarFicha()">×</button>`:''}</td></tr>`).join('')}</tbody></table></div>
+        <div class="fila" style="margin-top:8px;align-items:flex-end">
+          <button type="button" class="btn" onclick="UI.edit.ciclo.h.push(UI.edit.ciclo.h[UI.edit.ciclo.h.length-1].slice());pintarFicha()">${ICO.mas} Añadir semana</button>
+          <label style="flex:0 1 220px">Su semana 1 empieza el<input type="date" value="${ci.desde}" onchange="if(this.value){UI.edit.ciclo.desde=lunesDe(this.value);pintarFicha()}"></label></div>
+        <div class="ciclo-res"><div><small>Ciclo</small><b>${ci.h.length} semana${ci.h.length===1?'':'s'}</b><span>media ${nh(Math.round(mediaCiclo(ci)*100)/100)} h a la semana</span></div>
+          <div><small>En ${S.anio}</small><b>${nh(Math.round(aC.horas*10)/10)} h</b><span>${aC.dias} días de trabajo${aC.conRot ? ' según su rotación (sin vacaciones, festivos ni bajas)' : ' (aún sin su rotación del año: sin descontar vacaciones ni festivos)'}</span></div>
+          ${(()=>{ const comp = computoDe(e, S.anio); if(comp==null) return ''; const dif = aC.horas - comp;
+            return `<div><small>Frente a su jornada</small><b class="${Math.abs(dif)<0.5?'':dif>0?'ciclo-mas':'ciclo-menos'}">${Math.abs(dif)<0.5?'Igual':`${dif>0?'+':'−'}${nh(Math.round(Math.abs(dif)*10)/10)} h`}</b><span>su jornada es de ${nh(Math.round(comp))} h${e.contrato==='completo' && dif>0 && aC.conRot ? ': lo de más va en ajustes de jornada' : ''}</span></div>`; })()}</div>
+        <div class="fila" style="margin-top:8px"><button type="button" class="btn" onclick="aplicarCiclo()">${ICO.calendario} Poner su rotación de ${S.anio} según el ciclo</button>
+          <span class="muted" style="font-size:12.5px">Marca como trabajo los días con horas y como descanso (R) los que no; las vacaciones, festivos, ajustes y permisos que ya tenga se quedan.</span></div>` : ''}
+    </div>`;
   const bReducido = `<div class="bloque"><h3>¿Tiene jornada reducida?</h3>
       ${siNo('reducido', "setTimeout(()=>$('#r_'+UI.edit.red.modo)?.focus(),20)")}
       ${e.reducido ? `<div class="jornada red" style="margin-top:12px">${ccampo('semana','Horas a la semana que hace', cSem, 'h')}${ccampo('pct','Porcentaje de su jornada', cPct, '%')}
@@ -2831,6 +2882,7 @@ function pintarFicha(primera){
         <div class="jornada">${campo('semana','Horas a la semana', sem, 'h')}${campo('pct', e.contrato==='completo'?'Porcentaje':'% de un tiempo completo', pct, '%')}${campo('anio','Horas al año', pct==null?null:pct/100*A.hAnio, 'h')}</div>
         ${e.contrato!=='completo'?`<p class="muted" style="margin:8px 0 0;font-size:13.5px">Escribe en la casilla que tengas; las otras dos se calculan solas. El porcentaje es siempre sobre un tiempo completo (${nh(A.hSemana)} h a la semana, ${nh(A.hAnio)} h al año).</p>`:''}</div>`}
       ${bConcretado}
+      ${bCiclo}
       ${conBanda(e) ? '' : bReducido}
       </div><div class="col">
       <div class="calculo" id="calc">${calculoHTML(e)}</div>
@@ -2982,11 +3034,20 @@ function guardarFicha(){
   if(!e.concretado) e.horario = {turno:'', desde:'', hasta:'', nota:''};
   else { e.horario.nota = e.horario.turno==='propia' ? (e.horario.nota||'').trim() : ''; }
   delete e.conc;
+  e.ciclo = normCiclo(e.ciclo);
   if(!e.reducido) e.red = {modo:'semana', valor:null};
   else if(e.red.modo==='pct') e.red.valor = Math.round(pctDeSuJornada(e)*100)/100; else e.red.valor = Math.round(semanaEf(e)*100)/100;
   if(e.id){ const i = S.trabajadores.findIndex(x=>x.id===e.id); S.trabajadores[i] = e; toast('Cambios guardados'); }
   else { e.id = uid(); S.trabajadores.push(e); toast('Trabajador añadido'); }
   guardar(); cerrarFicha(); pintar();
+}
+/* escribe su rotación del año a partir del ciclo, sin tocar vacaciones, festivos, ajustes ni permisos */
+function aplicarCiclo(){
+  const e = UI.edit, y = S.anio; if(!e?.ciclo) return;
+  const ds = diasDelAnio(y), antes = e.rot?.[y] ? e.rot[y].split(',') : null, guarda = new Set(['H','V','VAC','F','X','AJ','PR','PNR']);
+  if(antes && !confirm(`Ya tiene rotación de ${y}. ¿Cambiar sus días de trabajo y descanso por los del ciclo? Sus vacaciones, festivos, ajustes y permisos se quedan.`)) return;
+  e.rot = { ...(e.rot||{}), [y]: ds.map((d,i)=>{ const c = antes ? antes[i] : ''; return guarda.has(c) ? c : (horasCiclo(e, d) > 0 ? '' : 'R'); }).join(',') };
+  pintarFicha(); toast(`Rotación de ${y} puesta según su ciclo: se guarda al pulsar «Guardar»`);
 }
 function borrarTrabajador(id){
   const t = S.trabajadores.find(x=>x.id===id); if(!t) return;
@@ -3284,7 +3345,7 @@ let AJ_TS = [];
 /* el Excel de los AJ: un cuadro grupo × días de vacaciones y, debajo, el detalle de cada caso */
 async function descargarAJ(){
   const y = S.anio, cs = casosAJ(AJ_TS, y); if(!cs.length){ toast('No hay tiempos completos con rotación'); return; }
-  const hdC = (S.ajustes?.hSemana || 40) / 5, llenos = cs.filter(c=>Math.abs(c.hd - hdC) < 1e-9), red = cs.filter(c=>!llenos.includes(c));
+  const hdC = (S.ajustes?.hSemana || 40) / 5, llenos = cs.filter(c=>!c.propia && Math.abs(c.hd - hdC) < 1e-9), red = cs.filter(c=>!llenos.includes(c));
   const gs = [...new Set(cs.map(c=>c.g))], vs = [...new Set(llenos.map(c=>c.v))].sort((a,b)=>a-b);
   const NC = Math.max(2 + vs.length, 11), ULT = colL(NC-1), filas = [], uniones = [];
   const r = (cs2, h) => { const o = Array.from({length:NC}, (_,j)=>cs2[j] || null); o.h = h; filas.push(o); return filas.length; };
@@ -3332,8 +3393,8 @@ function ajustesHTML(ts, y){
     const [cl] = est[a.est];
     const pill = a.est==='ok' ? `<span class="aj-p ok">Puestos</span>` : `<span class="aj-p ${cl}">${a.est==='falta' ? `Faltan ${nh(Math.round(-a.dif*10)/10)}` : `${nh(Math.round(a.dif*10)/10)} de más`}</span>`;
     return `<tr onclick="ir('vacaciones','trab');irTrab('${t.id}')" title="Abrir su calendario para poner los AJ">
-      <th>${esc(t.nombre)}${t.reducido?' <span class="chip reducida">Reducida</span>':''}${a.vacPend?`<div class="sub">≈ le faltan ${a.vacPend} días de vacaciones por poner: ya están descontados</div>`:''}${a.sinDato?`<div class="sub">${a.sinDato} días sin dato en la rotación</div>`:''}</th>
-      <td class="num m-oc">${nh(Math.round(a.hd*100)/100)} h</td><td class="num m-oc">${a.vacPend?'≈ ':''}${a.dias}</td><td class="num m-oc">${nh(Math.round(a.horas))} h</td><td class="num m-oc">${nh(Math.round(a.comp))} h</td>
+      <th>${esc(t.nombre)}${t.reducido?' <span class="chip reducida">Reducida</span>':''}${a.propia?'<div class="sub">Rotación propia: horas de su ciclo</div>':''}${a.vacPend?`<div class="sub">≈ le faltan ${a.vacPend} días de vacaciones por poner: ya están descontados</div>`:''}${a.sinDato?`<div class="sub">${a.sinDato} días sin dato en la rotación</div>`:''}</th>
+      <td class="num m-oc">${a.propia?'≈ ':''}${nh(Math.round(a.hd*100)/100)} h</td><td class="num m-oc">${a.vacPend?'≈ ':''}${a.dias}</td><td class="num m-oc">${nh(Math.round(a.horas))} h</td><td class="num m-oc">${nh(Math.round(a.comp))} h</td>
       <td class="num m-oc">${a.sobra>0 ? nh(Math.round(a.sobra*10)/10)+' h' : '—'}</td><td class="num aj-toca"><b>${nh(Math.round(a.tocan*10)/10)}</b><div class="sub">${ajTxt(a)}</div></td><td class="num">${a.aj}</td><td>${pill}</td></tr>`;
   }).join('');
   return `<div class="tarjeta anim aj-sec" style="--i:3"><div class="aj-cab"><h3>Ajustes de jornada de ${y}</h3><span class="muted">Tiempos completos</span><span class="esp" style="flex:1"></span>${casosAJ(ts, y).length ? `<button class="btn" onclick="descargarAJ()" title="Los AJ que corresponden por grupo y por días de vacaciones, en Excel">${ICO.bajar} Descargar en Excel</button>` : ''}</div>
