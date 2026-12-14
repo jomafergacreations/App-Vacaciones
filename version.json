@@ -1,5 +1,5 @@
 {
-  "version": "10.77.0",
+  "version": "10.78.0",
   "fecha": "2026-12-14",
-  "novedades": "Calendario: al pulsar un día sale una burbuja a su lado, sin saltos."
+  "novedades": "Ficha: contrato, reducción y concreción en ese orden; la rotación propia ya no cambia el contrato."
 }
