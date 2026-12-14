@@ -811,14 +811,26 @@ kbd{display:inline-block;min-width:18px;padding:0 5px;border:1px solid var(--bor
 .mcic .mdia-ops button.on{box-shadow:inset 0 0 0 2px var(--primary);border-color:transparent}
 .mcic .mdia-ops button.grande:first-child{background:inherit;border-color:var(--linea)}
 .cic-fh{font-size:10px;font-weight:700;line-height:1} .mcic-nota{display:block;font-size:12px;color:var(--gris);margin:-2px 0 8px;line-height:1.4}
-.banda.cal-res{font-size:13px;color:var(--gris)}
-.cal-ley{margin:10px 0 14px} .cal-li{width:14px;height:14px;border-radius:4px;display:inline-block}
-.cal-cuerpo{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
-.cal-meses{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 16px}
-.cal-mes h4{margin:0 0 6px;font-size:14px;font-weight:600}
+main.cal-fija{padding-bottom:0!important;min-height:0!important}
+.cal-vista{display:flex;flex-direction:column;min-height:0}
+.cal-portada{margin-bottom:10px} .cal-portada h2{font-size:22px}
+.cal-tarjeta{flex:1;min-height:0;display:flex;flex-direction:column;margin-bottom:0;padding:12px 16px}
+.cal-barra{flex-wrap:wrap;row-gap:8px}
+.cal-prov{display:flex;flex-direction:row;align-items:center;margin:0;gap:8px;font-size:13px;color:var(--gris)} .cal-prov select{font:inherit;font-size:13.5px;color:var(--asfalto);padding:6px 8px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface);min-height:34px}
+.cal-res{font-size:13px;color:var(--gris)}
+.cal-nota{margin:6px 0 0;font-size:12.5px;color:var(--gris)}
+.cal-ley{margin:8px 0 8px} .cal-li{width:14px;height:14px;border-radius:4px;display:inline-block}
+.cal-movil{display:none}
+.cal-cuerpo{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px}
+.cal-meses{min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:8px 16px}
+.cal-mes{min-height:0;display:flex;flex-direction:column}
+.cal-mes h4{margin:0 0 2px;font-size:13.5px;font-weight:600}
 .cal-sem,.cal-dias{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
-.cal-sem span{font-size:11px;color:var(--gris);text-align:center;font-weight:600}
-.cal-d,.cal-v{aspect-ratio:1;display:grid;place-items:center;font-size:12.5px;border-radius:5px;font-variant-numeric:tabular-nums}
+.cal-dias{flex:1;min-height:0;grid-template-rows:repeat(6,minmax(0,1fr))}
+.cal-sem span{font-size:10.5px;color:var(--gris);text-align:center;font-weight:600}
+.cal-d,.cal-v{display:grid;place-items:center;font:inherit;font-size:12.5px;border-radius:5px;font-variant-numeric:tabular-nums;min-height:0;padding:0}
+.cal-d{border:0;background:none;color:inherit;cursor:pointer}
+.cal-d:hover{box-shadow:inset 0 0 0 1px var(--border-strong)}
 .cal-d.fin{color:var(--gris);background:var(--surface-2)}
 .cal-d.k-nav,.cal-li.k-nav{background:var(--cal-nav);color:var(--cal-nav-t)}
 .cal-d.k-pte,.cal-li.k-pte{background:var(--cal-pte);color:var(--cal-pte-t)}
@@ -826,17 +838,38 @@ kbd{display:inline-block;min-width:18px;padding:0 5px;border:1px solid var(--bor
 .cal-d.k-loc,.cal-li.k-loc{background:var(--cal-loc);color:#fff;font-weight:700}
 .cal-d.k-fest,.cal-li.k-fest{background:var(--cal-fest);color:#fff;font-weight:700}
 .cal-d.hoy,.cal-li.hoy{box-shadow:inset 0 0 0 2px var(--primary);font-weight:700}
-.cal-lista{border-left:1px solid var(--fino);padding-left:18px;position:sticky;top:12px;max-height:calc(100vh - 40px);overflow:auto}
-.cal-lista h3{margin:0 0 8px;font-size:15px} .cal-lista ul{list-style:none;margin:0;padding:0}
-.cal-f{display:grid;grid-template-columns:10px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--fino)}
-.cal-f i{width:10px;height:28px;border-radius:3px} .cal-f.k-fest i{background:var(--cal-fest)} .cal-f.k-loc i{background:var(--cal-loc)} .cal-f.k-ss i{background:var(--cal-ss-t)} .cal-f.k-pte i{background:var(--cal-pte-t)} .cal-f.k-nav i{background:var(--cal-nav-t)}
-.cal-f b{display:block;font-size:13.5px;font-weight:600} .cal-f span{font-size:12.5px;color:var(--gris)} .cal-f small{font-size:11.5px;color:var(--gris);text-align:right;line-height:1.35}
+.cal-d.sel{outline:2px solid var(--asfalto);outline-offset:1px;position:relative;z-index:1;font-weight:700}
+.cal-lado{min-height:0;display:flex;flex-direction:column;border-left:1px solid var(--fino);padding-left:16px}
+.cal-lado h3{margin:6px 0 4px;font-size:14.5px}
+.cal-pista{margin:0 0 6px;font-size:13px;color:var(--gris);background:var(--surface-2);border-radius:8px;padding:10px 12px}
+.cal-lista{list-style:none;margin:0;padding:0;overflow:auto;min-height:0;flex:1}
+.cal-f{width:100%;display:grid;grid-template-columns:8px 1fr auto;gap:10px;align-items:center;padding:7px 4px;border:0;border-bottom:1px solid var(--fino);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:0}
+.cal-f:hover{background:var(--surface-2)} .cal-f.on{background:var(--senal-suave)}
+.cal-f i{width:8px;height:26px;border-radius:3px} .cal-f.k-fest i{background:var(--cal-fest)} .cal-f.k-loc i{background:var(--cal-loc)} .cal-f.k-ss i{background:var(--cal-ss-t)} .cal-f.k-pte i{background:var(--cal-pte-t)} .cal-f.k-nav i{background:var(--cal-nav-t)}
+.cal-f b{display:block;font-size:13px;font-weight:600} .cal-f span{font-size:12px;color:var(--gris)} .cal-f small{font-size:11px;color:var(--gris);text-align:right;line-height:1.35}
 .cal-f.pasado{opacity:.55}
-@media (max-width:1400px){ .cal-meses{grid-template-columns:repeat(3,minmax(0,1fr))} }
-@media (max-width:1100px){ .cal-cuerpo{grid-template-columns:1fr} .cal-lista{border-left:0;padding-left:0;position:static;max-height:none} }
-@media (max-width:760px){ .cal-meses{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px} .cal-d,.cal-v{font-size:11.5px} .cal-res{flex-basis:100%;order:3} }
-@media (max-width:420px){ .cal-meses{gap:12px 10px} .cal-sem,.cal-dias{gap:1px} .cal-d,.cal-v{font-size:11px;border-radius:4px} }
-.j-ciclo{display:block;background:var(--senal-suave);border-color:transparent;border-left:3px solid var(--primary);font-size:13.5px;line-height:1.45}
+.cal-det{position:relative;background:var(--surface-2);border-radius:10px;padding:12px 14px;margin-bottom:6px}
+.cal-det .cerrar{position:absolute;top:6px;right:6px;width:28px;height:28px}
+.cal-det-c b{display:block;font-size:15px;font-weight:700;padding-right:26px} .cal-det-c b::first-letter{text-transform:uppercase} .cal-det-c span{font-size:12.5px;color:var(--gris)}
+.cal-det-n{margin:8px 0 4px;font-size:13.5px;font-weight:600} .cal-det-n.muted{font-weight:500}
+.cal-det-t{display:flex;gap:4px;flex-wrap:wrap} .cal-tag{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px}
+.cal-tag.k-fest{background:var(--cal-fest);color:#fff} .cal-tag.k-loc{background:var(--cal-loc);color:#fff} .cal-tag.k-ss{background:var(--cal-ss);color:var(--cal-ss-t)} .cal-tag.k-pte{background:var(--cal-pte);color:var(--cal-pte-t)} .cal-tag.k-nav{background:var(--cal-nav);color:var(--cal-nav-t)}
+.cal-det-v{margin:8px 0 0;font-size:12.5px;color:var(--gris)}
+@media (max-width:1400px){ .cal-cuerpo{grid-template-columns:minmax(0,1fr) 280px} }
+@media (max-width:1100px){ .cal-meses{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))} }
+@media (max-width:900px){ .cal-movil{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px} .cal-mesnav b{min-width:96px;text-align:center}
+  .cal-cuerpo{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:8px}
+  .cal-lado{border-left:0;padding-left:0;display:contents} .cal-lado h3,.cal-lista,.cal-pista{display:none}
+  .cal-det{grid-row:1;margin:0;padding:8px 12px} .cal-det-n{margin:4px 0 2px} .cal-det-v{margin-top:4px}
+  .cal-meses{grid-row:2;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr)} .cal-mes{display:none} .cal-mes.act{display:flex} .cal-mes.act h4{display:none}
+  .cal-mes .cal-sem span{font-size:12px} .cal-mes .cal-dias{gap:4px} .cal-d,.cal-v{font-size:16px;border-radius:8px}
+  .cal-cuerpo.ver-lista .cal-meses{display:none} .cal-cuerpo.ver-lista .cal-lista{display:block;overflow:auto;grid-row:2} }
+@media (max-width:760px){ .cal-portada{display:none} .cal-tarjeta{padding:10px} .cal-res,.cal-barra .btn,.cal-prov span{display:none} .cal-barra{flex-wrap:nowrap}
+  .cal-nota{font-size:11.5px;margin-top:4px} .cal-ley{font-size:11.5px;gap:3px 10px;margin:6px 0} .cal-li{width:11px;height:11px}
+  .cal-prov{flex:1;min-width:0} .cal-prov select{width:100%} .cal-det-c b{font-size:14px} }
+  .cal-meses{gap:4px 8px} .cal-mes h4{font-size:12px} .cal-sem span{font-size:9.5px} .cal-sem,.cal-dias{gap:1px} .cal-d,.cal-v{font-size:10.5px;border-radius:3px}
+  .cal-prov select{max-width:150px} }
+.banda.j-ciclo{display:block;background:var(--senal-suave);border-color:transparent;border-left:3px solid var(--primary);font-size:13.5px;line-height:1.45}
 .mcic-h{margin-top:10px;padding-top:10px;border-top:1px solid var(--fino)} .mcic-h>b{display:block;font-size:13px;margin-bottom:6px}
 .mcic-cp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--fino)} .mcic-cp .btn{justify-content:center;gap:6px;font-size:13px} .mcic-cp kbd{font:inherit;font-size:11px;color:var(--gris);border:1px solid var(--border-strong);border-radius:4px;padding:0 4px} .mcic-pv{font-weight:700;font-variant-numeric:tabular-nums}
 .mcic-bot{display:grid;grid-template-columns:1fr 1.3fr;gap:8px;margin-top:8px} .mcic-bot .btn{justify-content:center}
@@ -1646,12 +1679,13 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.75.0';
+const APP_VERSION = '10.76.0';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
-  '10.75.0': [
-    { titulo: 'Nuevo módulo: Calendario', donde: 'Calendario, en el lateral', texto: 'El año entero de un vistazo, con los festivos de Málaga capital (los locales en naranja), la Semana Santa, la Navidad y los puentes marcados en color. A la derecha, la lista de fechas destacadas del año en orden y cuántos días faltan para cada una. Cambia de año con las flechas.' },
-    { titulo: 'Cambiar festivos y puentes', donde: 'Calendario', texto: 'Si un año los festivos o los puentes son otros, cámbialos con «Cambiar festivos y puentes»: el calendario y los puntos de vacaciones usan los mismos.' },
+  '10.76.0': [
+    { titulo: 'El calendario cabe en la pantalla', donde: 'Calendario', texto: 'Los 12 meses se ven enteros sin tener que deslizar: solo la lista de fechas destacadas se mueve por dentro. En el móvil se ve un mes cada vez, con flechas para pasar de mes, y «Fechas» para ver la lista.' },
+    { titulo: 'Pulsa un día', donde: 'Calendario', texto: 'Al pulsar un día se marca y, a la derecha (arriba en el móvil), sale qué día es: el día de la semana, cuánto falta, la semana del año, si es festivo, Semana Santa, puente o Navidad, y quién del departamento está de vacaciones. Las fechas de la lista también se pueden pulsar.' },
+    { titulo: 'Cualquier provincia de España', donde: 'Calendario', texto: 'Elige la provincia arriba. Salen las fiestas nacionales y las de su comunidad según el BOE (en Canarias, también la de la isla de la capital). Las dos fiestas locales de cada municipio solo salen en Málaga. Para años que el BOE aún no ha publicado, sale una previsión con las fiestas de siempre.' },
   ],
   '10.56.1': [
     { titulo:'Excel de días disponibles, listo para mandar', donde:'Vacaciones › Por trabajador › Días disponibles',
@@ -2288,7 +2322,7 @@ catch(e){ S = estadoInicial(); const raw = localStorage.getItem(CLAVE);
   if(raw){ FALLO_CARGA = String(e && e.message || e); try { localStorage.setItem(CLAVE + '-rescate', raw); } catch(_){} console.error('No se han podido abrir los datos', e); } }
 /* cada cambio apunta la hora (para comparar con las copias); guardar(false) guarda sin marcar */
 const guardar = (marca=true) => { if(FALLO_CARGA){ toast('No se guarda nada: tus datos no se han podido abrir y están a salvo. Avisa antes de seguir.'); return; } if(marca) S.modificado = new Date().toISOString(); try { localStorage.setItem(CLAVE, JSON.stringify(S)); } catch(e){ toast('No se ha podido guardar en este navegador'); } if(marca){ programarSync(); programarAuto(); } };
-let UI = { vista:'inicio', perTab:'plan', buscar:'', filtro:[], filtroJ:[], fAbierto:null, segJ:'semana', fProd:[], fDep:[], vacTab:'res', vacZoom:'mes', vacMes:null, vacTrab:null, vacQ:'', vacCon:[], vacProd:[], vacDep:[], edit:null, fichaJ:null, fjVer:'semana', jorTab:'control', hub:{ personal:true, jornada:true, vacaciones:true, puntos:true } };
+let UI = { vista:'inicio', calDia:null, calVer:'meses', calMes:null, perTab:'plan', buscar:'', filtro:[], filtroJ:[], fAbierto:null, segJ:'semana', fProd:[], fDep:[], vacTab:'res', vacZoom:'mes', vacMes:null, vacTrab:null, vacQ:'', vacCon:[], vacProd:[], vacDep:[], edit:null, fichaJ:null, fjVer:'semana', jorTab:'control', hub:{ personal:true, jornada:true, vacaciones:true, puntos:true } };
 try { const u = JSON.parse(sessionStorage.getItem('cp-ui')||'{}'); if(u.vista) UI.vista=u.vista; } catch(e){}
 
 /* =========================================================
@@ -2543,7 +2577,7 @@ function pintar(cambio){
   const V = {inicio:vEleccion, personal:vPersonal, jornada:vJornada, vacaciones:vVacaciones, puntos:vPuntos, calendario:vCalendario};
   if(!V[UI.vista]) UI.vista = 'inicio';
   const m = $('#main'), hv = HUBS[UI.vista];
-  m.classList.toggle('en-sub', !!hv && !UI.hub[UI.vista]);
+  m.classList.toggle('en-sub', !!hv && !UI.hub[UI.vista]); m.classList.toggle('cal-fija', UI.vista==='calendario');
   m.innerHTML = !hv ? V[UI.vista]() : UI.hub[UI.vista] ? vHub(UI.vista) : migasSub(UI.vista) + V[UI.vista]();
   if(cambio){ m.classList.remove('entrando'); void m.offsetWidth; m.classList.add('entrando'); clearTimeout(pintar._t); pintar._t = setTimeout(()=>m.classList.remove('entrando'), 800);
     if(UI.vista==='inicio') contarCifras(); }
@@ -4370,55 +4404,153 @@ function ptsTrabHTML(t, y){
     <p class="vpts-d">${p.dias} días: ${p.mes} por meses${p.ss?` + ${p.ss} de Semana Santa`:''}${p.pte?` + ${p.pte} de puentes`:''} = ${p.bruto}${p.como?` · ${esc(p.como)}`:''}</p></div>`;
 }
 
-/* ---------- Calendario (desde la 10.75): el año con sus festivos y fechas destacadas ----------
-   Sale de los mismos datos que los puntos (festivosDe, semanaSanta, puentesDe), así que lo que se cambie en
-   «Festivos, puentes y referencia» se ve aquí. Navidad = del 24 de diciembre al 6 de enero. */
+/* ---------- Calendario (desde la 10.75; fijo, con día elegido y provincia desde la 10.76) ----------
+   Málaga sale de los mismos datos que los puntos (festivosDe, puentesDe: lo que se cambie en «Festivos, puentes y
+   referencia» se ve aquí). Las demás provincias: fiestas nacionales y de su comunidad (BOE; para los años sin datos,
+   una previsión con las fiestas de siempre) y, en Canarias, la de su isla. Las dos fiestas locales de cada municipio
+   no se conocen, salvo las de Málaga capital. Navidad = del 24 de diciembre al 6 de enero. */
+const NAC_FEST = { 2027: [['01-01','Año Nuevo'],['01-06','Epifanía del Señor'],['03-26','Viernes Santo'],['05-01','Fiesta del Trabajo'],['10-12','Fiesta Nacional de España'],['11-01','Todos los Santos'],['12-06','Día de la Constitución'],['12-08','Inmaculada Concepción'],['12-25','Natividad del Señor']] };
+/* BOE de 13 de octubre de 2026 (fiestas laborales de 2027) */
+const CCAA_FEST = { 2027: {
+  and:[['03-01','Día de Andalucía'],['03-25','Jueves Santo'],['08-16','Lunes siguiente a la Asunción']],
+  ara:[['03-25','Jueves Santo'],['04-23','San Jorge, Día de Aragón'],['08-16','Lunes siguiente a la Asunción']],
+  ast:[['03-25','Jueves Santo'],['08-16','Lunes siguiente a la Asunción'],['09-08','Día de Asturias']],
+  bal:[['03-01','Día de les Illes Balears'],['03-25','Jueves Santo'],['03-29','Lunes de Pascua']],
+  can:[['03-25','Jueves Santo'],['08-16','Lunes siguiente a la Asunción']],
+  cnt:[['03-25','Jueves Santo'],['07-28','Día de las Instituciones de Cantabria'],['09-15','La Bien Aparecida']],
+  cyl:[['03-25','Jueves Santo'],['04-23','Fiesta de Castilla y León'],['08-16','Lunes siguiente a la Asunción']],
+  clm:[['03-25','Jueves Santo'],['05-27','Corpus Christi'],['05-31','Día de Castilla-La Mancha']],
+  cat:[['03-29','Lunes de Pascua'],['06-24','San Juan'],['09-11','Fiesta Nacional de Cataluña']],
+  val:[['03-19','San José'],['03-29','Lunes de Pascua'],['10-09','Día de la Comunitat Valenciana']],
+  mad:[['03-19','San José'],['03-25','Jueves Santo'],['08-16','Lunes siguiente a la Asunción']],
+  ext:[['03-25','Jueves Santo'],['09-08','Día de Extremadura'],['10-11','Lunes siguiente a la Fiesta Nacional']],
+  gal:[['03-19','San José'],['03-25','Jueves Santo'],['05-17','Día de las Letras Gallegas']],
+  rio:[['03-25','Jueves Santo'],['03-29','Lunes de Pascua'],['06-09','Día de La Rioja']],
+  mur:[['03-19','San José'],['03-25','Jueves Santo'],['06-09','Día de la Región de Murcia']],
+  nav:[['03-19','San José'],['03-25','Jueves Santo'],['03-29','Lunes de Pascua']],
+  pv:[['03-25','Jueves Santo'],['03-29','Lunes de Pascua'],['10-07','Aniversario del primer Gobierno Vasco']],
+  ceu:[['03-25','Jueves Santo'],['05-17','Fiesta del Sacrificio (Eid al-Adha)'],['08-05','Nuestra Señora de África']],
+  mel:[['03-10','Fiesta del Eid al-Fitr'],['03-25','Jueves Santo'],['05-17','Fiesta del Sacrificio (Aid al-Adha)']] } };
+/* para los años sin datos del BOE: las fiestas de siempre de cada comunidad (JS = Jueves Santo, LP = Lunes de Pascua) */
+const CCAA_HAB = { and:['02-28 Día de Andalucía','JS'], ara:['JS','04-23 San Jorge, Día de Aragón'], ast:['JS','09-08 Día de Asturias'], bal:['03-01 Día de les Illes Balears','JS','LP'],
+  can:['JS','05-30 Día de Canarias'], cnt:['JS','07-28 Día de las Instituciones de Cantabria','09-15 La Bien Aparecida'], cyl:['JS','04-23 Fiesta de Castilla y León'],
+  clm:['JS','05-31 Día de Castilla-La Mancha'], cat:['LP','06-24 San Juan','09-11 Fiesta Nacional de Cataluña','12-26 San Esteban'], val:['03-19 San José','LP','06-24 San Juan','10-09 Día de la Comunitat Valenciana'],
+  mad:['JS','05-02 Fiesta de la Comunidad de Madrid'], ext:['JS','09-08 Día de Extremadura'], gal:['JS','05-17 Día de las Letras Gallegas','07-25 Día Nacional de Galicia'],
+  rio:['JS','LP','06-09 Día de La Rioja'], mur:['03-19 San José','JS','06-09 Día de la Región de Murcia'], nav:['JS','LP','12-03 San Francisco Javier'],
+  pv:['JS','LP','07-25 Santiago Apóstol'], ceu:['JS','09-02 Día de Ceuta'], mel:['JS','09-17 Día de Melilla'] };
+const CCAA_NOM = { and:'Andalucía', ara:'Aragón', ast:'Asturias', bal:'Illes Balears', can:'Canarias', cnt:'Cantabria', cyl:'Castilla y León', clm:'Castilla-La Mancha', cat:'Cataluña',
+  val:'Comunitat Valenciana', mad:'Comunidad de Madrid', ext:'Extremadura', gal:'Galicia', rio:'La Rioja', mur:'Región de Murcia', nav:'Navarra', pv:'País Vasco', ceu:'Ceuta', mel:'Melilla' };
+/* provincias: [nombre, comunidad, fiesta de la isla de la capital (Canarias)] */
+const PROVINCIAS = [['Álava','pv'],['Albacete','clm'],['Alicante','val'],['Almería','and'],['Asturias','ast'],['Ávila','cyl'],['Badajoz','ext'],['Barcelona','cat'],['Burgos','cyl'],['Cáceres','ext'],
+  ['Cádiz','and'],['Cantabria','cnt'],['Castellón','val'],['Ceuta','ceu'],['Ciudad Real','clm'],['Córdoba','and'],['A Coruña','gal'],['Cuenca','clm'],['Girona','cat'],['Granada','and'],['Guadalajara','clm'],
+  ['Gipuzkoa','pv'],['Huelva','and'],['Huesca','ara'],['Illes Balears','bal'],['Jaén','and'],['León','cyl'],['Lleida','cat'],['Lugo','gal'],['Madrid','mad'],['Málaga','and'],['Melilla','mel'],['Murcia','mur'],
+  ['Navarra','nav'],['Ourense','gal'],['Palencia','cyl'],['Las Palmas','can',['09-08','Nuestra Señora del Pino (Gran Canaria)']],['Pontevedra','gal'],['La Rioja','rio'],['Salamanca','cyl'],
+  ['Santa Cruz de Tenerife','can',['02-02','La Candelaria (Tenerife)']],['Segovia','cyl'],['Sevilla','and'],['Soria','cyl'],['Tarragona','cat'],['Teruel','ara'],['Toledo','clm'],['Valencia','val'],
+  ['Valladolid','cyl'],['Bizkaia','pv'],['Zamora','cyl'],['Zaragoza','ara']];
+const provCal = () => { try { const v = localStorage.getItem('control-planning-v10-prov'); if(PROVINCIAS.some(p=>p[0]===v)) return v; } catch(e){} return 'Málaga'; };
+function ponerProv(v){ UI.calMes = null; try { localStorage.setItem('control-planning-v10-prov', v); } catch(e){} UI.calDia = null; pintar(); }
+const esMalaga = () => provCal()==='Málaga';
+/* festivos de la provincia elegida: {d, n, k: fest | loc | isla} y si son previsión */
+function festProv(y){
+  if(esMalaga()) return { fs: festivosDe(y).map(f=>({ d:f.d, n:f.n.replace(' (local)',''), k: f.n.includes('(local)') ? 'loc' : 'fest' })), oficial: true };
+  const pr = PROVINCIAS.find(p=>p[0]===provCal()), cc = pr[1], p = pascua(y), f = md => `${y}-${md}`;
+  const esp = md => md==='JS' ? [sumaDias(p,-3),'Jueves Santo'] : md==='LP' ? [sumaDias(p,1),'Lunes de Pascua'] : [f(md.slice(0,5)), md.slice(6)];
+  let fs, oficial = !!(NAC_FEST[y] && CCAA_FEST[y]);
+  if(oficial) fs = [...NAC_FEST[y], ...CCAA_FEST[y][cc]].map(([md, n])=>({ d:f(md), n, k:'fest' }));
+  else fs = [['01-01','Año Nuevo'],['01-06','Epifanía del Señor'],[null,'Viernes Santo'],['05-01','Fiesta del Trabajo'],['08-15','Asunción de la Virgen'],['10-12','Fiesta Nacional de España'],['11-01','Todos los Santos'],['12-06','Día de la Constitución'],['12-08','Inmaculada Concepción'],['12-25','Natividad del Señor']]
+      .map(([md, n])=>({ d: md ? f(md) : sumaDias(p,-2), n, k:'fest' })).concat(CCAA_HAB[cc].map(x=>{ const [d, n] = esp(x); return { d, n, k:'fest' }; }));
+  if(pr[2]) fs.push({ d:f(pr[2][0]), n:pr[2][1], k:'isla' });
+  const vistos = new Set(); fs = fs.filter(x=>!vistos.has(x.d) && vistos.add(x.d)).sort((a,b)=>a.d.localeCompare(b.d));
+  return { fs, oficial };
+}
+/* puentes con los festivos de la provincia: día laborable entre dos días libres; el puente es todo el bloque */
+function puentesProv(y){
+  if(esMalaga()) return puentesDe(y);
+  const fs = new Map([y-1, y, y+1].flatMap(a=>festProv(a).fs.map(f=>[f.d, f.n]))), libre = d => diaSem(d)>=5 || fs.has(d), out = [];
+  diasDelAnio(y).forEach(d=>{
+    if(libre(d) || !libre(sumaDias(d,-1)) || !libre(sumaDias(d,1))) return;
+    let a = sumaDias(d,-1), b; while(libre(sumaDias(a,-1))) a = sumaDias(a,-1);
+    b = sumaDias(d,1); while(libre(sumaDias(b,1))) b = sumaDias(b,1);
+    const u = out[out.length-1]; if(u && a<=u.hasta){ u.hasta = b > u.hasta ? b : u.hasta; return; }
+    let n = ''; for(let x=a; x<=b; x=sumaDias(x,1)) if(fs.has(x)){ n = fs.get(x); break; }
+    out.push({ desde:a, hasta:b, n });
+  });
+  return out;
+}
+const ssCal = y => esMalaga() ? semanaSanta(y) : ssAuto(y);
 function marcasCal(y){
   const m = new Map(), pon = (d, k, n) => { if(!m.has(d)) m.set(d, { k:new Set(), n:[] }); const o = m.get(d); o.k.add(k); if(n && !o.n.includes(n)) o.n.push(n); };
   const rango = (a, b, k, n) => { for(let d=a; d<=b; d=sumaDias(d,1)) pon(d, k, n); };
-  const ss = semanaSanta(y); rango(ss.desde, ss.hasta, 'ss', 'Semana Santa');
+  const ss = ssCal(y); rango(ss.desde, ss.hasta, 'ss', 'Semana Santa');
   rango(`${y}-01-01`, `${y}-01-06`, 'nav', 'Navidad'); rango(`${y}-12-24`, `${y}-12-31`, 'nav', 'Navidad');
   pon(`${y}-12-24`, 'nav', 'Nochebuena'); pon(`${y}-12-31`, 'nav', 'Nochevieja'); pon(`${y}-01-05`, 'nav', 'Víspera de Reyes');
-  puentesDe(y).forEach(p=>rango(p.desde < `${y}-01-01` ? `${y}-01-01` : p.desde, p.hasta > `${y}-12-31` ? `${y}-12-31` : p.hasta, 'pte', `Puente${p.n ? ' de ' + p.n : ''}`));
-  festivosDe(y).forEach(f=>{ if(f.d.startsWith(String(y))) pon(f.d, f.n.includes('(local)') ? 'loc' : 'fest', f.n.replace(' (local)', '')); });
+  puentesProv(y).forEach(p=>rango(p.desde < `${y}-01-01` ? `${y}-01-01` : p.desde, p.hasta > `${y}-12-31` ? `${y}-12-31` : p.hasta, 'pte', `Puente${p.n ? ' de ' + p.n : ''}`));
+  festProv(y).fs.forEach(f=>{ if(f.d.startsWith(String(y))) pon(f.d, f.k==='fest' ? 'fest' : 'loc', f.n); });
   return m;
 }
 /* las fechas destacadas del año, en orden: cada festivo, la Semana Santa, la Navidad y los puentes */
 function destacadasCal(y){
-  const ss = semanaSanta(y), out = [];
-  festivosDe(y).filter(f=>f.d.startsWith(String(y))).forEach(f=>out.push({ desde:f.d, hasta:f.d, n:f.n.replace(' (local)',''), k: f.n.includes('(local)') ? 'loc' : 'fest' }));
+  const ss = ssCal(y), out = [];
+  festProv(y).fs.filter(f=>f.d.startsWith(String(y))).forEach(f=>out.push({ desde:f.d, hasta:f.d, n:f.n, k: f.k==='fest' ? 'fest' : 'loc' }));
   out.push({ desde:ss.desde, hasta:ss.hasta, n:'Semana Santa', k:'ss' });
-  puentesDe(y).forEach(p=>out.push({ desde:p.desde, hasta:p.hasta, n:`Puente${p.n ? ' de ' + p.n : ''}`, k:'pte' }));
+  puentesProv(y).forEach(p=>out.push({ desde:p.desde, hasta:p.hasta, n:`Puente${p.n ? ' de ' + p.n : ''}`, k:'pte' }));
   out.push({ desde:`${y}-12-24`, hasta:`${y+1}-01-06`, n:'Navidad', k:'nav' });
   return out.sort((a,b)=>a.desde.localeCompare(b.desde) || (a.hasta===a.desde) - (b.hasta===b.desde));
 }
 const CAL_TIPO = { fest:'Festivo', loc:'Festivo local', ss:'Semana Santa', pte:'Puente', nav:'Navidad' };
+const tipoCal = k => k==='loc' && !esMalaga() ? 'Fiesta de la isla' : CAL_TIPO[k];
+const DIAS_LARGO = ['lunes','martes','miércoles','jueves','viernes','sábado','domingo'];
+const fLargo2 = d => `${DIAS_LARGO[diaSem(d)]}, ${Number(d.slice(8))} de ${MESES_L[Number(d.slice(5,7))-1].toLowerCase()} de ${d.slice(0,4)}`;
+function elegirDiaCal(d){ UI.calDia = UI.calDia===d ? null : d; if(UI.calDia){ UI.calMes = Number(d.slice(5,7)) - 1; UI.calVer = 'meses'; } pintar(); }
+/* lo que pasa el día elegido: qué día es, sus marcas, cuánto falta y quién está de vacaciones */
+function detalleCal(d, mk){
+  const hoy = hoyIso(), o = mk.get(d), dif = Math.round((pd(d) - pd(hoy)) / 864e5);
+  const cuando = dif===0 ? 'Hoy' : dif===1 ? 'Mañana' : dif===-1 ? 'Ayer' : dif>0 ? `Dentro de ${dif} días` : `Hace ${-dif} días`;
+  const tags = o ? [...o.k].map(k=>`<span class="cal-tag k-${k}">${tipoCal(k)}</span>`).join('') : '';
+  const vac = S.trabajadores.filter(enCtx).filter(t=>tieneRot(t, Number(d.slice(0,4))) && COD_VAC.has(diaDe(t, d)||'')).map(t=>t.nombre);
+  return `<div class="cal-det"><div class="cal-det-c"><b>${fLargo2(d)}</b><span>${cuando} · semana ${numSemana(lunesDe(d))}${diaSem(d)>=5 ? ' · fin de semana' : ''}</span></div>
+    ${o ? `<p class="cal-det-n">${o.n.map(esc).join(' · ')}</p><div class="cal-det-t">${tags}</div>` : `<p class="cal-det-n muted">${diaSem(d)>=5 ? 'Fin de semana' : 'Día laborable'}</p>`}
+    <p class="cal-det-v">${vac.length ? `De vacaciones: <b>${vac.length}</b> · ${vac.slice(0,4).map(esc).join(', ')}${vac.length>4?'…':''}` : 'Nadie del departamento de vacaciones'}</p>
+    <button class="cerrar" onclick="elegirDiaCal('${d}')" aria-label="Quitar el día elegido">×</button></div>`;
+}
 function vCalendario(){
-  const y = S.anio, mk = marcasCal(y), hoy = hoyIso(), ds = destacadasCal(y);
-  const nFest = festivosDe(y).filter(f=>f.d.startsWith(String(y))).length, nPte = puentesDe(y).length;
-  const libres = festivosDe(y).filter(f=>f.d.startsWith(String(y)) && diaSem(f.d) < 5).length;
+  const y = S.anio, mk = marcasCal(y), hoy = hoyIso(), ds = destacadasCal(y), fp = festProv(y), sel = UI.calDia && UI.calDia.startsWith(String(y)) ? UI.calDia : null;
+  /* en el móvil se ve un mes cada vez: el del día elegido, el que se eligió o el de hoy */
+  const mesM = UI.calMes ?? (sel ? Number(sel.slice(5,7)) - 1 : String(y)===hoy.slice(0,4) ? Number(hoy.slice(5,7)) - 1 : 0);
+  const fsY = fp.fs.filter(f=>f.d.startsWith(String(y))), nPte = puentesProv(y).length, libres = fsY.filter(f=>diaSem(f.d) < 5).length, ss = ssCal(y);
   const mes = mi => { const ini = `${y}-${String(mi+1).padStart(2,'0')}-01`, n = new Date(Date.UTC(y, mi+1, 0)).getUTCDate(), hueco = diaSem(ini);
     let c = '';
     for(let i=0;i<hueco;i++) c += '<span class="cal-v"></span>';
     for(let dd=1; dd<=n; dd++){ const d = `${y}-${String(mi+1).padStart(2,'0')}-${String(dd).padStart(2,'0')}`, o = mk.get(d), ks = o ? [...o.k] : [];
-      const cls = ['cal-d', diaSem(d)>=5 ? 'fin' : '', ...ks.map(k=>'k-'+k), d===hoy ? 'hoy' : ''].filter(Boolean).join(' ');
-      const tit = `${fmt(d)}${o ? ': ' + o.n.join(' · ') : ''}`;
-      c += `<span class="${cls}" title="${esc(tit)}">${dd}</span>`; }
-    return `<div class="cal-mes"><h4>${MESES_L[mi]}</h4><div class="cal-sem">${['L','M','X','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cal-dias">${c}</div></div>`; };
-  const fila = x => { const un = x.desde===x.hasta, prox = x.hasta >= hoy && x.desde.slice(0,4)<=String(y);
-    const falta = x.desde > hoy ? Math.round((pd(x.desde) - pd(hoy)) / 864e5) : null;
-    return `<li class="cal-f k-${x.k}${x.hasta < hoy ? ' pasado' : ''}"><i></i><div><b>${esc(x.n)}</b><span>${un ? `${['lunes','martes','miércoles','jueves','viernes','sábado','domingo'][diaSem(x.desde)]}, ${fmt(x.desde)}` : `${fCorto(x.desde)} – ${fmt(x.hasta)}`}</span></div>
-      <small>${CAL_TIPO[x.k]}${falta!=null && prox ? `<br>${falta===1 ? 'mañana' : `en ${falta} días`}` : x.desde<=hoy && hoy<=x.hasta ? '<br>ahora' : ''}</small></li>`; };
-  const cab = `<div class="portada m-cal anim"><h2><span class="pict">${ICO.calendario}</span>Calendario</h2>
-    <p>El año ${y} con los festivos de Málaga capital, la Semana Santa, la Navidad y los puentes.</p></div>`;
-  const barra = `<div class="barra-herr"><div class="anio" title="Año"><button onclick="cambiarAnio(-1)" aria-label="Año anterior">‹</button><b>${y}</b><button onclick="cambiarAnio(1)" aria-label="Año siguiente">›</button></div>
-      <span class="cal-res">${nFest} festivos (${libres} entre semana) · ${nPte} puente${nPte===1?'':'s'} · Semana Santa del ${fCorto(semanaSanta(y).desde)} al ${fCorto(semanaSanta(y).hasta)}</span>
-      <span class="esp"></span><button class="btn" onclick="abrirPuntos(${y})">${ICO.estrella} Cambiar festivos y puentes</button></div>`;
-  const ley = `<div class="leyv cal-ley">${Object.entries({fest:'Festivo',loc:'Festivo local',ss:'Semana Santa',pte:'Puente',nav:'Navidad'}).map(([k,t])=>`<span><i class="cal-li k-${k}"></i>${t}</span>`).join('')}<span><i class="cal-li hoy"></i>Hoy</span></div>`;
-  return cab + `<div class="tarjeta anim" style="--i:1">${barra}${ley}
-    <div class="cal-cuerpo"><div class="cal-meses">${MESES_L.map((_,i)=>mes(i)).join('')}</div>
-      <aside class="cal-lista"><h3>Fechas destacadas de ${y}</h3><ul>${ds.map(fila).join('')}</ul></aside></div></div>`;
+      const cls = ['cal-d', diaSem(d)>=5 ? 'fin' : '', ...ks.map(k=>'k-'+k), d===hoy ? 'hoy' : '', d===sel ? 'sel' : ''].filter(Boolean).join(' ');
+      const tit = `${fLargo2(d)}${o ? ': ' + o.n.join(' · ') : ''}`;
+      c += `<button type="button" class="${cls}" title="${esc(tit)}" aria-label="${esc(tit)}" aria-pressed="${d===sel}" onclick="elegirDiaCal('${d}')">${dd}</button>`; }
+    return `<div class="cal-mes${mi===mesM ? ' act' : ''}"><h4>${MESES_L[mi]}</h4><div class="cal-sem">${['L','M','X','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cal-dias">${c}</div></div>`; };
+  const fila = x => { const un = x.desde===x.hasta, falta = x.desde > hoy ? Math.round((pd(x.desde) - pd(hoy)) / 864e5) : null;
+    return `<li><button type="button" class="cal-f k-${x.k}${x.hasta < hoy ? ' pasado' : ''}${sel && sel>=x.desde && sel<=x.hasta ? ' on' : ''}" onclick="elegirDiaCal('${x.desde}')"><i></i><div><b>${esc(x.n)}</b><span>${un ? `${DIAS_LARGO[diaSem(x.desde)]}, ${fmt(x.desde)}` : `${fCorto(x.desde)} – ${fmt(x.hasta)}`}</span></div>
+      <small>${tipoCal(x.k)}${falta!=null ? `<br>${falta===1 ? 'mañana' : `en ${falta} días`}` : x.desde<=hoy && hoy<=x.hasta ? '<br>ahora' : ''}</small></button></li>`; };
+  const pr = PROVINCIAS.find(p=>p[0]===provCal());
+  const cab = `<div class="portada m-cal anim cal-portada"><h2><span class="pict">${ICO.calendario}</span>Calendario</h2></div>`;
+  const barra = `<div class="barra-herr cal-barra"><div class="anio" title="Año"><button onclick="cambiarAnio(-1)" aria-label="Año anterior">‹</button><b>${y}</b><button onclick="cambiarAnio(1)" aria-label="Año siguiente">›</button></div>
+      <label class="cal-prov"><span>Provincia</span><select onchange="ponerProv(this.value)" aria-label="Provincia">${PROVINCIAS.slice().sort((a,b)=>a[0].localeCompare(b[0],'es')).map(p=>`<option${p[0]===pr[0]?' selected':''}>${p[0]}</option>`).join('')}</select></label>
+      <span class="cal-res">${fsY.length} festivos (${libres} entre semana) · ${nPte} puente${nPte===1?'':'s'} · Semana Santa del ${fCorto(ss.desde)} al ${fCorto(ss.hasta)}</span>
+      <span class="esp"></span>${esMalaga() ? `<button class="btn" onclick="abrirPuntos(${y})">${ICO.estrella} Cambiar festivos y puentes</button>` : ''}</div>`;
+  const nota = esMalaga() ? '' : `<p class="cal-nota">${fp.oficial ? `Fiestas nacionales y de ${CCAA_NOM[pr[1]]} del BOE` : `<b>Previsión:</b> el BOE aún no ha publicado las fiestas de ${y}; salen las de siempre de ${CCAA_NOM[pr[1]]}`}${pr[2] ? ', con la de la isla de la capital' : ''}. No salen las dos fiestas locales de cada municipio.</p>`;
+  const ley = `<div class="leyv cal-ley">${Object.entries({fest:'Festivo',loc: esMalaga() ? 'Festivo local' : 'Festivo de la isla',ss:'Semana Santa',pte:'Puente',nav:'Navidad'}).filter(([k])=>k!=='loc' || esMalaga() || pr[2]).map(([k,t])=>`<span><i class="cal-li k-${k}"></i>${t}</span>`).join('')}<span><i class="cal-li hoy"></i>Hoy</span></div>`;
+  setTimeout(ajustarCal, 0);
+  return `<div class="cal-vista">${cab}<div class="tarjeta anim cal-tarjeta" style="--i:1">${barra}${nota}${ley}
+    <div class="cal-movil"><div class="seg" role="group"><button class="${UI.calVer==='lista'?'':'on'}" onclick="UI.calVer='meses';pintar()">Meses</button><button class="${UI.calVer==='lista'?'on':''}" onclick="UI.calVer='lista';pintar()">Fechas</button></div>
+      ${UI.calVer==='lista' ? '' : `<div class="anio cal-mesnav"><button onclick="UI.calMes=(${mesM}+11)%12;pintar()" aria-label="Mes anterior">‹</button><b>${MESES_L[mesM]}</b><button onclick="UI.calMes=(${mesM}+1)%12;pintar()" aria-label="Mes siguiente">›</button></div>`}</div>
+    <div class="cal-cuerpo${UI.calVer==='lista' ? ' ver-lista' : ''}"><div class="cal-meses">${MESES_L.map((_,i)=>mes(i)).join('')}</div>
+      <aside class="cal-lado">${sel ? detalleCal(sel, mk) : '<p class="cal-pista">Pulsa un día para ver qué día es y qué pasa ese día.</p>'}<h3>Fechas destacadas de ${y}${esMalaga() ? '' : ` · ${esc(pr[0])}`}</h3><ul class="cal-lista">${ds.map(fila).join('')}</ul></aside></div></div></div>`;
 }
+/* el calendario ocupa justo la pantalla: no se desliza, solo la lista de fechas por dentro */
+function ajustarCal(){
+  const v = document.querySelector('.cal-vista'); if(!v) return;
+  const top = v.getBoundingClientRect().top + scrollY, tab = innerWidth < 1024 ? (document.querySelector('.nav')?.offsetHeight || 0) : 0;
+  v.style.height = Math.max(420, innerHeight - top - tab - 12) + 'px';
+}
+addEventListener('resize', ()=>{ if(document.querySelector('.cal-vista')) ajustarCal(); });
 /* ---------- Puntos (vista propia desde la 10.52): orden de elección por los puntos del convenio ---------- */
 function vPuntos(){
   const y = S.anio;

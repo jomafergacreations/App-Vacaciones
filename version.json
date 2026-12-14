@@ -1,5 +1,5 @@
 {
-  "version": "10.75.0",
+  "version": "10.76.0",
   "fecha": "2026-12-14",
-  "novedades": "Nuevo módulo Calendario: festivos, Semana Santa, Navidad y puentes de cada año."
+  "novedades": "Calendario fijo en pantalla, con día elegido y cualquier provincia de España."
 }
