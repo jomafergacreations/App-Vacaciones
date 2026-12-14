@@ -777,8 +777,13 @@ html.oscuro .fd-op.on .fd-caja{background:#3F63DB;border-color:#3F63DB}
 .vatajos{margin-left:auto;color:var(--gris);font-size:12.5px}
 kbd{display:inline-block;min-width:18px;padding:0 5px;border:1px solid var(--border-strong);border-bottom-width:2px;border-radius:4px;background:var(--surface);font:500 11.5px var(--font-body);text-align:center;color:var(--text)}
 /* por trabajador: bloque de vacaciones arriba y cuentas plegadas */
-.it-intro{display:flex;flex-direction:column;gap:12px} .it-cab{border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 18px;background:var(--surface)}
-.it-cab h3{margin:0 0 4px;font-size:17px} .it-cab p{margin:0 0 8px;color:var(--gris);font-size:14px} .it-que{margin:0;padding-left:18px;font-size:13.5px;line-height:1.55} .it-que li{margin:2px 0}
+.it-intro{display:flex;flex-direction:column;gap:12px;margin-top:4px} .it-top{border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 18px;background:var(--surface)}
+.it-top h3{margin:0 0 2px;font-size:17px} .it-top>p{margin:0 0 12px;color:var(--gris);font-size:14px}
+.it-fila{display:grid;grid-template-columns:96px 1fr;gap:8px;align-items:start;padding:6px 0;border-top:1px solid var(--fino)} .it-et{font-size:13px;font-weight:600;color:var(--gris);padding-top:7px}
+.it-chips{display:flex;flex-wrap:wrap;gap:6px} .it-chip{border:1px solid var(--border-strong);background:var(--surface);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:inherit}
+.it-chip b{font-weight:600;color:var(--gris);margin-left:2px} .it-chip:hover{border-color:var(--primary)} .it-chip.on{background:var(--primary);border-color:var(--primary);color:#fff} .it-chip.on b{color:#fff}
+.it-que-d{font-size:13.5px;color:var(--gris)} .it-que-d summary{cursor:pointer;padding:4px 0} .it-que-d .it-que{color:var(--texto,inherit);margin-top:6px}
+@media (max-width:640px){ .it-fila{grid-template-columns:1fr} .it-et{padding-top:0} } .it-que{margin:0;padding-left:18px;font-size:13.5px;line-height:1.55} .it-que li{margin:2px 0}
 .it-lista-cab{display:flex;align-items:baseline;gap:10px;margin-top:2px} .it-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px}
 .it-p{display:grid;grid-template-columns:1fr auto;grid-template-areas:"n e" "m e";gap:1px 10px;align-items:center;text-align:left;border:1px solid var(--border);border-radius:8px;background:var(--surface);padding:8px 10px;cursor:pointer;font:inherit;color:inherit}
 .it-p:hover{border-color:var(--primary);background:var(--senal-suave)} .it-n{grid-area:n;font-weight:600;font-size:13px} .it-m{grid-area:m;font-size:12px;color:var(--gris)} .it-p .aj-p{grid-area:e}
@@ -1583,11 +1588,11 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.65.0';
+const APP_VERSION = '10.66.0';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
-  '10.65.0': [
-    { titulo:'Los ajustes de jornada, en Excel', donde:'Jornada › Ajustes de jornada › Descargar en Excel', texto:'Descarga un Excel con un cuadro claro de cuántos días de AJ corresponden en cada grupo (cada rotación) según los días de vacaciones (24, 26, 30…), y debajo el detalle de cada caso: días de la rotación, días de trabajo efectivo, horas, jornada, horas de más, AJ en días y horas, y quiénes son. Las jornadas reducidas van en el detalle. Cabe en una hoja apaisada para imprimir.' }
+  '10.66.0': [
+    { titulo:'«Por trabajador», más limpio', donde:'Vacaciones › Por trabajador', texto:'Al entrar ya no sale la lista de toda la plantilla: arriba tienes «¿Con quién quieres trabajar?» con el buscador y botones para elegir por grupo, por contrato o por cómo van sus vacaciones (les faltan, tienen de más, sin rotación, todo puesto), cada uno con cuántos son. Solo al pulsar uno aparecen esas personas; «× Quitar» lo deja como al principio. La explicación de lo que se puede hacer queda plegada.' }
   ],
   '10.56.1': [
     { titulo:'Excel de días disponibles, listo para mandar', donde:'Vacaciones › Por trabajador › Días disponibles',
@@ -2389,7 +2394,7 @@ const faltaActividad = t => t.contrato==='discontinuo' && diasActividad(t)===0;
 function ir(v){
   UI.soloInc = false;
   /* al entrar en Vacaciones desde otra pantalla, «Por trabajador» empieza sin nadie elegido (10.64) */
-  if(v==='vacaciones' && UI.vista!=='vacaciones') UI.vacTrab = null;
+  if(v==='vacaciones' && UI.vista!=='vacaciones'){ UI.vacTrab = null; UI.itSel = null; }
   if(v===UI.vista && v!=='inicio'){ pintar(); scrollTo({top:0, behavior:'smooth'}); return; }
   const cambiar = () => { UI.vista = v; pintar(true); scrollTo(0,0); };
   if(document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(cambiar);
@@ -4067,7 +4072,7 @@ function vVacaciones(){
       ${DESHACER.length ? `<button class="btn" onclick="deshacerDia()" title="Ctrl + Z">↶ Deshacer</button>` : ''}
       <button class="btn" onclick="abrirRotaciones()" title="El Excel con la plantilla, su rotación anual y sus vacaciones (también si se han puesto a mano)">${ICO.subir} Importar rotación y vacaciones</button>
     </div>`;
-  const leyenda = tab==='res' ? '' : `<div class="leyv">${LEYENDA_VAC.map(c=>`<span><i class="${DIA_EST[c].cls}">${DIA_EST[c].txt}</i>${DIA_EST[c].nombre}</span>`).join('')}${S.trabajadores.some(t=>hayCupos(orgClave(t), S.anio)) ? '<span><i class="c-t cupo-si"></i>Puede cogerlo: cabe en el cupo</span><span><i class="c-t cupo-no"></i>No cabe en el cupo</span><span><i class="c-h lleno-ley">H</i>Vacaciones que incumplen el cupo</span>' : ''}<span><i class="c-hd">H</i>Vacaciones desprogramadas</span><span><i class="c-hx">H</i>Vacaciones de más</span></div>`;
+  const leyenda = tab==='res' || (tab==='trab' && !elegido) ? '' : `<div class="leyv">${LEYENDA_VAC.map(c=>`<span><i class="${DIA_EST[c].cls}">${DIA_EST[c].txt}</i>${DIA_EST[c].nombre}</span>`).join('')}${S.trabajadores.some(t=>hayCupos(orgClave(t), S.anio)) ? '<span><i class="c-t cupo-si"></i>Puede cogerlo: cabe en el cupo</span><span><i class="c-t cupo-no"></i>No cabe en el cupo</span><span><i class="c-h lleno-ley">H</i>Vacaciones que incumplen el cupo</span>' : ''}<span><i class="c-hd">H</i>Vacaciones desprogramadas</span><span><i class="c-hx">H</i>Vacaciones de más</span></div>`;
   const pasos = tab==='res' ? '' : `<div class="vpasos"><span class="vp"><b>1</b>${tab==='dep'?'Pincha un día de alguien':'Pincha un día'}, o arrastra para coger varios</span><span class="vp"><b>2</b>Elige qué poner en el menú</span><span class="vatajos">Atajos: <kbd>H</kbd> vacaciones · <kbd>Supr</kbd> quitar · <kbd>R</kbd> descanso · <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshacer</span></div>`;
   if(!conRot.length) return cab + `<div class="tarjeta anim" style="--i:1">${barra}
     <div class="vacio"><h3>Todavía no hay rotaciones de ${y}</h3><p>Importa el Excel de la rotación anual y aquí verás el calendario de todos y las vacaciones de cada uno.</p>
@@ -4076,7 +4081,7 @@ function vVacaciones(){
   const nadie = `<p class="muted" style="margin:14px 0">Nadie coincide con la búsqueda o los filtros.</p>`;
   const cuerpo = tab==='res' ? filtros + (ts.length ? vacResumen(ts, y) : nadie)
     : tab==='dep' ? filtros + pasos + (ts.length ? vacDepartamento(ts, y) : nadie)
-    : (elegido ? pasos + vacTrabajador(lista, elegido, y, filtros) : introTrab(lista, y, filtros));
+    : (elegido ? pasos + vacTrabajador(lista, elegido, y, filtros) : introTrab(lista, y));
   return cab + aviso + `<div class="tarjeta anim" style="--i:2">${barra}${cuerpo}${leyenda}</div>`;
 }
 
@@ -4453,19 +4458,30 @@ async function descargarDispo(){
   document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   toast(`Excel descargado: ${nombre}`);
 }
-/* «Por trabajador» sin nadie elegido: qué se puede hacer aquí y la lista de los que pasan los filtros */
+/* «Por trabajador» sin nadie elegido (10.64; más limpio en la 10.66): arriba las formas de elegir;
+   la lista de personas solo sale cuando se elige un grupo, un contrato o cómo van sus vacaciones */
 function introTrab(lista, y, filtros){
-  const hayF = ['vacCon','vacProd','vacDep'].some(c=>fsel(c).length);
-  const est = { ok:['ok','Todo puesto'], falta:['aviso','Faltan'], pasa:['mal','De más'], sin:['gris','Sin rotación'] };
-  const gente = lista.map(t=>{ const e = tieneRot(t, y) ? estadoVac(t, y) : 'sin', [cl, tx] = est[e] || est.sin;
-    return `<button type="button" class="it-p" onclick="comboElige('${t.id}')"><span class="it-n">${esc(t.nombre)}${esSup(t)?' <span class="sup-p">Sup.</span>':''}</span><span class="it-m">${CONTRATOS[t.contrato]?.corto||''}${t.grupo?` · ${esc(t.grupo)}`:''}</span><span class="aj-p ${cl==='gris'?'':cl}"${cl==='gris'?' style="background:var(--surface-2);color:var(--gris)"':''}>${tx}</span></button>`; }).join('');
-  return `<div class="vtrab"><aside class="vlado">${filtros}</aside><div class="vder it-intro">
-    <div class="it-cab"><h3>El calendario de cada trabajador</h3>
-      <p>Escribe un nombre en el buscador de arriba o elige a alguien de la lista para ver su año entero. Con los filtros de contrato, producto y departamento acotas la lista.</p>
-      <ul class="it-que"><li><b>Poner o quitar vacaciones</b>, descansos, festivos y ajustes de jornada: pincha un día o arrastra sobre varios.</li><li><b>Ver si cabe en el cupo:</b> sus días de trabajo salen en verde si puede cogerlos y en rojo si no.</li><li><b>Desprogramar</b> un día de vacaciones y llevar la cuenta de las 3 del año.</li><li><b>Sus cuentas:</b> vacaciones puestas y pendientes, ajustes de jornada (tiempos completos), puntos y, a los fijos discontinuos, sus días disponibles para mandárselos.</li></ul></div>
-    <div class="it-lista-cab"><b>${hayF ? 'Con estos filtros' : 'Todos'}</b><span class="muted">${lista.length} persona${lista.length===1?'':'s'}</span></div>
-    ${lista.length ? `<div class="it-lista">${gente}</div>` : '<p class="muted">Nadie coincide con los filtros.</p>'}
-  </div></div>`;
+  const est = t => tieneRot(t, y) ? estadoVac(t, y) : 'sin';
+  const EST = { falta:['aviso','Les faltan vacaciones'], pasa:['mal','Tienen de más'], sin:['gris','Sin rotación'], ok:['ok','Todo puesto'] };
+  const grupos = [...new Set(lista.map(t=>t.grupo || ''))].sort((a,b)=>(a===''?1:0)-(b===''?1:0) || a.localeCompare(b,'es',{numeric:true}));
+  const ops = [
+    ['grupo', 'Grupo', grupos.map(g=>[g, g || 'Sin grupo', lista.filter(t=>(t.grupo||'')===g).length])],
+    ['contrato', 'Contrato', Object.keys(CONTRATOS).map(c=>[c, CONTRATOS[c].nombre || CONTRATOS[c].corto, lista.filter(t=>t.contrato===c).length]).filter(o=>o[2])],
+    ['estado', 'Vacaciones', Object.keys(EST).map(e=>[e, EST[e][1], lista.filter(t=>est(t)===e).length]).filter(o=>o[2])],
+  ];
+  const sel = UI.itSel, pasa = t => !sel ? false : sel.tipo==='grupo' ? (t.grupo||'')===sel.val : sel.tipo==='contrato' ? t.contrato===sel.val : est(t)===sel.val;
+  const chips = ops.map(([tipo, et, l])=>`<div class="it-fila"><span class="it-et">${et}</span><div class="it-chips">${l.map(([v, txt, n])=>{ const on = sel && sel.tipo===tipo && sel.val===v;
+    return `<button type="button" class="it-chip${on?' on':''}" aria-pressed="${on}" onclick="UI.itSel=${on?'null':`{tipo:'${tipo}',val:'${esc(v)}'}`};pintar()">${esc(txt)} <b>${n}</b></button>`; }).join('')}</div></div>`).join('');
+  const elegidos = sel ? lista.filter(pasa) : [];
+  const nomSel = sel ? (ops.find(o=>o[0]===sel.tipo)[2].find(o=>o[0]===sel.val)?.[1] || '') : '';
+  const gente = elegidos.map(t=>{ const e = est(t), [cl, tx] = EST[e];
+    return `<button type="button" class="it-p" onclick="comboElige('${t.id}')"><span class="it-n">${esc(t.nombre)}${esSup(t)?' <span class="sup-p">Sup.</span>':''}</span><span class="it-m">${CONTRATOS[t.contrato]?.corto||''}${t.grupo?` · ${esc(t.grupo)}`:''}</span><span class="aj-p ${cl==='gris'?'':cl}"${cl==='gris'?' style="background:var(--surface-2);color:var(--gris)"':''}>${e==='falta'?`Faltan ${vacDe(t)-(vacEnRot(t, y)||0)}`:e==='pasa'?'De más':e==='ok'?'Todo puesto':'Sin rotación'}</span></button>`; }).join('');
+  return `<div class="it-intro">
+    <div class="it-top"><h3>¿Con quién quieres trabajar?</h3><p>Escribe su nombre en el buscador de arriba, o elige un grupo, un contrato o cómo van sus vacaciones para ver a quiénes.</p>${chips}</div>
+    ${sel ? `<div class="it-lista-cab"><b>${esc(nomSel)}</b><span class="muted">${elegidos.length} persona${elegidos.length===1?'':'s'}</span><button type="button" class="enlace" onclick="UI.itSel=null;pintar()">× Quitar</button></div>
+      ${elegidos.length ? `<div class="it-lista">${gente}</div>` : '<p class="muted">Nadie.</p>'}`
+    : `<details class="it-que-d"><summary>Qué puedes hacer en el calendario de cada uno</summary><ul class="it-que"><li><b>Poner o quitar vacaciones</b>, descansos, festivos y ajustes de jornada: pincha un día o arrastra sobre varios.</li><li><b>Ver si cabe en el cupo:</b> sus días de trabajo salen en verde si puede cogerlos y en rojo si no.</li><li><b>Desprogramar</b> un día de vacaciones y llevar la cuenta de las 3 del año.</li><li><b>Sus cuentas:</b> vacaciones, ajustes de jornada, puntos y, a los fijos discontinuos, sus días disponibles para mandárselos.</li></ul></details>`}
+  </div>`;
 }
 function vacTrabajador(lista, t, y, filtros=''){
   const i = lista.indexOf(t), hoy = hoyIso();

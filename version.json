@@ -1,5 +1,5 @@
 {
-  "version": "10.65.0",
+  "version": "10.66.0",
   "fecha": "2026-12-14",
-  "novedades": "Ajustes de jornada por grupo y días de vacaciones, en Excel."
+  "novedades": "Vacaciones › Por trabajador: primero eliges grupo, contrato o estado y luego salen las personas."
 }
