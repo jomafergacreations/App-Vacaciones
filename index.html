@@ -811,6 +811,7 @@ kbd{display:inline-block;min-width:18px;padding:0 5px;border:1px solid var(--bor
 .mcic .mdia-ops button.on{box-shadow:inset 0 0 0 2px var(--primary);border-color:transparent}
 .mcic .mdia-ops button.grande:first-child{background:inherit;border-color:var(--linea)}
 .cic-fh{font-size:10px;font-weight:700;line-height:1} .mcic-nota{display:block;font-size:12px;color:var(--gris);margin:-2px 0 8px;line-height:1.4}
+.banda.j-ciclo{display:block;background:var(--senal-suave);border-color:transparent;border-left:3px solid var(--primary);font-size:13.5px;line-height:1.45}
 .mcic-h{margin-top:10px;padding-top:10px;border-top:1px solid var(--fino)} .mcic-h>b{display:block;font-size:13px;margin-bottom:6px}
 .mcic-cp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--fino)} .mcic-cp .btn{justify-content:center;gap:6px;font-size:13px} .mcic-cp kbd{font:inherit;font-size:11px;color:var(--gris);border:1px solid var(--border-strong);border-radius:4px;padding:0 4px} .mcic-pv{font-weight:700;font-variant-numeric:tabular-nums}
 .mcic-bot{display:grid;grid-template-columns:1fr 1.3fr;gap:8px;margin-top:8px} .mcic-bot .btn{justify-content:center}
@@ -1619,11 +1620,11 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.73.0';
+const APP_VERSION = '10.74.0';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
-  '10.73.0': [
-    { titulo: 'Festivos con horario en la rotación propia', donde: 'Personal › ficha › rotación propia', texto: 'Los festivos cuentan horas. Al marcar un día como festivo puedes ponerle su hora de entrada y de salida: la casilla enseña la F con el horario, y esas horas suman en su año y en sus ajustes de jornada. Sin horario, el festivo cuenta 0 h. También se copian y pegan con Ctrl+C y Ctrl+V.' },
+  '10.74.0': [
+    { titulo: 'La jornada sale de la rotación propia', donde: 'Personal › ficha del trabajador', texto: 'Si le pones una rotación propia y su media es de menos de 40 h a la semana, su jornada se pone sola con esa media (y sus horas al año). Si estaba como tiempo completo, pasa a tiempo parcial con jornada garantizada. Si cambias su rotación, la jornada cambia con ella.' },
   ],
   '10.56.1': [
     { titulo:'Excel de días disponibles, listo para mandar', donde:'Vacaciones › Por trabajador › Días disponibles',
@@ -2837,14 +2838,30 @@ function abrirFicha(id){
   if(t && sinSeparar(t)){ Object.assign(UI.edit, separarNombre(t.nombre)); UI.edit._junto = t.nombre; }
   pintarFicha(true);
 }
+/* desde la 10.74 (petición del usuario): con la rotación propia completa y menos de 40 h a la semana de media,
+   su jornada sale del ciclo (horas a la semana = media del ciclo) y, si era tiempo completo, pasa a parcial con jornada garantizada */
+function jornadaCiclo(e){
+  const c = e?.ciclo, hs = S.ajustes?.hSemana || 40;
+  if(!c || e.contrato==='discontinuo' || !c.t.flat().every(diaCicloOk)) return null;
+  const media = Math.round(mediaCiclo(c) * 100) / 100;
+  if(!(media > 0) || media >= hs) return null;
+  return { media, anual: media / hs * (S.ajustes?.hAnio || 1700) };
+}
+function aplicarJornadaCiclo(e){
+  const j = jornadaCiclo(e); if(!j) return null;
+  if(e.contrato==='completo') e.contrato = 'parcial';
+  e.garantizada = true; e.modo = 'semana'; e.valor = j.media; return j;
+}
 function pintarFicha(primera){
   const e = UI.edit, A = S.ajustes;
+  const jC = aplicarJornadaCiclo(e);
   const pct = pctDe(e), sem = semanaDe(e);
-  const campo = (modo, titulo, valor, ud) => { const activo = e.contrato!=='completo' && e.modo===modo;
-    return `<div class="jcampo ${activo?'on':''}" onclick="${e.contrato==='completo'?'':`if(UI.edit.modo!=='${modo}'){cambiarModo('${modo}')}`}"><small>${titulo}</small>
-      <input id="j_${modo}" inputmode="decimal" ${e.contrato==='completo'?'disabled':''} value="${valor==null?'':nh(valor).replace(/\./g,'')}" aria-label="${titulo}"
+  const fija = e.contrato==='completo' || !!jC;   /* con la jornada del ciclo no se escribe a mano */
+  const campo = (modo, titulo, valor, ud) => { const activo = !fija && e.modo===modo;
+    return `<div class="jcampo ${activo?'on':''}" onclick="${fija?'':`if(UI.edit.modo!=='${modo}'){cambiarModo('${modo}')}`}"><small>${titulo}</small>
+      <input id="j_${modo}" inputmode="decimal" ${fija?'disabled':''} value="${valor==null?'':nh(valor).replace(/\./g,'')}" aria-label="${titulo}"
         onfocus="if(UI.edit.modo!=='${modo}') cambiarModo('${modo}', this)" oninput="UI.edit.valor=num(this.value);recalcular()"> <span class="ud">${ud}</span></div>`; };
-  const contratoBtn = k => { const c = CONTRATOS[k]; return `<button type="button" class="${e.contrato===k?'on':''}" style="--cc:${c.color}" onclick="UI.edit.contrato='${k}';pintarFicha()"><b>${c.nombre}</b><span>${c.desc}</span></button>`; };
+  const contratoBtn = k => { const c = CONTRATOS[k]; return `<button type="button" class="${e.contrato===k?'on':''}" style="--cc:${c.color}" onclick="${jornadaCiclo(e) && k==='completo' ? `toast('Con su rotación propia hace menos de ${nh(S.ajustes.hSemana)} h a la semana: es tiempo parcial')` : `UI.edit.contrato='${k}';pintarFicha()`}"><b>${c.nombre}</b><span>${c.desc}</span></button>`; };
   const inact = e.contrato==='discontinuo' ? diasInactivo(e) : 0;
   const periodos = e.contrato!=='discontinuo' ? '' : `<div class="bloque"><h3>Periodos de inactividad en ${S.anio}</h3>
       <div class="periodos">${e.cese.map((p,i)=>`<div class="periodo">
@@ -2909,14 +2926,15 @@ function pintarFicha(primera){
           <label style="flex:0 1 170px">Grupo de rotación<input value="${esc(e.grupo||'')}" placeholder="Por ejemplo, Grupo 1" oninput="UI.edit.grupo=this.value" autocomplete="off"></label>
           <div><span class="flab" style="display:block;margin-bottom:6px">Puesto</span><div class="seg" role="group" aria-label="Puesto"><button type="button" class="${e.rol==='sup'?'':'on'}" onclick="UI.edit.rol='';pintarFicha()">Agente</button><button type="button" class="${e.rol==='sup'?'on':''}" onclick="UI.edit.rol='sup';pintarFicha()">Supervisor</button></div></div></div></div>
       <div class="bloque"><h3>Contrato</h3><div class="contratos">${Object.keys(CONTRATOS).map(contratoBtn).join('')}</div></div>
-      ${e.contrato==='parcial' ? `<div class="bloque"><h3>¿Tiene jornada garantizada?</h3>${siNo('garantizada', '')}</div>` : ''}
+      ${e.contrato==='parcial' && !jC ? `<div class="bloque"><h3>¿Tiene jornada garantizada?</h3>${siNo('garantizada', '')}</div>` : ''}
       ${conBanda(e) ? `<div class="bloque"><h3>Jornada</h3><div class="banda-j">Entre <b id="bjMin">${nh(bandaBase(e).min)} h</b> y <b id="bjMax">${nh(bandaBase(e).max)} h</b> al año
           <small>${e.contrato==='discontinuo' ? `Fijo discontinuo: del ${nh(A.pMin)} % al ${nh(A.pMax)} % de un tiempo completo, por <span id="bjMeses">${nh(mesesFD(e))}</span> de 12 meses.` : `Sin jornada garantizada: del ${nh(A.pMin)} % al ${nh(A.pMax)} % de un tiempo completo (${bandaSemana()} a la semana).`}</small></div>
         ${e.contrato==='discontinuo' ? `<div class="fila" style="margin-top:10px;align-items:flex-end"><label style="flex:0 1 200px">Meses que trabaja al año<input inputmode="decimal" value="${e.meses==null?'':nh(e.meses)}" placeholder="${MESES_FD}" oninput="UI.edit.meses=numPos(this.value);recalcular()"></label>
           <span class="muted" style="font-size:13.5px;padding-bottom:12px">Normalmente ${MESES_FD}. Cámbialo solo en los casos excepcionales.</span></div>` : ''}</div>`
       : `<div class="bloque"><h3>${e.contrato==='parcial'?'Jornada garantizada':'Jornada'}</h3>
+        ${jC ? `<div class="banda j-ciclo">Sale de su <b>rotación propia</b>: ${nh(jC.media)} h a la semana de media, <b>${nh(Math.round((anualDe(e, S.anio) ?? jC.anual)*100)/100)} h al año</b>. Cambia sola si cambias su rotación.</div>` : ''}
         <div class="jornada">${campo('semana','Horas a la semana', sem, 'h')}${campo('pct', e.contrato==='completo'?'Porcentaje':'% de un tiempo completo', pct, '%')}${campo('anio','Horas al año', pct==null?null:pct/100*A.hAnio, 'h')}</div>
-        ${e.contrato!=='completo'?`<p class="muted" style="margin:8px 0 0;font-size:13.5px">Escribe en la casilla que tengas; las otras dos se calculan solas. El porcentaje es siempre sobre un tiempo completo (${nh(A.hSemana)} h a la semana, ${nh(A.hAnio)} h al año).</p>`:''}</div>`}
+        ${!fija?`<p class="muted" style="margin:8px 0 0;font-size:13.5px">Escribe en la casilla que tengas; las otras dos se calculan solas. El porcentaje es siempre sobre un tiempo completo (${nh(A.hSemana)} h a la semana, ${nh(A.hAnio)} h al año).</p>`:''}</div>`}
       ${bConcretado}
       ${bCiclo}
       ${conBanda(e) ? '' : bReducido}
