@@ -34,6 +34,8 @@ def datos():
              'modo': 'pct', 'valor': 100 if i % 2 == 0 else 60, 'grupo': f'Grupo {1 + i % 3}',
              'rol': 'sup' if i in (0, 5, 9) else '', 'rot': {str(Y): rotacion(Y, fd)},
              'horas': {}, 'bajas': [{'desde': f'{Y}-02-03', 'hasta': f'{Y}-02-10'}] if i == 4 else []}
+        if i == 11:
+            t['ciclo'] = {'desde': f'{Y}-01-04', 't': [['06:00-14:00']*5 + ['', ''], ['22:00-06:00']*2 + ['', '', '14:00-20:00', '14:00-20:00', '']]}
         if fd:
             t['cese'] = [{'desde': f'{Y}-01-01', 'hasta': f'{Y}-03-15'}, {'desde': f'{Y}-11-01', 'hasta': f'{Y}-12-14'}]
         ts.append(t)
@@ -50,7 +52,7 @@ PASOS = [
     "ir('jornada')", "if(!document.querySelectorAll('.hub-c').length) throw new Error('Jornada: al entrar deberían salir sus apartados')", "ir('jornada','control')", "ir('jornada','seg')", "ir('jornada','aj')", "if(!document.querySelector('.aj-sec')) throw new Error('Jornada: falta la tabla de ajustes')", "if(ajustesDe(S.trabajadores.find(t=>t.id==='p0'), S.anio)?.tocan==null) throw new Error('ajustesDe no calcula')", "if(!casosAJ(S.trabajadores, S.anio).length || !document.querySelector('.aj-casos')) throw new Error('Jornada: falta la tabla de AJ por grupo')", "descargarAJ()", "abrirJornada('p1')", "vaciarCapa()",
     "ir('vacaciones')", "if(!document.querySelectorAll('.hub-c').length) throw new Error('Vacaciones: al entrar deberían salir sus apartados')", "ir('vacaciones','res')", "UI.vacTab='dep';UI.vacZoom='mes';pintar()", "UI.vacZoom='tri';pintar()", "UI.vacZoom='anio';pintar()",
     "ir('inicio')", "ir('vacaciones','trab')", "if(UI.vacTrab || !document.querySelector('.it-intro')) throw new Error('Por trabajador: al entrar debería salir la introducción sin nadie elegido')", "if(document.querySelector('.it-p')) throw new Error('Por trabajador: la lista de personas no debe salir hasta elegir algo')", "UI.itSel={tipo:'grupo',val:'Grupo 1'};pintar();if(!document.querySelector('.it-p')) throw new Error('Por trabajador: al elegir un grupo no sale su gente')", "comboElige('p3')", "if(!document.querySelector('.vnombre')) throw new Error('Por trabajador: al elegir no sale su calendario')", "UI.vacTab='trab';UI.vacTrab='p2';pintar()", "if(!document.querySelector('.vd.cupo-si') || !document.querySelector('.vd.cupo-no')) throw new Error('Por trabajador: faltan los colores de cupo')", "UI.vacTab='dep';UI.vacZoom='mes';UI.vacMes=6;pintar();if(!document.querySelector('td.cupo-si')) throw new Error('Cuadrante: faltan los colores de cupo')", "ir('puntos')", "if(!document.querySelectorAll('.hub-c').length) throw new Error('Puntos: al entrar deberían salir sus apartados')", "ir('puntos','lista')",
-    "abrirFicha('p1')", "vaciarCapa()", "S.trabajadores.find(t=>t.id==='p0').ciclo={desde:lunesDe(S.anio+'-01-01'),h:[[8,8,8,8,8,0,0],[6,6,6,6,6,6,0]]};abrirFicha('p0')", "if(!document.querySelector('.ciclo-tab')) throw new Error('Ficha: falta la rotación propia')", "aplicarCiclo()", "guardarFicha()", "if(!ajustesDe(S.trabajadores.find(t=>t.id==='p0'), S.anio)?.propia || !anioCiclo(S.trabajadores.find(t=>t.id==='p0'), S.anio).horas) throw new Error('Rotación propia: no calcula su año')", "abrirFicha('p2')", "vaciarCapa()", "abrirFicha()", "vaciarCapa()",
+    "abrirFicha('p1')", "vaciarCapa()", "S.trabajadores.find(t=>t.id==='p0').ciclo=normCiclo({desde:lunesDe(S.anio+'-01-01'),t:[['06:00-14:00','06:00-14:00','06:00-14:00','06:00-14:00','06:00-14:00','',''],['22:00-06:00','22:00-06:00','','','14:00-20:00','14:00-20:00','']]});abrirFicha('p0')", "if(!document.querySelector('.ciclo-tab')) throw new Error('Ficha: falta la rotación propia')", "aplicarCiclo()", "guardarFicha()", "if(!ajustesDe(S.trabajadores.find(t=>t.id==='p0'), S.anio)?.propia || !anioCiclo(S.trabajadores.find(t=>t.id==='p0'), S.anio).horas) throw new Error('Rotación propia: no calcula su año')", "abrirFicha('p2')", "vaciarCapa()", "abrirFicha()", "vaciarCapa()",
     "abrirCupos()", "cupAnio(1)", "cupAnio(-1)", "cupAmbito&&cupAmbito('Grupo 1')", "vaciarCapa()",
     "abrirPuntos()", "vaciarCapa()", "abrirDispo('p2')", "DISPO.solo=true;pintarDispo()", "DISPO.solo=false;pintarDispo()", "DISPO.amb='grp';pintarDispo()", "vaciarCapa()",
     "abrirDesprogs('p1')", "vaciarCapa()", "abrirCopias()", "vaciarCapa()", "abrirRotaciones()", "vaciarCapa()",
@@ -92,6 +94,11 @@ def main():
             pg.on('dialog', lambda d: d.accept())
             pg.add_init_script("localStorage.setItem('control-planning-v10', %s);localStorage.setItem('control-planning-v10-ctx','{\"negocio\":\"gh\",\"depto\":\"Pasaje\"}')" % json.dumps(json.dumps(datos())))
             pg.goto('file://' + INDEX); pg.wait_for_timeout(600)
+            n = pg.evaluate("S.trabajadores.length")
+            if n != 12 or pg.evaluate("FALLO_CARGA"):
+                fallos.append(f'[{ancho}px] los datos de partida no se abren ({n} de 12 trabajadores): {pg.evaluate("FALLO_CARGA")}')
+            if pg.evaluate("(()=>{ const t = S.trabajadores.find(t=>t.id==='p11'); return t ? horasCiclo(t, S.anio+'-01-05') : null; })()") != 8:
+                fallos.append(f'[{ancho}px] la rotación propia guardada no se lee bien')
             for paso in PASOS:
                 n = len(errores)
                 try:
@@ -104,7 +111,10 @@ def main():
                 for vista in ('trab', 'dep'):
                     for t in ('p1', 'p2', 'p0'):
                         n = len(errores)
-                        r = elegir_y_poner(pg, t, vista)
+                        try:
+                            r = elegir_y_poner(pg, t, vista)
+                        except Exception as e:
+                            r = f'error al poner vacaciones ({vista}, {t}): {str(e).splitlines()[0]}'
                         if r: fallos.append(f'[{ancho}px] {r}')
                         if len(errores) > n: fallos.append(f'[{ancho}px] menú del día {vista} {t}: {errores[-1]}')
             pg.close()
