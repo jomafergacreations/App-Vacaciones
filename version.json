@@ -1,5 +1,5 @@
 {
-  "version": "10.79.0",
+  "version": "10.80.0",
   "fecha": "2026-12-14",
-  "novedades": "El Excel de ajustes de jornada sale con tu formato: una fila por persona, por grupos."
+  "novedades": "Nuevo módulo Subir a RSMS: el CSV de descansos, vacaciones y festivos por departamento."
 }

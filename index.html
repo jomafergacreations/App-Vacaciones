@@ -32,7 +32,7 @@
   --border:#DDE3EC; --border-strong:#C5CDD9; --fino:#E9EDF3;
   /* color: lateral azul marino y un color por módulo (Personal azul, Jornada turquesa, Vacaciones verde) */
   --marino:#14233F; --marino-2:#1D3155; --marino-txt:#C3CEE2;
-  --m-personal:#2453D6; --m-jornada:#0B8178; --m-vacaciones:#1E7F4C; --m-puntos:#7C3AED; --m-cal:#C0264E; --cal-fest:#D92D45; --cal-loc:#E0672B; --cal-ss:#EDE4FD; --cal-ss-t:#6D28D9; --cal-pte:#FDF0CF; --cal-pte-t:#9A6200; --cal-nav:#DDF3E6; --cal-nav-t:#13734A;
+  --m-personal:#2453D6; --m-jornada:#0B8178; --m-vacaciones:#1E7F4C; --m-puntos:#7C3AED; --m-cal:#C0264E; --m-rsms:#A1520C; --cal-fest:#D92D45; --cal-loc:#E0672B; --cal-ss:#EDE4FD; --cal-ss-t:#6D28D9; --cal-pte:#FDF0CF; --cal-pte-t:#9A6200; --cal-nav:#DDF3E6; --cal-nav-t:#13734A;
   --success:#1E8A52; --warning:#C27A00; --danger:#D23B30; --thumb:#FFFFFF;
   --radius-sm:6px; --radius:8px; --radius-lg:12px; --radius-pill:999px; --border-width:1px;
   --shadow:0 1px 2px rgba(16,24,40,.05); --shadow-lg:0 16px 40px -12px rgba(16,24,40,.22),0 0 0 1px rgba(16,24,40,.05);
@@ -1427,7 +1427,7 @@ header.shell{background:var(--marino);color:#fff;border-right:0}
 #syncTxt small{color:#7487AA}
 .nov-punto,.sync-punto{box-shadow:0 0 0 2px var(--marino)}
 /* cada módulo con su color: cabecera de pantalla y renglón del Resumen */
-.m-personal{--mc:var(--m-personal)} .m-jornada{--mc:var(--m-jornada)} .m-vacaciones{--mc:var(--m-vacaciones)} .m-puntos{--mc:var(--m-puntos)} .m-cal{--mc:var(--m-cal)}
+.m-personal{--mc:var(--m-personal)} .m-jornada{--mc:var(--m-jornada)} .m-vacaciones{--mc:var(--m-vacaciones)} .m-puntos{--mc:var(--m-puntos)} .m-cal{--mc:var(--m-cal)} .m-rsms{--mc:var(--m-rsms)}
 .portada .pict{background:var(--mc,var(--primary));color:#fff;width:34px;height:34px}
 .portada .pict svg{width:19px;height:19px}
 .imod-ico{background:color-mix(in srgb,var(--mc,var(--primary)) 12%,transparent);color:var(--mc,var(--primary))}
@@ -1594,7 +1594,7 @@ html.oscuro{color-scheme:dark;
   --c-completo:#86A2F6; --c-parcial:#BFA2FF; --c-disc:#F3A762;
 }
 html.oscuro body{background:var(--bg)}
-html.oscuro{--marino:#162036; --marino-2:#1E2A44; --marino-txt:#B4C0D6; --m-personal:#6F8FF2; --m-jornada:#2DB3A6; --m-vacaciones:#3FB57A; --m-puntos:#A78BFA; --m-cal:#F2708F; --cal-fest:#C93A50; --cal-loc:#C8632F; --cal-ss:#2E2546; --cal-ss-t:#C4B1FA; --cal-pte:#3A3020; --cal-pte-t:#F0C66B; --cal-nav:#1D3328; --cal-nav-t:#7CD6A5}
+html.oscuro{--marino:#162036; --marino-2:#1E2A44; --marino-txt:#B4C0D6; --m-personal:#6F8FF2; --m-jornada:#2DB3A6; --m-vacaciones:#3FB57A; --m-puntos:#A78BFA; --m-cal:#F2708F; --m-rsms:#E8964A; --cal-fest:#C93A50; --cal-loc:#C8632F; --cal-ss:#2E2546; --cal-ss-t:#C4B1FA; --cal-pte:#3A3020; --cal-pte-t:#F0C66B; --cal-nav:#1D3328; --cal-nav-t:#7CD6A5}
 html.oscuro .plantilla th,html.oscuro .segj thead th,html.oscuro .fj-sem thead th,html.oscuro .segj thead tr>:first-child,html.oscuro .vgrid tr.grp th,html.oscuro .vgrid tr.grp td{background:#1E2430;color:var(--gris)}
 html.oscuro .portada .pict{color:#0E1116}
 html.oscuro ::selection{background:rgba(111,143,242,.35)}
@@ -1641,6 +1641,46 @@ html.oscuro .c-otro{background:#262A31}
 html.oscuro .c-desp{background:rgba(22,144,179,.18);color:#7FD3EA}
 html.oscuro .vgrid td.mov::after,html.oscuro .vd.mov::after{border-top-color:#F0BE62;border-right-color:#F0BE62}
 html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
+/* Subir a RSMS (10.80) */
+.nav-it .nl-c{display:none}
+@media (max-width:1023px){ .nav-it .nl-l{display:none} .nav-it .nl-c{display:inline} }
+.rs-paso h3{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:16px}
+.rs-n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--m-rsms);color:#fff;font-size:13px;font-weight:700;flex:0 0 auto}
+.rs-fila{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:10px}
+.rs-fila .flab{min-width:96px}
+.rs-fila .seg button small{color:var(--gris);font-weight:500;margin-left:3px}
+.rs-f{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--gris)}
+.rs-f input{width:auto}
+.rs-atajos{display:flex;flex-wrap:wrap;gap:6px}
+.rs-pista{font-size:12.5px}
+.rs-banda{margin:6px 0 0}
+.rs-eq summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;gap:4px}
+.rs-eq summary::-webkit-details-marker{display:none}
+.rs-eq summary h3{margin:0} .rs-eq summary h3::after{content:'▸';color:var(--gris);font-size:13px;margin-left:2px} .rs-eq[open] summary h3::after{content:'▾'}
+.rs-eq summary .muted{font-size:12.5px;padding-left:34px}
+.rs-eq-cuerpo{margin-top:14px}
+table.rs-tab{width:100%;border-collapse:collapse;font-size:13.5px;font-feature-settings:"tnum"}
+table.rs-tab th{background:var(--surface-2);text-align:left;font-weight:600;font-size:12.5px;color:var(--gris);padding:7px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
+table.rs-tab td{padding:6px 10px;border-bottom:1px solid var(--fino);vertical-align:middle}
+table.rs-tab .n{text-align:right;width:1%;white-space:nowrap}
+.rs-cod{display:inline-block;min-width:34px;font-weight:700}
+.rs-in{width:96px;text-transform:uppercase} .rs-in::placeholder{text-transform:none} .rs-deps .rs-in,.rs-tab .rs-in{width:110px;max-width:110px}
+.rs-deps{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:14px}
+.rs-nota{font-size:12.5px;margin:10px 0 0}
+.rs-cab{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin-bottom:10px} .rs-cab h3{margin:0} .rs-cab .esp{flex:1} .rs-cab h3 small{font-weight:500;font-size:13px}
+.rs-alerta{display:flex;flex-direction:column;gap:2px;background:var(--mal-suave);border-left:3px solid var(--mal);border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:12px;font-size:13.5px} .rs-alerta b{color:var(--mal)}
+.rs-bien{color:var(--ok);font-size:13.5px;font-weight:500;margin:0 0 10px}
+.rs-scroll{overflow-x:auto}
+table.rs-pers .nombre{display:block;font-weight:500} table.rs-pers .sub{display:block;font-size:12px;color:var(--gris);margin-top:1px}
+table.rs-pers .rs-ck{width:1%}
+.rs-num input{width:130px;font-feature-settings:"tnum"}
+tr.rs-mal .rs-num input{border-color:var(--mal);background:var(--mal-suave)}
+tr.rs-fuera td:not(.rs-ck):not(.rs-num){opacity:.55}
+.rs-est{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap;background:var(--surface-2);color:var(--gris)}
+.rs-est.ok{background:var(--ok-suave);color:var(--ok)} .rs-est.mal{background:var(--mal-suave);color:var(--mal)} .rs-est.aviso{background:var(--aviso-suave);color:var(--aviso)}
+.rs-res{margin:0 0 10px;font-size:14px}
+.rs-pre{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-x:auto;margin:0;white-space:pre}
+@media (max-width:700px){ .rs-fila .flab{min-width:0;width:100%} table.rs-pers th:nth-child(n+4):nth-child(-n+8),table.rs-pers td:nth-child(n+4):nth-child(-n+8){display:none} table.rs-pers td,table.rs-pers th{padding:6px} .rs-num input{width:104px} }
 /* botón del tema */
 .tema-ico-sol{display:none} html.oscuro .tema-ico-sol{display:block} html.oscuro .tema-ico-luna{display:none}
 @media print{header.shell,.barra-herr,.btn{display:none} main{margin:0}}
@@ -1662,6 +1702,7 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
     <button class="nav-it" data-v="vacaciones" onclick="ir('vacaciones')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Vacaciones</span></button>
     <button class="nav-it" data-v="puntos" onclick="ir('puntos')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg><span>Puntos</span></button>
     <button class="nav-it" data-v="calendario" onclick="ir('calendario')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/></svg><span>Calendario</span></button>
+    <button class="nav-it" data-v="rsms" onclick="ir('rsms')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.2 4.7 4.7 0 0 0 7 18.5z"/><path d="M12 16v-5.5M9.6 12.8 12 10.4l2.4 2.4"/></svg><span class="nl-l">Subir a RSMS</span><span class="nl-c">RSMS</span></button>
   </nav>
   <div class="cab-acc">
     <button class="cabtn" onclick="guardarCopia()" title="Descargar una copia de todos los datos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>Guardar copia</span></button>
@@ -1680,11 +1721,13 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.79.0';
+const APP_VERSION = '10.80.0';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
-  '10.79.0': [
-    { titulo: 'El Excel de ajustes, como tú lo quieres', donde: 'Jornada › Ajustes de jornada › Descargar en Excel', texto: 'El Excel sale ya con tu formato: título, departamento y una sola tabla con una fila por persona, agrupadas por grupo (el grupo una vez, en grande). Columnas: quiénes, días de vacaciones, horas al día, días de la rotación, días de trabajo efectivo, horas que salen, jornada, horas de más, días de AJ (en verde) y en días y horas. Sin el cuadro por días de vacaciones ni la explicación de arriba.' },
+  '10.80.0': [
+    { titulo: 'Nuevo módulo: Subir a RSMS', donde: 'Lateral › Subir a RSMS', texto: 'Prepara el archivo CSV para «Shifts Import» de RSMS con los descansos, vacaciones y festivos de la rotación. Eliges el departamento —va entero, GroundHandling y RedBull juntos— y las fechas, y descargas el archivo. Los días de trabajo, las bajas y la inactividad no se suben.' },
+    { titulo: 'Cómo se sube cada día', donde: 'Subir a RSMS › Qué se sube y cómo', texto: 'Vacaciones como 5 Holiday; descansos como 6 Day Off; festivos como 6 Day Off con el código F; X, AJ, PR y PNR como 6 Day Off con su código. En la última columna va el departamento: PAX, RAMP u OPS. Todo se puede cambiar en la tabla de equivalencias.' },
+    { titulo: 'El nº de empleado, a la vista', donde: 'Subir a RSMS › Personas', texto: 'RSMS reconoce a cada uno por su nº de empleado. Los que no lo tienen o lo tienen repetido salen arriba en rojo y no se suben; puedes escribirlo ahí mismo y se guarda en su ficha.' },
   ],
   '10.56.1': [
     { titulo:'Excel de días disponibles, listo para mandar', donde:'Vacaciones › Por trabajador › Días disponibles',
@@ -2575,7 +2618,7 @@ function vaciarCapa(){
 const plantilla = () => S.trabajadores;
 
 function pintar(cambio){
-  const V = {inicio:vEleccion, personal:vPersonal, jornada:vJornada, vacaciones:vVacaciones, puntos:vPuntos, calendario:vCalendario};
+  const V = {inicio:vEleccion, personal:vPersonal, jornada:vJornada, vacaciones:vVacaciones, puntos:vPuntos, calendario:vCalendario, rsms:vRsms};
   if(!V[UI.vista]) UI.vista = 'inicio';
   const m = $('#main'), hv = HUBS[UI.vista];
   m.classList.toggle('en-sub', !!hv && !UI.hub[UI.vista]); m.classList.toggle('cal-fija', UI.vista==='calendario'); if(UI.vista!=='calendario' && $('#calBur')) cerrarBurCal();
@@ -4585,6 +4628,149 @@ function ajustarCal(){
 }
 addEventListener('resize', ()=>{ if(document.querySelector('.cal-vista')) ajustarCal(); });
 /* ---------- Puntos (vista propia desde la 10.52): orden de elección por los puntos del convenio ---------- */
+/* =========================================================
+   Subir a RSMS (10.80, petición del usuario): archivo CSV para «Shifts Import» del programa de turnos.
+   Una línea por día que NO es de trabajo: Employee (nº de empleado), Roster Type, inicio «dd/mm/aaaa 00:01»,
+   fin «23:59», Code, tarea adhoc (tres campos vacíos) y Custom Department.
+   Reglas del usuario: por departamento COMPLETO (Pasaje entero, sea del producto que sea); solo descansos,
+   vacaciones, festivos y demás días libres de la rotación (los días de trabajo, las bajas y la inactividad
+   no se suben); festivos = 6 Day Off con código F; Custom Department según departamento (PAX, RAMP, OPS).
+   Sin nº de empleado no se puede subir: se ve y se escribe aquí mismo.
+   ========================================================= */
+const RSMS_TIPOS = [[0,'0'],[1,'1'],[2,'2'],[3,'3 · Sick'],[4,'4 · Training'],[5,'5 · Holiday'],[6,'6 · Day Off'],[7,'7 · Standby'],[8,'8 · No Show'],[9,'9 · Furlough']];
+const RSMS_COD = [['H','Vacaciones'],['R','Descanso'],['F','Festivo'],['X','Festivo de empresa'],['AJ','Ajuste de jornada'],['PR','Permiso retribuido'],['PNR','Permiso no retribuido']];
+const RSMS_DEF = { eq:{ H:{tipo:5,cod:''}, R:{tipo:6,cod:''}, F:{tipo:6,cod:'F'}, X:{tipo:6,cod:'X'}, AJ:{tipo:6,cod:'AJ'}, PR:{tipo:6,cod:'PR'}, PNR:{tipo:6,cod:'PNR'} }, dep:{ Pasaje:'PAX', Rampa:'RAMP', Operaciones:'OPS' } };
+/* otras formas de escribir lo mismo en la rotación */
+const RSMS_ALIAS = { V:'H', VAC:'H', L:'R', LIBRE:'R', D:'R', DESC:'R' };
+const RSMS_MAX_DIAS = 400;
+function rsmsCfg(){
+  const a = (S.ajustes.rsms && typeof S.ajustes.rsms==='object') ? S.ajustes.rsms : (S.ajustes.rsms = {});
+  if(!a.eq || typeof a.eq!=='object') a.eq = {}; if(!a.dep || typeof a.dep!=='object') a.dep = {};
+  RSMS_COD.forEach(([k])=>{ if(!a.eq[k]) a.eq[k] = {...RSMS_DEF.eq[k]}; });
+  DEPTOS.forEach(d=>{ if(a.dep[d]==null) a.dep[d] = RSMS_DEF.dep[d]; });
+  return a;
+}
+const rsmsDepto = () => DEPTOS.includes(UI.rsDep) ? UI.rsDep : (UI.rsDep = DEPTOS.includes(CTX.depto) ? CTX.depto : DEPTOS[0]);
+function rsmsRango(){
+  if(!UI.rsDesde || !UI.rsHasta) rsmsAtajo('sig', true);
+  return UI.rsDesde <= UI.rsHasta ? { desde:UI.rsDesde, hasta:UI.rsHasta } : { desde:UI.rsHasta, hasta:UI.rsDesde };
+}
+function rsmsAtajo(k, quieto){
+  const h = hoyIso(), y = Number(h.slice(0,4)), m = Number(h.slice(5,7)), fin = (yy, mm) => isoDe(new Date(Date.UTC(yy, mm, 0))), p = n => String(n).padStart(2,'0');
+  if(k==='mes'){ UI.rsDesde = `${y}-${p(m)}-01`; UI.rsHasta = fin(y, m); }
+  else if(k==='sig'){ const y2 = m===12 ? y+1 : y, m2 = m===12 ? 1 : m+1; UI.rsDesde = `${y2}-${p(m2)}-01`; UI.rsHasta = fin(y2, m2); }
+  else if(k==='resto'){ UI.rsDesde = h; UI.rsHasta = `${y}-12-31`; }
+  else if(k==='anio'){ UI.rsDesde = `${S.anio}-01-01`; UI.rsHasta = `${S.anio}-12-31`; }
+  if(!quieto) pintar();
+}
+function rsmsFecha(campo, v){ if(/^\d{4}-\d{2}-\d{2}$/.test(v||'')){ UI[campo] = v; pintar(); } }
+/* qué se sube de un día: la clave de la tabla de equivalencias o null */
+function rsmsClave(t, d, cfg){
+  const c = diaDe(t, d);
+  if(c==null || c==='T' || c==='INA' || c==='B' || c==='?') return null;
+  const k = RSMS_ALIAS[c] || c, e = cfg.eq[k];
+  return e && e.tipo!=null && e.tipo!=='' ? k : null;
+}
+const rsmsFechaTxt = d => `${d.slice(8,10)}/${d.slice(5,7)}/${d.slice(0,4)}`;
+const rsmsNum = t => String(t.num ?? '').trim();
+/* las personas del departamento entero (todos los productos) y lo que sube cada una */
+function rsmsDatos(){
+  const cfg = rsmsCfg(), dep = rsmsDepto(), r = rsmsRango(), nd = diasEntre(r.desde, r.hasta), largo = nd > RSMS_MAX_DIAS;
+  const anios = []; for(let y=Number(r.desde.slice(0,4)); y<=Number(r.hasta.slice(0,4)); y++) anios.push(y);
+  const ts = S.trabajadores.filter(t=>t.depto===dep).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
+  const veces = {}; ts.forEach(t=>{ const n = rsmsNum(t); if(n) veces[n] = (veces[n]||0) + 1; });
+  const fuera = UI.rsFuera || (UI.rsFuera = new Set());
+  const ps = ts.map(t=>{
+    const num = rsmsNum(t), conRot = anios.some(y=>tieneRot(t, y)), dias = [], cuenta = {};
+    if(!largo && conRot) for(let d=r.desde; d<=r.hasta; d=sumaDias(d,1)){ const k = rsmsClave(t, d, cfg); if(k){ dias.push([d, k]); cuenta[k] = (cuenta[k]||0) + 1; } }
+    const est = !num ? 'sinNum' : veces[num] > 1 ? 'repe' : !conRot ? 'sinRot' : !dias.length ? 'nada' : 'ok';
+    return { t, num, dias, cuenta, est, va: est==='ok' && !fuera.has(t.id) };
+  });
+  return { cfg, dep, r, nd, largo, ps, deptoTxt: cfg.dep[dep] || '' };
+}
+function rsmsLineas(D = rsmsDatos()){
+  const out = [];
+  D.ps.filter(p=>p.va).forEach(p=>p.dias.forEach(([d, k])=>{ const e = D.cfg.eq[k];
+    out.push([p.num, e.tipo, `${rsmsFechaTxt(d)} 00:01`, '23:59', String(e.cod||'').replace(/[,\r\n]/g,' ').trim(), '', '', '', D.deptoTxt].join(',')); }));
+  return out;
+}
+function rsmsTipo(k, v){ const c = rsmsCfg(); c.eq[k].tipo = v==='' ? null : Number(v); guardar(); pintar(); }
+function rsmsCodigo(k, v){ const c = rsmsCfg(); c.eq[k].cod = String(v||'').replace(/[,\r\n]/g,'').trim().toUpperCase(); guardar(); pintar(); }
+function rsmsDepCod(d, v){ const c = rsmsCfg(); c.dep[d] = String(v||'').replace(/[,\r\n]/g,'').trim().toUpperCase(); guardar(); pintar(); }
+function rsmsRestablecer(){ S.ajustes.rsms = null; rsmsCfg(); guardar(); pintar(); toast('Equivalencias como al principio'); }
+function rsmsMarca(id, on){ const f = UI.rsFuera || (UI.rsFuera = new Set()); if(on) f.delete(id); else f.add(id); pintar(); }
+function rsmsTodos(on){ const D = rsmsDatos(); D.ps.forEach(p=>{ if(on) UI.rsFuera.delete(p.t.id); else UI.rsFuera.add(p.t.id); }); pintar(); }
+/* el nº de empleado se escribe aquí mismo: sin él no se puede subir */
+function rsmsPonerNum(id, v){
+  const t = S.trabajadores.find(x=>x.id===id); if(!t) return;
+  const n = String(v||'').trim();
+  if(n && S.trabajadores.some(x=>x.id!==id && rsmsNum(x)===n)){
+    const o = S.trabajadores.find(x=>x.id!==id && rsmsNum(x)===n);
+    if(!confirm(`El nº ${n} ya lo tiene ${o.nombre}. ¿Lo pongo igualmente? Ninguno de los dos se subirá hasta que se arregle.`)){ pintar(); return; }
+  }
+  t.num = n; guardar(); pintar();
+  setTimeout(()=>{ const s = document.querySelectorAll('.rs-num input'); const i = [...s].findIndex(x=>x.dataset.id===id); const sig = [...s].slice(i+1).find(x=>!x.value); if(sig) sig.focus(); }, 0);
+}
+function rsmsDescargar(){
+  const D = rsmsDatos(), ls = rsmsLineas(D);
+  if(!ls.length){ toast('No hay nada que subir con estas fechas'); return; }
+  const nombre = `RSMS_${D.dep}_${D.r.desde}_${D.r.hasta}.csv`;
+  const archivo = new File([ls.join('\r\n') + '\r\n'], nombre, { type:'text/csv' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(archivo); a.download = nombre;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  toast(`${nombre} · ${ls.length} línea${ls.length===1?'':'s'}`);
+}
+const RSMS_EST = { sinNum:['mal','Sin nº de empleado'], repe:['mal','Nº repetido'], sinRot:['aviso','Sin rotación en estas fechas'], nada:['info','Nada que subir'], ok:['ok','Se sube'] };
+function vRsms(){
+  const D = rsmsDatos(), { cfg, dep, r, ps } = D, ls = rsmsLineas(D), van = ps.filter(p=>p.va);
+  const sinNum = ps.filter(p=>p.est==='sinNum'), repe = ps.filter(p=>p.est==='repe'), sinRot = ps.filter(p=>p.est==='sinRot');
+  const cuentaTot = k => van.reduce((a,p)=>a+(p.cuenta[k]||0), 0);
+  const cab = `<div class="portada m-rsms anim"><h2><span class="pict">${ICO.subir}</span>Subir a RSMS</h2>
+    <p>Prepara el archivo CSV para «Shifts Import» de RSMS con los descansos, vacaciones y festivos de la rotación de un departamento entero, de todos los productos. Los días de trabajo, las bajas y la inactividad no se suben.</p></div>`;
+  const atajos = [['sig','Mes que viene'],['mes','Este mes'],['resto','Resto del año'],['anio',`Todo ${S.anio}`]];
+  const paso1 = `<div class="tarjeta anim rs-paso" style="--i:1"><h3><span class="rs-n">1</span>Departamento y fechas</h3>
+    <div class="rs-fila"><span class="flab">Departamento</span><div class="seg" role="group" aria-label="Departamento">${DEPTOS.map(d=>{ const n = S.trabajadores.filter(t=>t.depto===d).length;
+        return `<button type="button" class="${d===dep?'on':''}" aria-pressed="${d===dep}" onclick="UI.rsDep='${d}';pintar()">${d} <small>${n}</small></button>`; }).join('')}</div>
+      <span class="muted rs-pista">Todos los productos: ${Object.values(NEGOCIOS).map(n=>n.nombre).join(' y ')}.</span></div>
+    <div class="rs-fila"><span class="flab">Fechas</span><label class="rs-f">Desde<input type="date" value="${r.desde}" onchange="rsmsFecha('rsDesde',this.value)"></label><label class="rs-f">Hasta<input type="date" value="${r.hasta}" onchange="rsmsFecha('rsHasta',this.value)"></label>
+      <div class="rs-atajos">${atajos.map(([k,t])=>`<button type="button" class="btn" onclick="rsmsAtajo('${k}')">${t}</button>`).join('')}</div>
+      <span class="muted">${nf(D.nd)} día${D.nd===1?'':'s'}: del ${fmt(r.desde)} al ${fmt(r.hasta)}</span></div>
+    ${D.largo ? `<p class="banda rs-banda">Son más de ${RSMS_MAX_DIAS} días: elige un periodo más corto.</p>` : ''}</div>`;
+  const eq = `<details class="tarjeta anim rs-paso rs-eq" style="--i:2"${UI.rsEq ? ' open' : ''} ontoggle="UI.rsEq=this.open"><summary><h3><span class="rs-n">2</span>Qué se sube y cómo</h3>
+      <span class="muted">${RSMS_COD.filter(([k])=>cfg.eq[k].tipo!=null).map(([k])=>`${k} → ${cfg.eq[k].tipo}${cfg.eq[k].cod?` (${esc(cfg.eq[k].cod)})`:''}`).join(' · ')} · ${esc(dep)} → ${esc(D.deptoTxt||'vacío')}</span></summary>
+    <div class="rs-eq-cuerpo"><table class="rs-tab"><thead><tr><th>En la rotación</th><th>Tipo en RSMS (Roster Type)</th><th>Code</th><th class="n">Días</th></tr></thead><tbody>
+      ${RSMS_COD.map(([k,n])=>{ const e = cfg.eq[k];
+        return `<tr><td><b class="rs-cod">${k}</b> ${n}${k==='H'?' <span class="muted">(también V y VAC)</span>':k==='R'?' <span class="muted">(también L, D, DESC)</span>':''}</td>
+          <td><select onchange="rsmsTipo('${k}',this.value)" aria-label="Tipo en RSMS para ${n}"><option value=""${e.tipo==null?' selected':''}>No se sube</option>${RSMS_TIPOS.map(([v,txt])=>`<option value="${v}"${e.tipo===v?' selected':''}>${txt}</option>`).join('')}</select></td>
+          <td><input class="rs-in" value="${esc(e.cod||'')}" ${e.tipo==null?'disabled':''} placeholder="vacío" maxlength="12" onchange="rsmsCodigo('${k}',this.value)" aria-label="Code para ${n}"></td>
+          <td class="n">${e.tipo==null?'—':nf(cuentaTot(k))}</td></tr>`; }).join('')}</tbody></table>
+      <div class="rs-deps"><span class="flab">Custom Department</span>${DEPTOS.map(d=>`<label class="rs-f">${d}<input class="rs-in" value="${esc(cfg.dep[d]||'')}" maxlength="20" placeholder="vacío" onchange="rsmsDepCod('${d}',this.value)"></label>`).join('')}</div>
+      <p class="muted rs-nota">Cada día va de 00:01 a 23:59. Los días de trabajo no se suben (RSMS ya tiene los turnos). <button type="button" class="enlace" onclick="rsmsRestablecer()">Volver a las equivalencias de partida</button></p></div></details>`;
+  const fila = p => { const [c, txt] = RSMS_EST[p.est], t = p.t, puede = p.est==='ok';
+    const otros = Object.entries(p.cuenta).filter(([k])=>!['H','R','F'].includes(k)).reduce((a,[,v])=>a+v, 0);
+    return `<tr class="rs-${c}${p.va?'':' rs-fuera'}"><td class="rs-ck"><input type="checkbox" ${p.va?'checked':''} ${puede?'':'disabled'} onchange="rsmsMarca('${t.id}',this.checked)" aria-label="Subir a ${esc(t.nombre)}"></td>
+      <td><span class="nombre">${esc(t.nombre)}</span><span class="sub">${negocioChip(t) || '<span class="muted">sin producto</span>'}${t.grupo?` · ${esc(t.grupo)}`:''}</span></td>
+      <td class="rs-num"><input data-id="${t.id}" value="${esc(p.num)}" inputmode="numeric" placeholder="Escríbelo" aria-label="Nº de empleado de ${esc(t.nombre)}" onchange="rsmsPonerNum('${t.id}',this.value)"></td>
+      <td class="n">${p.cuenta.H||''}</td><td class="n">${p.cuenta.R||''}</td><td class="n">${p.cuenta.F||''}</td><td class="n">${otros||''}</td><td class="n"><b>${p.dias.length||''}</b></td>
+      <td><span class="rs-est ${c}">${txt}</span></td></tr>`; };
+  const ord = { sinNum:0, repe:1, ok:2, nada:3, sinRot:4 };
+  const lista = ps.slice().sort((a,b)=>ord[a.est]-ord[b.est] || a.t.nombre.localeCompare(b.t.nombre,'es'));
+  const avisoNum = sinNum.length || repe.length ? `<div class="rs-alerta"><b>${sinNum.length ? `${sinNum.length} sin nº de empleado` : ''}${sinNum.length && repe.length ? ' y ' : ''}${repe.length ? `${repe.length} con el nº repetido` : ''}</b>
+      <span>RSMS reconoce a cada persona por su nº de empleado: sin él no se puede subir. Escríbelo en la columna «Nº de empleado» (se guarda en su ficha).</span></div>` : ps.length ? `<p class="rs-bien">Todos tienen nº de empleado.</p>` : '';
+  const paso3 = `<div class="tarjeta anim rs-paso" style="--i:3"><div class="rs-cab"><h3><span class="rs-n">3</span>Personas de ${esc(dep)} <small class="muted">${ps.length}</small></h3>
+      ${ps.length ? `<span class="esp"></span><button type="button" class="enlace" onclick="rsmsTodos(true)">Marcar todos</button><button type="button" class="enlace" onclick="rsmsTodos(false)">Ninguno</button>` : ''}</div>
+    ${avisoNum}
+    ${!ps.length ? `<div class="vacio"><h3>No hay nadie en ${esc(dep)}</h3><p>Pon el departamento en la ficha de cada trabajador o impórtalos con su producto y departamento.</p></div>`
+      : `<div class="rs-scroll"><table class="rs-tab rs-pers"><thead><tr><th></th><th>Trabajador</th><th>Nº de empleado</th><th class="n" title="Vacaciones">H</th><th class="n" title="Descansos">R</th><th class="n" title="Festivos">F</th><th class="n" title="X, AJ, PR, PNR">Otros</th><th class="n">Líneas</th><th>Estado</th></tr></thead><tbody>${lista.map(fila).join('')}</tbody></table></div>
+      ${sinRot.length ? `<p class="muted rs-nota">${sinRot.length} sin rotación en estas fechas: no tienen nada que subir hasta que se importe su rotación en Vacaciones.</p>` : ''}`}</div>`;
+  const muestra = 12;
+  const paso4 = `<div class="tarjeta anim rs-paso" style="--i:4"><div class="rs-cab"><h3><span class="rs-n">4</span>Archivo para RSMS</h3><span class="esp"></span>
+      <button type="button" class="btn primario" ${ls.length?'':'disabled'} onclick="rsmsDescargar()">${ICO.bajar} Descargar CSV</button></div>
+    <p class="rs-res"><b>${nf(ls.length)}</b> línea${ls.length===1?'':'s'} de <b>${van.length}</b> persona${van.length===1?'':'s'}${ls.length ? ` · ${RSMS_COD.map(([k,n])=>[n, cuentaTot(k)]).filter(([,v])=>v).map(([n,v])=>`${nf(v)} ${n.toLowerCase()}`).join(' · ')}` : ''}</p>
+    ${ls.length ? `<pre class="rs-pre">${esc(ls.slice(0, muestra).join('\n'))}${ls.length > muestra ? `\n… y ${nf(ls.length - muestra)} más` : ''}</pre>` : `<p class="muted">Nada que subir con estas fechas y personas.</p>`}
+    <p class="muted rs-nota">En RSMS: «Shifts Import», copia el archivo en el Explorador y pulsa Ctrl+V en la casilla (o búscalo con «…»). En «Employee» elige el identificador que corresponde al nº de empleado.</p></div>`;
+  return cab + paso1 + eq + paso3 + paso4;
+}
 function vPuntos(){
   const y = S.anio;
   const todos = S.trabajadores.filter(t=>fpasa('vacCon', t.contrato) && fpasa('vacProd', t.negocio) && fpasa('vacDep', t.depto));
