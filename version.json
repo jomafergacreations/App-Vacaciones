@@ -1,5 +1,5 @@
 {
-  "version": "10.74.0",
+  "version": "10.75.0",
   "fecha": "2026-12-14",
-  "novedades": "Con rotación propia de menos de 40 h, su jornada sale del ciclo."
+  "novedades": "Nuevo módulo Calendario: festivos, Semana Santa, Navidad y puentes de cada año."
 }

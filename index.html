@@ -32,7 +32,7 @@
   --border:#DDE3EC; --border-strong:#C5CDD9; --fino:#E9EDF3;
   /* color: lateral azul marino y un color por módulo (Personal azul, Jornada turquesa, Vacaciones verde) */
   --marino:#14233F; --marino-2:#1D3155; --marino-txt:#C3CEE2;
-  --m-personal:#2453D6; --m-jornada:#0B8178; --m-vacaciones:#1E7F4C; --m-puntos:#7C3AED;
+  --m-personal:#2453D6; --m-jornada:#0B8178; --m-vacaciones:#1E7F4C; --m-puntos:#7C3AED; --m-cal:#C0264E; --cal-fest:#D92D45; --cal-loc:#E0672B; --cal-ss:#EDE4FD; --cal-ss-t:#6D28D9; --cal-pte:#FDF0CF; --cal-pte-t:#9A6200; --cal-nav:#DDF3E6; --cal-nav-t:#13734A;
   --success:#1E8A52; --warning:#C27A00; --danger:#D23B30; --thumb:#FFFFFF;
   --radius-sm:6px; --radius:8px; --radius-lg:12px; --radius-pill:999px; --border-width:1px;
   --shadow:0 1px 2px rgba(16,24,40,.05); --shadow-lg:0 16px 40px -12px rgba(16,24,40,.22),0 0 0 1px rgba(16,24,40,.05);
@@ -811,7 +811,32 @@ kbd{display:inline-block;min-width:18px;padding:0 5px;border:1px solid var(--bor
 .mcic .mdia-ops button.on{box-shadow:inset 0 0 0 2px var(--primary);border-color:transparent}
 .mcic .mdia-ops button.grande:first-child{background:inherit;border-color:var(--linea)}
 .cic-fh{font-size:10px;font-weight:700;line-height:1} .mcic-nota{display:block;font-size:12px;color:var(--gris);margin:-2px 0 8px;line-height:1.4}
-.banda.j-ciclo{display:block;background:var(--senal-suave);border-color:transparent;border-left:3px solid var(--primary);font-size:13.5px;line-height:1.45}
+.banda.cal-res{font-size:13px;color:var(--gris)}
+.cal-ley{margin:10px 0 14px} .cal-li{width:14px;height:14px;border-radius:4px;display:inline-block}
+.cal-cuerpo{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+.cal-meses{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 16px}
+.cal-mes h4{margin:0 0 6px;font-size:14px;font-weight:600}
+.cal-sem,.cal-dias{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cal-sem span{font-size:11px;color:var(--gris);text-align:center;font-weight:600}
+.cal-d,.cal-v{aspect-ratio:1;display:grid;place-items:center;font-size:12.5px;border-radius:5px;font-variant-numeric:tabular-nums}
+.cal-d.fin{color:var(--gris);background:var(--surface-2)}
+.cal-d.k-nav,.cal-li.k-nav{background:var(--cal-nav);color:var(--cal-nav-t)}
+.cal-d.k-pte,.cal-li.k-pte{background:var(--cal-pte);color:var(--cal-pte-t)}
+.cal-d.k-ss,.cal-li.k-ss{background:var(--cal-ss);color:var(--cal-ss-t)}
+.cal-d.k-loc,.cal-li.k-loc{background:var(--cal-loc);color:#fff;font-weight:700}
+.cal-d.k-fest,.cal-li.k-fest{background:var(--cal-fest);color:#fff;font-weight:700}
+.cal-d.hoy,.cal-li.hoy{box-shadow:inset 0 0 0 2px var(--primary);font-weight:700}
+.cal-lista{border-left:1px solid var(--fino);padding-left:18px;position:sticky;top:12px;max-height:calc(100vh - 40px);overflow:auto}
+.cal-lista h3{margin:0 0 8px;font-size:15px} .cal-lista ul{list-style:none;margin:0;padding:0}
+.cal-f{display:grid;grid-template-columns:10px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--fino)}
+.cal-f i{width:10px;height:28px;border-radius:3px} .cal-f.k-fest i{background:var(--cal-fest)} .cal-f.k-loc i{background:var(--cal-loc)} .cal-f.k-ss i{background:var(--cal-ss-t)} .cal-f.k-pte i{background:var(--cal-pte-t)} .cal-f.k-nav i{background:var(--cal-nav-t)}
+.cal-f b{display:block;font-size:13.5px;font-weight:600} .cal-f span{font-size:12.5px;color:var(--gris)} .cal-f small{font-size:11.5px;color:var(--gris);text-align:right;line-height:1.35}
+.cal-f.pasado{opacity:.55}
+@media (max-width:1400px){ .cal-meses{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media (max-width:1100px){ .cal-cuerpo{grid-template-columns:1fr} .cal-lista{border-left:0;padding-left:0;position:static;max-height:none} }
+@media (max-width:760px){ .cal-meses{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px} .cal-d,.cal-v{font-size:11.5px} .cal-res{flex-basis:100%;order:3} }
+@media (max-width:420px){ .cal-meses{gap:12px 10px} .cal-sem,.cal-dias{gap:1px} .cal-d,.cal-v{font-size:11px;border-radius:4px} }
+.j-ciclo{display:block;background:var(--senal-suave);border-color:transparent;border-left:3px solid var(--primary);font-size:13.5px;line-height:1.45}
 .mcic-h{margin-top:10px;padding-top:10px;border-top:1px solid var(--fino)} .mcic-h>b{display:block;font-size:13px;margin-bottom:6px}
 .mcic-cp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--fino)} .mcic-cp .btn{justify-content:center;gap:6px;font-size:13px} .mcic-cp kbd{font:inherit;font-size:11px;color:var(--gris);border:1px solid var(--border-strong);border-radius:4px;padding:0 4px} .mcic-pv{font-weight:700;font-variant-numeric:tabular-nums}
 .mcic-bot{display:grid;grid-template-columns:1fr 1.3fr;gap:8px;margin-top:8px} .mcic-bot .btn{justify-content:center}
@@ -1368,7 +1393,7 @@ header.shell{background:var(--marino);color:#fff;border-right:0}
 #syncTxt small{color:#7487AA}
 .nov-punto,.sync-punto{box-shadow:0 0 0 2px var(--marino)}
 /* cada módulo con su color: cabecera de pantalla y renglón del Resumen */
-.m-personal{--mc:var(--m-personal)} .m-jornada{--mc:var(--m-jornada)} .m-vacaciones{--mc:var(--m-vacaciones)} .m-puntos{--mc:var(--m-puntos)}
+.m-personal{--mc:var(--m-personal)} .m-jornada{--mc:var(--m-jornada)} .m-vacaciones{--mc:var(--m-vacaciones)} .m-puntos{--mc:var(--m-puntos)} .m-cal{--mc:var(--m-cal)}
 .portada .pict{background:var(--mc,var(--primary));color:#fff;width:34px;height:34px}
 .portada .pict svg{width:19px;height:19px}
 .imod-ico{background:color-mix(in srgb,var(--mc,var(--primary)) 12%,transparent);color:var(--mc,var(--primary))}
@@ -1535,7 +1560,7 @@ html.oscuro{color-scheme:dark;
   --c-completo:#86A2F6; --c-parcial:#BFA2FF; --c-disc:#F3A762;
 }
 html.oscuro body{background:var(--bg)}
-html.oscuro{--marino:#162036; --marino-2:#1E2A44; --marino-txt:#B4C0D6; --m-personal:#6F8FF2; --m-jornada:#2DB3A6; --m-vacaciones:#3FB57A; --m-puntos:#A78BFA}
+html.oscuro{--marino:#162036; --marino-2:#1E2A44; --marino-txt:#B4C0D6; --m-personal:#6F8FF2; --m-jornada:#2DB3A6; --m-vacaciones:#3FB57A; --m-puntos:#A78BFA; --m-cal:#F2708F; --cal-fest:#C93A50; --cal-loc:#C8632F; --cal-ss:#2E2546; --cal-ss-t:#C4B1FA; --cal-pte:#3A3020; --cal-pte-t:#F0C66B; --cal-nav:#1D3328; --cal-nav-t:#7CD6A5}
 html.oscuro .plantilla th,html.oscuro .segj thead th,html.oscuro .fj-sem thead th,html.oscuro .segj thead tr>:first-child,html.oscuro .vgrid tr.grp th,html.oscuro .vgrid tr.grp td{background:#1E2430;color:var(--gris)}
 html.oscuro .portada .pict{color:#0E1116}
 html.oscuro ::selection{background:rgba(111,143,242,.35)}
@@ -1602,6 +1627,7 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
     <button class="nav-it" data-v="jornada" onclick="ir('jornada')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg><span>Jornada</span></button>
     <button class="nav-it" data-v="vacaciones" onclick="ir('vacaciones')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Vacaciones</span></button>
     <button class="nav-it" data-v="puntos" onclick="ir('puntos')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg><span>Puntos</span></button>
+    <button class="nav-it" data-v="calendario" onclick="ir('calendario')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/></svg><span>Calendario</span></button>
   </nav>
   <div class="cab-acc">
     <button class="cabtn" onclick="guardarCopia()" title="Descargar una copia de todos los datos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>Guardar copia</span></button>
@@ -1620,11 +1646,12 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.74.0';
+const APP_VERSION = '10.75.0';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
-  '10.74.0': [
-    { titulo: 'La jornada sale de la rotación propia', donde: 'Personal › ficha del trabajador', texto: 'Si le pones una rotación propia y su media es de menos de 40 h a la semana, su jornada se pone sola con esa media (y sus horas al año). Si estaba como tiempo completo, pasa a tiempo parcial con jornada garantizada. Si cambias su rotación, la jornada cambia con ella.' },
+  '10.75.0': [
+    { titulo: 'Nuevo módulo: Calendario', donde: 'Calendario, en el lateral', texto: 'El año entero de un vistazo, con los festivos de Málaga capital (los locales en naranja), la Semana Santa, la Navidad y los puentes marcados en color. A la derecha, la lista de fechas destacadas del año en orden y cuántos días faltan para cada una. Cambia de año con las flechas.' },
+    { titulo: 'Cambiar festivos y puentes', donde: 'Calendario', texto: 'Si un año los festivos o los puentes son otros, cámbialos con «Cambiar festivos y puentes»: el calendario y los puntos de vacaciones usan los mismos.' },
   ],
   '10.56.1': [
     { titulo:'Excel de días disponibles, listo para mandar', donde:'Vacaciones › Por trabajador › Días disponibles',
@@ -2513,7 +2540,7 @@ function vaciarCapa(){
 const plantilla = () => S.trabajadores;
 
 function pintar(cambio){
-  const V = {inicio:vEleccion, personal:vPersonal, jornada:vJornada, vacaciones:vVacaciones, puntos:vPuntos};
+  const V = {inicio:vEleccion, personal:vPersonal, jornada:vJornada, vacaciones:vVacaciones, puntos:vPuntos, calendario:vCalendario};
   if(!V[UI.vista]) UI.vista = 'inicio';
   const m = $('#main'), hv = HUBS[UI.vista];
   m.classList.toggle('en-sub', !!hv && !UI.hub[UI.vista]);
@@ -4343,6 +4370,55 @@ function ptsTrabHTML(t, y){
     <p class="vpts-d">${p.dias} días: ${p.mes} por meses${p.ss?` + ${p.ss} de Semana Santa`:''}${p.pte?` + ${p.pte} de puentes`:''} = ${p.bruto}${p.como?` · ${esc(p.como)}`:''}</p></div>`;
 }
 
+/* ---------- Calendario (desde la 10.75): el año con sus festivos y fechas destacadas ----------
+   Sale de los mismos datos que los puntos (festivosDe, semanaSanta, puentesDe), así que lo que se cambie en
+   «Festivos, puentes y referencia» se ve aquí. Navidad = del 24 de diciembre al 6 de enero. */
+function marcasCal(y){
+  const m = new Map(), pon = (d, k, n) => { if(!m.has(d)) m.set(d, { k:new Set(), n:[] }); const o = m.get(d); o.k.add(k); if(n && !o.n.includes(n)) o.n.push(n); };
+  const rango = (a, b, k, n) => { for(let d=a; d<=b; d=sumaDias(d,1)) pon(d, k, n); };
+  const ss = semanaSanta(y); rango(ss.desde, ss.hasta, 'ss', 'Semana Santa');
+  rango(`${y}-01-01`, `${y}-01-06`, 'nav', 'Navidad'); rango(`${y}-12-24`, `${y}-12-31`, 'nav', 'Navidad');
+  pon(`${y}-12-24`, 'nav', 'Nochebuena'); pon(`${y}-12-31`, 'nav', 'Nochevieja'); pon(`${y}-01-05`, 'nav', 'Víspera de Reyes');
+  puentesDe(y).forEach(p=>rango(p.desde < `${y}-01-01` ? `${y}-01-01` : p.desde, p.hasta > `${y}-12-31` ? `${y}-12-31` : p.hasta, 'pte', `Puente${p.n ? ' de ' + p.n : ''}`));
+  festivosDe(y).forEach(f=>{ if(f.d.startsWith(String(y))) pon(f.d, f.n.includes('(local)') ? 'loc' : 'fest', f.n.replace(' (local)', '')); });
+  return m;
+}
+/* las fechas destacadas del año, en orden: cada festivo, la Semana Santa, la Navidad y los puentes */
+function destacadasCal(y){
+  const ss = semanaSanta(y), out = [];
+  festivosDe(y).filter(f=>f.d.startsWith(String(y))).forEach(f=>out.push({ desde:f.d, hasta:f.d, n:f.n.replace(' (local)',''), k: f.n.includes('(local)') ? 'loc' : 'fest' }));
+  out.push({ desde:ss.desde, hasta:ss.hasta, n:'Semana Santa', k:'ss' });
+  puentesDe(y).forEach(p=>out.push({ desde:p.desde, hasta:p.hasta, n:`Puente${p.n ? ' de ' + p.n : ''}`, k:'pte' }));
+  out.push({ desde:`${y}-12-24`, hasta:`${y+1}-01-06`, n:'Navidad', k:'nav' });
+  return out.sort((a,b)=>a.desde.localeCompare(b.desde) || (a.hasta===a.desde) - (b.hasta===b.desde));
+}
+const CAL_TIPO = { fest:'Festivo', loc:'Festivo local', ss:'Semana Santa', pte:'Puente', nav:'Navidad' };
+function vCalendario(){
+  const y = S.anio, mk = marcasCal(y), hoy = hoyIso(), ds = destacadasCal(y);
+  const nFest = festivosDe(y).filter(f=>f.d.startsWith(String(y))).length, nPte = puentesDe(y).length;
+  const libres = festivosDe(y).filter(f=>f.d.startsWith(String(y)) && diaSem(f.d) < 5).length;
+  const mes = mi => { const ini = `${y}-${String(mi+1).padStart(2,'0')}-01`, n = new Date(Date.UTC(y, mi+1, 0)).getUTCDate(), hueco = diaSem(ini);
+    let c = '';
+    for(let i=0;i<hueco;i++) c += '<span class="cal-v"></span>';
+    for(let dd=1; dd<=n; dd++){ const d = `${y}-${String(mi+1).padStart(2,'0')}-${String(dd).padStart(2,'0')}`, o = mk.get(d), ks = o ? [...o.k] : [];
+      const cls = ['cal-d', diaSem(d)>=5 ? 'fin' : '', ...ks.map(k=>'k-'+k), d===hoy ? 'hoy' : ''].filter(Boolean).join(' ');
+      const tit = `${fmt(d)}${o ? ': ' + o.n.join(' · ') : ''}`;
+      c += `<span class="${cls}" title="${esc(tit)}">${dd}</span>`; }
+    return `<div class="cal-mes"><h4>${MESES_L[mi]}</h4><div class="cal-sem">${['L','M','X','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cal-dias">${c}</div></div>`; };
+  const fila = x => { const un = x.desde===x.hasta, prox = x.hasta >= hoy && x.desde.slice(0,4)<=String(y);
+    const falta = x.desde > hoy ? Math.round((pd(x.desde) - pd(hoy)) / 864e5) : null;
+    return `<li class="cal-f k-${x.k}${x.hasta < hoy ? ' pasado' : ''}"><i></i><div><b>${esc(x.n)}</b><span>${un ? `${['lunes','martes','miércoles','jueves','viernes','sábado','domingo'][diaSem(x.desde)]}, ${fmt(x.desde)}` : `${fCorto(x.desde)} – ${fmt(x.hasta)}`}</span></div>
+      <small>${CAL_TIPO[x.k]}${falta!=null && prox ? `<br>${falta===1 ? 'mañana' : `en ${falta} días`}` : x.desde<=hoy && hoy<=x.hasta ? '<br>ahora' : ''}</small></li>`; };
+  const cab = `<div class="portada m-cal anim"><h2><span class="pict">${ICO.calendario}</span>Calendario</h2>
+    <p>El año ${y} con los festivos de Málaga capital, la Semana Santa, la Navidad y los puentes.</p></div>`;
+  const barra = `<div class="barra-herr"><div class="anio" title="Año"><button onclick="cambiarAnio(-1)" aria-label="Año anterior">‹</button><b>${y}</b><button onclick="cambiarAnio(1)" aria-label="Año siguiente">›</button></div>
+      <span class="cal-res">${nFest} festivos (${libres} entre semana) · ${nPte} puente${nPte===1?'':'s'} · Semana Santa del ${fCorto(semanaSanta(y).desde)} al ${fCorto(semanaSanta(y).hasta)}</span>
+      <span class="esp"></span><button class="btn" onclick="abrirPuntos(${y})">${ICO.estrella} Cambiar festivos y puentes</button></div>`;
+  const ley = `<div class="leyv cal-ley">${Object.entries({fest:'Festivo',loc:'Festivo local',ss:'Semana Santa',pte:'Puente',nav:'Navidad'}).map(([k,t])=>`<span><i class="cal-li k-${k}"></i>${t}</span>`).join('')}<span><i class="cal-li hoy"></i>Hoy</span></div>`;
+  return cab + `<div class="tarjeta anim" style="--i:1">${barra}${ley}
+    <div class="cal-cuerpo"><div class="cal-meses">${MESES_L.map((_,i)=>mes(i)).join('')}</div>
+      <aside class="cal-lista"><h3>Fechas destacadas de ${y}</h3><ul>${ds.map(fila).join('')}</ul></aside></div></div>`;
+}
 /* ---------- Puntos (vista propia desde la 10.52): orden de elección por los puntos del convenio ---------- */
 function vPuntos(){
   const y = S.anio;
