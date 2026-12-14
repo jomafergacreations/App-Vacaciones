@@ -122,6 +122,20 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--senal);b
 
 /* ---------- cabecera de cada pantalla ---------- */
 .portada{margin-bottom:22px;display:flex;flex-direction:column;gap:4px}
+/* submódulos (10.67) */
+.hub{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;max-width:1200px}
+.hub-c{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px 20px 16px;cursor:pointer;min-height:200px;transition:border-color var(--duration) var(--ease),box-shadow var(--duration) var(--ease),transform var(--duration) var(--ease)}
+.hub-c:hover{border-color:var(--mc,var(--primary));box-shadow:var(--shadow-lg);transform:translateY(-2px)} .hub-c:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.hub-ico{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--mc,var(--primary)) 12%,transparent);color:var(--mc,var(--primary))} .hub-ico svg{width:24px;height:24px}
+.hub-t{font-size:17px;font-weight:700;margin-top:4px} .hub-d{font-size:13.5px;color:var(--gris);line-height:1.45;flex:1}
+.hub-pie{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:6px;padding-top:10px;border-top:1px solid var(--fino)}
+.hub-dato{font-size:12.5px;font-weight:600;color:var(--texto,inherit)} .hub-ir{display:inline-flex;align-items:center;gap:4px;margin-left:auto;font-size:13px;font-weight:600;color:var(--mc,var(--primary))} .hub-ir svg{width:15px;height:15px}
+.sub-cab{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin-bottom:14px}
+.sub-migas{display:flex;align-items:center;gap:8px;min-width:0} .sub-migas h2{margin:0;font-size:22px} .sub-migas span{color:var(--gris)}
+.sub-vuelta{font:inherit;font-size:15px;font-weight:600;color:var(--mc,var(--primary));background:none;border:0;padding:4px 0;cursor:pointer} .sub-vuelta:hover{text-decoration:underline}
+.sub-otros{display:flex;gap:6px;flex-wrap:wrap} .sub-otro{font:inherit;font-size:13px;border:1px solid var(--border-strong);background:var(--surface);border-radius:999px;padding:5px 12px;cursor:pointer;color:inherit} .sub-otro:hover{border-color:var(--mc,var(--primary));color:var(--mc,var(--primary))}
+#main.en-sub .portada,#main.en-sub .vtabs{display:none}
+@media (max-width:640px){ .hub{grid-template-columns:1fr;gap:10px} .hub-c{min-height:0;padding:16px} .sub-migas h2{font-size:19px} }
 .portada h2{font-size:28px;font-weight:600;display:flex;align-items:center;gap:12px}
 .portada .pict{display:grid;place-items:center;width:38px;height:38px;border-radius:9px;background:var(--senal-suave);color:var(--senal);flex:0 0 auto}
 .portada .pict svg{width:21px;height:21px}
@@ -1588,11 +1602,12 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.66.0';
+const APP_VERSION = '10.67.0';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
-  '10.66.0': [
-    { titulo:'«Por trabajador», más limpio', donde:'Vacaciones › Por trabajador', texto:'Al entrar ya no sale la lista de toda la plantilla: arriba tienes «¿Con quién quieres trabajar?» con el buscador y botones para elegir por grupo, por contrato o por cómo van sus vacaciones (les faltan, tienen de más, sin rotación, todo puesto), cada uno con cuántos son. Solo al pulsar uno aparecen esas personas; «× Quitar» lo deja como al principio. La explicación de lo que se puede hacer queda plegada.' }
+  '10.67.0': [
+    { titulo:'Cada módulo empieza con sus apartados', donde:'Personal, Jornada, Vacaciones y Puntos', texto:'Al entrar en un módulo del lateral ya no sale directamente una tabla llena de datos: ves sus apartados en tarjetas grandes, cada una con lo que hace y una cifra rápida. Personal: Mi plantilla, Añadir trabajadores y Bajas. Jornada: Control de jornada, Seguimiento por semanas, Ajustes de jornada e Importar turnos. Vacaciones: Resumen, Cuadrante, Calendario de cada trabajador, Cupos e Importar rotación y vacaciones. Puntos: Puntos y orden de elección, y Festivos, puentes y referencia.' },
+    { titulo:'Moverse entre apartados', donde:'Arriba de cada apartado', texto:'Dentro de un apartado, arriba ves dónde estás («Vacaciones › Cuadrante»): pulsa el nombre del módulo para volver a sus tarjetas, o los botones de la derecha para saltar a otro apartado del mismo módulo. Pulsar el módulo en el lateral también vuelve a sus tarjetas. Los avisos de Pendiente siguen llevando directo a donde hay que arreglar algo.' }
   ],
   '10.56.1': [
     { titulo:'Excel de días disponibles, listo para mandar', donde:'Vacaciones › Por trabajador › Días disponibles',
@@ -2225,7 +2240,7 @@ let S;
 try { S = normalizar(JSON.parse(localStorage.getItem(CLAVE))); } catch(e){ S = estadoInicial(); }
 /* cada cambio apunta la hora (para comparar con las copias); guardar(false) guarda sin marcar */
 const guardar = (marca=true) => { if(marca) S.modificado = new Date().toISOString(); try { localStorage.setItem(CLAVE, JSON.stringify(S)); } catch(e){ toast('No se ha podido guardar en este navegador'); } if(marca){ programarSync(); programarAuto(); } };
-let UI = { vista:'inicio', perTab:'plan', buscar:'', filtro:[], filtroJ:[], fAbierto:null, segJ:'semana', fProd:[], fDep:[], vacTab:'res', vacZoom:'mes', vacMes:null, vacTrab:null, vacQ:'', vacCon:[], vacProd:[], vacDep:[], edit:null, fichaJ:null, fjVer:'semana' };
+let UI = { vista:'inicio', perTab:'plan', buscar:'', filtro:[], filtroJ:[], fAbierto:null, segJ:'semana', fProd:[], fDep:[], vacTab:'res', vacZoom:'mes', vacMes:null, vacTrab:null, vacQ:'', vacCon:[], vacProd:[], vacDep:[], edit:null, fichaJ:null, fjVer:'semana', jorTab:'control', hub:{ personal:true, jornada:true, vacaciones:true, puntos:true } };
 try { const u = JSON.parse(sessionStorage.getItem('cp-ui')||'{}'); if(u.vista) UI.vista=u.vista; } catch(e){}
 
 /* =========================================================
@@ -2391,11 +2406,13 @@ const faltaActividad = t => t.contrato==='discontinuo' && diasActividad(t)===0;
    Pantallas
    ========================================================= */
 /* cambiar de pantalla: con transición de vista si el navegador la tiene */
-function ir(v){
+function ir(v, sub){
   UI.soloInc = false;
   /* al entrar en Vacaciones desde otra pantalla, «Por trabajador» empieza sin nadie elegido (10.64) */
   if(v==='vacaciones' && UI.vista!=='vacaciones'){ UI.vacTrab = null; UI.itSel = null; }
-  if(v===UI.vista && v!=='inicio'){ pintar(); scrollTo({top:0, behavior:'smooth'}); return; }
+  /* cada módulo empieza en sus submódulos (10.67); con «sub» se entra directo en uno */
+  if(HUBS[v]){ if(sub) ponerSub(v, sub); else UI.hub[v] = true; }
+  if(v===UI.vista && v!=='inicio'){ pintar(true); scrollTo({top:0, behavior:'smooth'}); return; }
   const cambiar = () => { UI.vista = v; pintar(true); scrollTo(0,0); };
   if(document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(cambiar);
   else cambiar();
@@ -2428,11 +2445,62 @@ const plantilla = () => S.trabajadores;
 function pintar(cambio){
   const V = {inicio:vEleccion, personal:vPersonal, jornada:vJornada, vacaciones:vVacaciones, puntos:vPuntos};
   if(!V[UI.vista]) UI.vista = 'inicio';
-  const m = $('#main'); m.innerHTML = V[UI.vista]();
+  const m = $('#main'), hv = HUBS[UI.vista];
+  m.classList.toggle('en-sub', !!hv && !UI.hub[UI.vista]);
+  m.innerHTML = !hv ? V[UI.vista]() : UI.hub[UI.vista] ? vHub(UI.vista) : migasSub(UI.vista) + V[UI.vista]();
   if(cambio){ m.classList.remove('entrando'); void m.offsetWidth; m.classList.add('entrando'); clearTimeout(pintar._t); pintar._t = setTimeout(()=>m.classList.remove('entrando'), 800);
     if(UI.vista==='inicio') contarCifras(); }
   marcarNav();
   try { sessionStorage.setItem('cp-ui', JSON.stringify({vista:UI.vista})); } catch(e){}
+}
+
+/* ---------- submódulos (10.67): cada módulo del lateral empieza con sus apartados en tarjetas grandes ----------
+   «t» = tarjeta que abre un apartado (tab) o «accion» = abre una ventana. «dato» = una cifra rápida (puede no estar). */
+const HUBS = {
+  personal: { titulo:'Personal', ico:'personal', clase:'m-personal', intro:'Quién trabaja en el departamento y sus datos.',
+    subs:[
+      { k:'plan', t:'Mi plantilla', d:'Quién es quién: contrato, jornada pactada, grupo, vacaciones y cómo está hoy.', ico:'personal', dato:()=>{ const n = S.trabajadores.filter(enCtx).length; return `${n} persona${n===1?'':'s'}`; } },
+      { k:'alta', t:'Añadir trabajadores', d:'Uno a uno, desde una lista de Excel o con el Excel de la rotación.', ico:'mas' },
+      { k:'bajas', t:'Bajas', d:'Quién está de baja, las bajas del año y adjuntar el archivo de bajas.', ico:'subir', dato:()=>{ const n = S.trabajadores.filter(enCtx).filter(t=>(t.bajas||[]).some(b=>b && b.desde<=hoyIso() && (!b.hasta || b.hasta>=hoyIso()))).length; return n ? `${n} de baja hoy` : 'Nadie de baja hoy'; } },
+    ] },
+  jornada: { titulo:'Jornada', ico:'jornada', clase:'m-jornada', intro:'Las horas de cada uno frente a su jornada del año.',
+    subs:[
+      { k:'control', t:'Control de jornada', d:'Lo que lleva cada uno, lo que debería llevar, la previsión a fin de año y el plan para llegar.', ico:'jornada', dato:()=>{ const c = corteDe(S.anio); return c ? `Datos hasta el ${fmt(c.hasta)}` : 'Sin turnos importados'; } },
+      { k:'seg', t:'Seguimiento por semanas', d:'Las horas de cada semana o mes frente a lo que le tocaba, y el plan de las que quedan.', ico:'calendario' },
+      { k:'aj', t:'Ajustes de jornada', d:'Los días de AJ que corresponden a los tiempos completos, por grupo y días de vacaciones, y en Excel.', ico:'mas', dato:()=>{ const n = S.trabajadores.filter(enCtx).filter(t=>t.contrato==='completo').length; return `${n} tiempo${n===1?'':'s'} completo${n===1?'':'s'}`; } },
+      { accion:'abrirImportar()', t:'Importar turnos', d:'El archivo de turnos de una semana, para apuntar las horas de cada uno.', ico:'subir' },
+    ] },
+  vacaciones: { titulo:'Vacaciones', ico:'calendario', clase:'m-vacaciones', intro:'La rotación del año, las vacaciones de cada uno y los cupos.',
+    subs:[
+      { k:'res', t:'Resumen', d:'Cómo va el departamento: a quién le faltan o le sobran vacaciones y los días fuera de cupo.', ico:'estrella', dato:()=>{ const ts = S.trabajadores.filter(enCtx).filter(t=>tieneRot(t, S.anio)), f = ts.filter(t=>estadoVac(t, S.anio)==='falta').length; return ts.length ? (f ? `A ${f} le${f===1?'':'s'} faltan vacaciones` : 'Todos con sus vacaciones') : 'Sin rotación'; } },
+      { k:'dep', t:'Cuadrante', d:'Todo el departamento día a día, por grupos, para ver quién está de vacaciones cada día.', ico:'calendario' },
+      { k:'trab', t:'Calendario de cada trabajador', d:'El año de una persona: poner vacaciones, ajustes, desprogramar y sus días disponibles.', ico:'personal' },
+      { accion:'abrirCupos()', t:'Cupos', d:'Cuántos pueden estar de vacaciones a la vez, por grupo, puesto y fechas.', ico:'personal' },
+      { accion:'abrirRotaciones()', t:'Importar rotación y vacaciones', d:'El Excel de la rotación anual con sus vacaciones.', ico:'subir' },
+    ] },
+  puntos: { titulo:'Puntos', ico:'estrella', clase:'m-puntos', intro:'Los puntos de vacaciones del convenio y el orden de elección.',
+    subs:[
+      { k:'lista', t:'Puntos y orden de elección', d:'Los puntos de cada uno este año y en qué orden eligen las vacaciones del siguiente.', ico:'estrella' },
+      { accion:'abrirPuntos(S.anio)', t:'Festivos, puentes y referencia', d:'Semana Santa, festivos y puentes de cada año y los días de referencia.', ico:'calendario' },
+    ] },
+};
+const SUB_VAR = { personal:'perTab', vacaciones:'vacTab', jornada:'jorTab' };
+function ponerSub(v, k){ UI.hub[v] = false; if(SUB_VAR[v]) UI[SUB_VAR[v]] = k; }
+const subActual = v => SUB_VAR[v] ? UI[SUB_VAR[v]] : HUBS[v].subs.find(x=>x.k)?.k;
+function vHub(v){
+  const h = HUBS[v];
+  const cards = h.subs.map((x, i)=>{ let dato = ''; try { dato = x.dato ? x.dato() : ''; } catch(e){}
+    return `<button type="button" class="hub-c anim" style="--i:${i+1}" onclick="${x.accion ? x.accion : `ponerSub('${v}','${x.k}');pintar(true);scrollTo(0,0)`}">
+      <span class="hub-ico">${ICO[x.ico] || ''}</span><span class="hub-t">${x.t}</span><span class="hub-d">${x.d}</span>
+      <span class="hub-pie">${dato ? `<span class="hub-dato">${esc(dato)}</span>` : ''}<span class="hub-ir">${x.accion ? 'Abrir' : 'Entrar'} ${FLECHA_D}</span></span></button>`; }).join('');
+  return `<div class="portada ${h.clase} anim"><h2><span class="pict">${ICO[h.ico]}</span>${h.titulo}</h2><p>${h.intro} Elige con qué quieres trabajar.</p></div>
+    <div class="hub ${h.clase}">${cards}</div>`;
+}
+/* cabecera de un submódulo: vuelta al módulo y saltos a los otros apartados */
+function migasSub(v){
+  const h = HUBS[v], act = subActual(v), x = h.subs.find(s=>s.k===act) || h.subs[0];
+  const otros = h.subs.filter(s=>s.k && s.k!==x.k).map(s=>`<button type="button" class="sub-otro" onclick="ponerSub('${v}','${s.k}');pintar(true)">${s.t}</button>`).join('');
+  return `<div class="sub-cab ${h.clase} anim"><div class="sub-migas"><button type="button" class="sub-vuelta" onclick="UI.hub.${v}=true;pintar(true);scrollTo(0,0)">${h.titulo}</button><span aria-hidden="true">›</span><h2>${x.t}</h2></div>${otros ? `<div class="sub-otros" aria-label="Otros apartados">${otros}</div>` : ''}</div>`;
 }
 
 /* ---------- producto y departamento con los que se trabaja ----------
@@ -2494,7 +2562,7 @@ function vEleccion(){
 /* ---------- desde «Pendiente», directo a lo que hay que arreglar ---------- */
 const incompletas = () => S.trabajadores.filter(enCtx).filter(t=>faltaJornada(t)||faltaActividad(t));
 function abrirIncompletas(){
-  const ls = incompletas(); ir('personal');
+  const ls = incompletas(); ir('personal','plan');
   if(ls.length===1){ setTimeout(()=>{ abrirFicha(ls[0].id); setTimeout(()=>marcarFalta(faltaJornada(ls[0]) ? 'jornada' : 'actividad'), 380); }, 80); return; }
   if(ls.length>1){ UI.soloInc = true; UI.filtro = []; UI.buscar = ''; setTimeout(pintar, 0); }
 }
@@ -2508,8 +2576,8 @@ function marcarFalta(que){
   b.scrollIntoView({block:'center', behavior:'smooth'});
   b.querySelector('input:not([type=checkbox]):not([type=radio])')?.focus({preventScroll:true});
 }
-function irJornadaEstado(e){ ir('jornada'); UI.filtroJ = [e]; setTimeout(pintar, 0); }
-function irSinRotacion(){ ir('vacaciones'); UI.vacTab = 'res'; UI.vacEst = 'sin'; setTimeout(pintar, 0); }
+function irJornadaEstado(e){ ir('jornada','control'); UI.filtroJ = [e]; setTimeout(pintar, 0); }
+function irSinRotacion(){ ir('vacaciones','res'); UI.vacTab = 'res'; UI.vacEst = 'sin'; setTimeout(pintar, 0); }
 
 /* inicio: resumen del año del departamento elegido, un renglón por módulo y lo que está pendiente */
 const FLECHA_D = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
@@ -2528,17 +2596,17 @@ function vInicio(){
   if(c && k('falta')) T.push(['mal','Jornada', `${k('falta')} no van a llegar a su jornada`, 'Al ritmo que llevan no llegan al cómputo del año.', 'Ver quiénes', "irJornadaEstado('falta')"]);
   if(c && k('pasa')) T.push(['aviso','Jornada', `${k('pasa')} se pasan o se van a pasar`, 'Llevan más horas de las que les tocan.', 'Ver quiénes', "irJornadaEstado('pasa')"]);
   const ajF = ts.map(t=>({ t, a: ajustesDe(t, y) })).filter(x=>x.a && !x.a.inc && !x.a.sinRot && x.a.est!=='ok');
-  if(ajF.length) T.push(['aviso','Jornada', `A ${ajF.length} tiempo${ajF.length===1?'':'s'} completo${ajF.length===1?'':'s'} no le${ajF.length===1?'':'s'} cuadran los ajustes de jornada`, quien(ajF.map(x=>x.t)), 'Ver los ajustes', "ir('jornada');setTimeout(()=>document.querySelector('.aj-sec')?.scrollIntoView({behavior:'smooth'}),300)"]);
+  if(ajF.length) T.push(['aviso','Jornada', `A ${ajF.length} tiempo${ajF.length===1?'':'s'} completo${ajF.length===1?'':'s'} no le${ajF.length===1?'':'s'} cuadran los ajustes de jornada`, quien(ajF.map(x=>x.t)), 'Ver los ajustes', "ir('jornada','aj')"]);
   if(ts.length && !c) T.push(['info','Jornada', `Sin turnos de ${y}`, 'Importa los turnos semanales para seguir las horas de cada uno.', 'Importar turnos', 'abrirImportar()']);
-  if(pasa.length) T.push(['mal','Vacaciones', `${pasa.length} tiene${pasa.length===1?'':'n'} más vacaciones de las que le${pasa.length===1?'':'s'} tocan`, quien(pasa), 'Revisar', "UI.vacTab='res';UI.vacEst='pasa';ir('vacaciones')"]);
-  if(diasExc) T.push(['mal','Vacaciones', `${diasExc} día${diasExc===1?'':'s'} no cumple${diasExc===1?'':'n'} el cupo`, 'Hay más gente de vacaciones a la vez de la que se permite.', 'Ver los días', "UI.vacTab='res';UI.vacEst='';ir('vacaciones')"]);
-  if(falta.length) T.push(['aviso','Vacaciones', `A ${falta.length} le${falta.length===1?'':'s'} faltan vacaciones por poner`, `${diasFalta} días en total · ${quien(falta)}`, 'Ver quiénes', "UI.vacTab='res';UI.vacEst='falta';ir('vacaciones')"]);
+  if(pasa.length) T.push(['mal','Vacaciones', `${pasa.length} tiene${pasa.length===1?'':'n'} más vacaciones de las que le${pasa.length===1?'':'s'} tocan`, quien(pasa), 'Revisar', "UI.vacTab='res';UI.vacEst='pasa';ir('vacaciones','res')"]);
+  if(diasExc) T.push(['mal','Vacaciones', `${diasExc} día${diasExc===1?'':'s'} no cumple${diasExc===1?'':'n'} el cupo`, 'Hay más gente de vacaciones a la vez de la que se permite.', 'Ver los días', "UI.vacTab='res';UI.vacEst='';ir('vacaciones','res')"]);
+  if(falta.length) T.push(['aviso','Vacaciones', `A ${falta.length} le${falta.length===1?'':'s'} faltan vacaciones por poner`, `${diasFalta} días en total · ${quien(falta)}`, 'Ver quiénes', "UI.vacTab='res';UI.vacEst='falta';ir('vacaciones','res')"]);
   if(ts.length && sinRot) T.push(['aviso','Vacaciones', `${sinRot} sin rotación de ${y}`, 'Sin rotación no se ven sus vacaciones ni cuentan en los cupos.', 'Importar rotación', 'abrirRotaciones()']);
   if(k0 && conRot.length && !hayCupos(k0)) T.push(['info','Vacaciones', `Cupos de ${S.anio} sin configurar`, aniosCupo(k0).length ? `Cada año lleva sus cupos y ${S.anio} aún no tiene. Puedes copiar los de ${aniosCupo(k0).filter(x=>x<S.anio).pop() || aniosCupo(k0)[0]} y cambiar lo que sea distinto.` : 'Di cuántos pueden estar de vacaciones a la vez para que la app avise.', 'Configurar cupos', 'abrirCupos()']);
   if(sinGrupo.length && k0 && hayCupos(k0)) T.push(['info','Vacaciones', `${sinGrupo.length} sin grupo de rotación`, `No cuentan en el cupo de ningún grupo · ${quien(sinGrupo)}`, 'Ponerles grupo', 'abrirCupos()']);
   if(inc.length) T.push(['aviso','Personal', `${inc.length} ficha${inc.length===1?'':'s'} sin jornada completa`, quien(inc), inc.length===1 ? 'Abrir la ficha' : 'Ver cuáles', 'abrirIncompletas()']);
-  if(fdCorto.length) T.push(['aviso','Personal', `${fdCorto.length} fijo${fdCorto.length===1?'':'s'} discontinuo${fdCorto.length===1?'':'s'} con menos de ${MIN_INACTIVO} días de inactividad`, quien(fdCorto), 'Ver quiénes', "UI.perTab='plan';UI.filtro=['discontinuo'];ir('personal')"]);
-  if(abiertas.length) T.push(['info','Personal', `${abiertas.length} baja${abiertas.length===1?'':'s'} sin fecha de alta`, `Siguen contando hasta hoy · ${quien(abiertas)}`, 'Ver bajas', "UI.perTab='bajas';ir('personal')"]);
+  if(fdCorto.length) T.push(['aviso','Personal', `${fdCorto.length} fijo${fdCorto.length===1?'':'s'} discontinuo${fdCorto.length===1?'':'s'} con menos de ${MIN_INACTIVO} días de inactividad`, quien(fdCorto), 'Ver quiénes', "UI.perTab='plan';UI.filtro=['discontinuo'];ir('personal','plan')"]);
+  if(abiertas.length) T.push(['info','Personal', `${abiertas.length} baja${abiertas.length===1?'':'s'} sin fecha de alta`, `Siguen contando hasta hoy · ${quien(abiertas)}`, 'Ver bajas', "ir('personal','bajas')"]);
   if(juntos.length) T.push(['info','Personal', `${juntos.length} con el nombre y los apellidos juntos`, 'Sepáralos para que se ordenen y se encuentren bien.', 'Separarlos', 'abrirSeparar()']);
   if(AUTO.estado==='permiso') T.push(['aviso','Copias', 'Copia automática en pausa', `Hay que volver a permitir la carpeta «${esc(AUTO.handle?.name||'')}».`, 'Permitir', 'permitirAuto()']);
   if(AUTO.estado==='error') T.push(['mal','Copias', 'La copia automática ha fallado', esc(AUTO.error || 'Vuelve a elegir la carpeta'), 'Revisar', 'abrirCopias()']);
@@ -3186,6 +3254,9 @@ function vJornada(){
       <div class="l3"><span>Previsión <b>${r.semanas&&r.prevision!=null?nh(Math.round(r.prevision))+' h':'—'}</b></span><span>${r.rot?'':planCelda(r, true)}</span></div>`}
       ${avisoF(r)||avisoS(r)?`<div style="margin-top:6px">${avisoF(r)} ${avisoS(r)}</div>`:''}</button>`; }).join('');
     const cifra = (k, txt, cc) => `<button class="cifra filtra ${fj.length===1&&fj[0]===k?'on':''}" style="--cc:${cc}" onclick="UI.filtroJ=fsel('filtroJ').length===1&&fsel('filtroJ')[0]==='${k}'?[]:['${k}'];pintar()"><b>${n(k)}</b><span>${txt}</span></button>`;
+  const subJ = UI.jorTab || 'control';
+  if(subJ==='aj') return cab + (ajustesHTML(rs.map(r=>r.t), y) || `<div class="tarjeta vacio anim"><h3>Nadie con contrato de tiempo completo</h3><p>Los ajustes de jornada solo son para los tiempos completos.</p></div>`);
+  if(subJ==='seg') return cab + (corte || hayRot ? seguimientoHTML(todos.filter(r=>rs.includes(r)), y, corte) : `<div class="tarjeta vacio anim"><h3>Sin datos de ${y}</h3><p>Importa la rotación o los turnos de la semana para ver el seguimiento.</p><div class="fila" style="justify-content:center"><button class="btn primario" onclick="abrirImportar()">${ICO.subir} Importar turnos</button></div></div>`);
   return cab + `<div class="resumen anim" style="--i:1">
       <div class="cifra" style="--cc:var(--asfalto)"><b>${corte ? 'Semana ' + numSemana(corte.ultima) : '—'}</b><span>${corte ? `datos hasta el ${fmt(corte.hasta)}` : `sin turnos importados en ${y}`}</span></div>
       ${cifra('bien','van a llegar','var(--ok)')}${cifra('falta','no van a llegar','#C98A00')}${cifra('pasa','se pasan o se van a pasar','var(--mal)')}${cifra('sin','sin horas'+(faltan?` · a ${faltan} les faltan semanas`:''),'#9AA1AD')}
@@ -3207,8 +3278,7 @@ function vJornada(){
         <div class="tarjetas-movil">${tarjetas}</div>` : '<p class="muted" style="margin:10px 0">Nadie coincide con el filtro.</p>'}
       <p class="muted nota">«Debería llevar» reparte su cómputo por igual entre sus días de jornada hasta el ${corte?fmt(corte.hasta):'último turno importado'}, sin contar las bajas. Llega si va dentro de un ${nf(MARGEN*100)} % arriba o abajo. La previsión supone que sigue al mismo ritmo. Con rotación, todo se reparte por sus días de trabajo (sin vacaciones, descansos, festivos ni ajustes), las bajas descuentan días de trabajo y el plan apunta a sus horas menos ${MARGEN_H} h. Si la rotación no trae todas sus vacaciones (como en los fijos discontinuos), las que faltan se restan de los días que le quedan. Los parciales sin garantía y los fijos discontinuos van por banda, entre su mínimo y su máximo, sin margen.</p>
     </div>
-    ${ajustesHTML(rs.map(r=>r.t), y)}
-    ${corte || hayRot ? seguimientoHTML(todos.filter(r=>rs.includes(r)), y, corte) : ''}`;
+`;
 }
 let AJ_TS = [];
 /* el Excel de los AJ: un cuadro grupo × días de vacaciones y, debajo, el detalle de cada caso */
@@ -3261,7 +3331,7 @@ function ajustesHTML(ts, y){
   const filas = con.map(({t, a})=>{
     const [cl] = est[a.est];
     const pill = a.est==='ok' ? `<span class="aj-p ok">Puestos</span>` : `<span class="aj-p ${cl}">${a.est==='falta' ? `Faltan ${nh(Math.round(-a.dif*10)/10)}` : `${nh(Math.round(a.dif*10)/10)} de más`}</span>`;
-    return `<tr onclick="ir('vacaciones');irTrab('${t.id}')" title="Abrir su calendario para poner los AJ">
+    return `<tr onclick="ir('vacaciones','trab');irTrab('${t.id}')" title="Abrir su calendario para poner los AJ">
       <th>${esc(t.nombre)}${t.reducido?' <span class="chip reducida">Reducida</span>':''}${a.vacPend?`<div class="sub">≈ le faltan ${a.vacPend} días de vacaciones por poner: ya están descontados</div>`:''}${a.sinDato?`<div class="sub">${a.sinDato} días sin dato en la rotación</div>`:''}</th>
       <td class="num m-oc">${nh(Math.round(a.hd*100)/100)} h</td><td class="num m-oc">${a.vacPend?'≈ ':''}${a.dias}</td><td class="num m-oc">${nh(Math.round(a.horas))} h</td><td class="num m-oc">${nh(Math.round(a.comp))} h</td>
       <td class="num m-oc">${a.sobra>0 ? nh(Math.round(a.sobra*10)/10)+' h' : '—'}</td><td class="num aj-toca"><b>${nh(Math.round(a.tocan*10)/10)}</b><div class="sub">${ajTxt(a)}</div></td><td class="num">${a.aj}</td><td>${pill}</td></tr>`;
@@ -3834,7 +3904,7 @@ function abrirCupos(k, quieto){
   const d = $('#capa .dlg'); if(d && quieto) d.scrollTop = sc;
 }
 const irDia = d => { UI.vacTab = 'dep'; UI.vacZoom = 'mes'; UI.vacMes = Number(d.slice(5,7))-1; pintar(); };
-const irTrab = id => { UI.vacTab = 'trab'; UI.vacTrab = id; pintar(); window.scrollTo({top:0, behavior:'smooth'}); };
+const irTrab = id => { ponerSub('vacaciones','trab'); UI.vacTrab = id; pintar(); window.scrollTo({top:0, behavior:'smooth'}); };
 /* barra de vacaciones puestas frente a las que le tocan */
 function barraVac(t, y, grande){
   const h = vacEnRot(t, y), v = vacDe(t); if(h==null) return `<span class="vbar sin"><span class="muted">sin rotación</span></span>`;
@@ -4022,7 +4092,7 @@ function vacPuntos(ts, y){
 function ptsTrabHTML(t, y){
   const p = puntosDe(t, y); if(!p) return '';
   const fs = ordenPuntos(S.trabajadores.filter(x=>orgClave(x)===orgClave(t)), y), f = fs.find(x=>x.t.id===t.id), n = fs.filter(x=>x.p).length;
-  return `<div class="vpts"><div class="vprog-cab"><b>Puntos de ${y}</b><button type="button" class="enlace" onclick="ir('puntos')">Ver todos</button></div>
+  return `<div class="vpts"><div class="vprog-cab"><b>Puntos de ${y}</b><button type="button" class="enlace" onclick="ir('puntos','lista')">Ver todos</button></div>
     <div class="vpts-n"><b>${ptsTxt(p.total)}</b><span>${f?.pos ? `en ${y+1} elige en el puesto ${f.pos}.º de ${n}${f.empate?' (empate)':''}` : ''}</span></div>
     <p class="vpts-d">${p.dias} días: ${p.mes} por meses${p.ss?` + ${p.ss} de Semana Santa`:''}${p.pte?` + ${p.pte} de puentes`:''} = ${p.bruto}${p.como?` · ${esc(p.como)}`:''}</p></div>`;
 }
@@ -4802,7 +4872,7 @@ function borrarApunteDesprog(id, y, k){
 function cambiarDesprog(id, y, k){
   const t = S.trabajadores.find(x=>x.id===id), m = desprogDe(t, y)[k]; if(!m) return;
   cerrarMenuDia(); vaciarCapa();
-  if(UI.vista!=='vacaciones' || UI.vacTab!=='trab' || UI.vacTrab!==id || S.anio!==y){ S.anio = y; UI.vacTab = 'trab'; UI.vacTrab = id; UI.vista = 'vacaciones'; pintar(true); }
+  if(UI.vista!=='vacaciones' || UI.vacTab!=='trab' || UI.vacTrab!==id || S.anio!==y){ S.anio = y; ponerSub('vacaciones','trab'); UI.vacTrab = id; UI.vista = 'vacaciones'; pintar(true); }
   MOVER = { t:id, desde:m.de, k }; pintarMover();
   document.querySelector(`[data-t="${id}"][data-d="${m.a}"]`)?.scrollIntoView({ block:'center', behavior:'smooth' });
 }
