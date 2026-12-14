@@ -848,7 +848,11 @@ main.cal-fija{padding-bottom:0!important;min-height:0!important}
 .cal-f i{width:8px;height:26px;border-radius:3px} .cal-f.k-fest i{background:var(--cal-fest)} .cal-f.k-loc i{background:var(--cal-loc)} .cal-f.k-ss i{background:var(--cal-ss-t)} .cal-f.k-pte i{background:var(--cal-pte-t)} .cal-f.k-nav i{background:var(--cal-nav-t)}
 .cal-f b{display:block;font-size:13px;font-weight:600} .cal-f span{font-size:12px;color:var(--gris)} .cal-f small{font-size:11px;color:var(--gris);text-align:right;line-height:1.35}
 .cal-f.pasado{opacity:.55}
-.cal-det{position:relative;background:var(--surface-2);border-radius:10px;padding:12px 14px;margin-bottom:6px}
+.cal-bur{position:fixed;z-index:60;width:290px;background:var(--papel);border-radius:12px;box-shadow:0 18px 44px -14px rgba(16,24,40,.35),0 0 0 1px rgba(16,24,40,.08);animation:pop .16s var(--ease)}
+.cal-bur::before{content:'';position:absolute;width:12px;height:12px;background:inherit;transform:rotate(45deg);box-shadow:-1px 1px 0 rgba(16,24,40,.08)}
+.cal-bur[data-lado="izq"]::before{left:-6px;top:calc(var(--fy) - 6px)} .cal-bur[data-lado="der"]::before{right:-6px;top:calc(var(--fy) - 6px);box-shadow:1px -1px 0 rgba(16,24,40,.08)}
+.cal-bur[data-lado="arr"]::before{top:-6px;left:calc(var(--fx) - 6px);box-shadow:-1px -1px 0 rgba(16,24,40,.08)} .cal-bur[data-lado="aba"]::before{bottom:-6px;left:calc(var(--fx) - 6px);box-shadow:1px 1px 0 rgba(16,24,40,.08)}
+.cal-det{position:relative;padding:12px 14px}
 .cal-det .cerrar{position:absolute;top:6px;right:6px;width:28px;height:28px}
 .cal-det-c b{display:block;font-size:15px;font-weight:700;padding-right:26px} .cal-det-c b::first-letter{text-transform:uppercase} .cal-det-c span{font-size:12.5px;color:var(--gris)}
 .cal-det-n{margin:8px 0 4px;font-size:13.5px;font-weight:600} .cal-det-n.muted{font-weight:500}
@@ -858,12 +862,11 @@ main.cal-fija{padding-bottom:0!important;min-height:0!important}
 @media (max-width:1400px){ .cal-cuerpo{grid-template-columns:minmax(0,1fr) 280px} }
 @media (max-width:1100px){ .cal-meses{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))} }
 @media (max-width:900px){ .cal-movil{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px} .cal-mesnav b{min-width:96px;text-align:center}
-  .cal-cuerpo{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:8px}
+  .cal-cuerpo{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr);gap:8px}
   .cal-lado{border-left:0;padding-left:0;display:contents} .cal-lado h3,.cal-lista,.cal-pista{display:none}
-  .cal-det{grid-row:1;margin:0;padding:8px 12px} .cal-det-n{margin:4px 0 2px} .cal-det-v{margin-top:4px}
-  .cal-meses{grid-row:2;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr)} .cal-mes{display:none} .cal-mes.act{display:flex} .cal-mes.act h4{display:none}
+  .cal-meses{grid-row:1;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr)} .cal-mes{display:none} .cal-mes.act{display:flex} .cal-mes.act h4{display:none}
   .cal-mes .cal-sem span{font-size:12px} .cal-mes .cal-dias{gap:4px} .cal-d,.cal-v{font-size:16px;border-radius:8px}
-  .cal-cuerpo.ver-lista .cal-meses{display:none} .cal-cuerpo.ver-lista .cal-lista{display:block;overflow:auto;grid-row:2} }
+  .cal-cuerpo.ver-lista .cal-meses{display:none} .cal-cuerpo.ver-lista .cal-lista{display:block;overflow:auto;grid-row:1} }
 @media (max-width:760px){ .cal-portada{display:none} .cal-tarjeta{padding:10px} .cal-res,.cal-barra .btn,.cal-prov span{display:none} .cal-barra{flex-wrap:nowrap}
   .cal-nota{font-size:11.5px;margin-top:4px} .cal-ley{font-size:11.5px;gap:3px 10px;margin:6px 0} .cal-li{width:11px;height:11px}
   .cal-prov{flex:1;min-width:0} .cal-prov select{width:100%} .cal-det-c b{font-size:14px} }
@@ -1679,13 +1682,11 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.76.0';
+const APP_VERSION = '10.77.0';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
-  '10.76.0': [
-    { titulo: 'El calendario cabe en la pantalla', donde: 'Calendario', texto: 'Los 12 meses se ven enteros sin tener que deslizar: solo la lista de fechas destacadas se mueve por dentro. En el móvil se ve un mes cada vez, con flechas para pasar de mes, y «Fechas» para ver la lista.' },
-    { titulo: 'Pulsa un día', donde: 'Calendario', texto: 'Al pulsar un día se marca y, a la derecha (arriba en el móvil), sale qué día es: el día de la semana, cuánto falta, la semana del año, si es festivo, Semana Santa, puente o Navidad, y quién del departamento está de vacaciones. Las fechas de la lista también se pueden pulsar.' },
-    { titulo: 'Cualquier provincia de España', donde: 'Calendario', texto: 'Elige la provincia arriba. Salen las fiestas nacionales y las de su comunidad según el BOE (en Canarias, también la de la isla de la capital). Las dos fiestas locales de cada municipio solo salen en Málaga. Para años que el BOE aún no ha publicado, sale una previsión con las fiestas de siempre.' },
+  '10.77.0': [
+    { titulo: 'Burbuja junto al día', donde: 'Calendario', texto: 'Al pulsar un día ya no se mueve nada: sale una burbuja al lado del día con qué día es, qué festivo es (o si es Semana Santa, puente o Navidad), cuánto falta y quién está de vacaciones. Se cierra con la ×, con Esc o pulsando fuera.' },
   ],
   '10.56.1': [
     { titulo:'Excel de días disponibles, listo para mandar', donde:'Vacaciones › Por trabajador › Días disponibles',
@@ -2577,7 +2578,7 @@ function pintar(cambio){
   const V = {inicio:vEleccion, personal:vPersonal, jornada:vJornada, vacaciones:vVacaciones, puntos:vPuntos, calendario:vCalendario};
   if(!V[UI.vista]) UI.vista = 'inicio';
   const m = $('#main'), hv = HUBS[UI.vista];
-  m.classList.toggle('en-sub', !!hv && !UI.hub[UI.vista]); m.classList.toggle('cal-fija', UI.vista==='calendario');
+  m.classList.toggle('en-sub', !!hv && !UI.hub[UI.vista]); m.classList.toggle('cal-fija', UI.vista==='calendario'); if(UI.vista!=='calendario' && $('#calBur')) cerrarBurCal();
   m.innerHTML = !hv ? V[UI.vista]() : UI.hub[UI.vista] ? vHub(UI.vista) : migasSub(UI.vista) + V[UI.vista]();
   if(cambio){ m.classList.remove('entrando'); void m.offsetWidth; m.classList.add('entrando'); clearTimeout(pintar._t); pintar._t = setTimeout(()=>m.classList.remove('entrando'), 800);
     if(UI.vista==='inicio') contarCifras(); }
@@ -4501,7 +4502,41 @@ const CAL_TIPO = { fest:'Festivo', loc:'Festivo local', ss:'Semana Santa', pte:'
 const tipoCal = k => k==='loc' && !esMalaga() ? 'Fiesta de la isla' : CAL_TIPO[k];
 const DIAS_LARGO = ['lunes','martes','miércoles','jueves','viernes','sábado','domingo'];
 const fLargo2 = d => `${DIAS_LARGO[diaSem(d)]}, ${Number(d.slice(8))} de ${MESES_L[Number(d.slice(5,7))-1].toLowerCase()} de ${d.slice(0,4)}`;
-function elegirDiaCal(d){ UI.calDia = UI.calDia===d ? null : d; if(UI.calDia){ UI.calMes = Number(d.slice(5,7)) - 1; UI.calVer = 'meses'; } pintar(); }
+/* pulsar un día (10.77): sin repintar la pantalla, se marca y sale una burbuja junto a él */
+function elegirDiaCal(d){
+  if(UI.calDia===d && $('#calBur')) return cerrarBurCal();
+  UI.calDia = d;
+  const m = Number(d.slice(5,7)) - 1, movil = innerWidth <= 900;
+  /* en el móvil, si el día es de otro mes (o se está viendo la lista), se cambia de vista primero */
+  if(!document.querySelector(`.cal-d[data-d="${d}"]`) || (movil && (UI.calVer==='lista' || (UI.calMes ?? -1)!==m && !document.querySelector(`.cal-mes.act .cal-d[data-d="${d}"]`)))){
+    UI.calMes = m; UI.calVer = 'meses'; if(Number(d.slice(0,4))!==S.anio){ S.anio = Number(d.slice(0,4)); guardar(); } pintar(); }
+  document.querySelectorAll('.cal-d.sel').forEach(b=>{ b.classList.remove('sel'); b.setAttribute('aria-pressed','false'); });
+  const el = document.querySelector(`.cal-d[data-d="${d}"]`); if(!el) return;
+  el.classList.add('sel'); el.setAttribute('aria-pressed','true');
+  const b = $('#calBur') || Object.assign(document.createElement('div'), { id:'calBur', className:'cal-bur' });
+  b.setAttribute('role','dialog'); b.setAttribute('aria-label', fLargo2(d));
+  b.innerHTML = detalleCal(d, marcasCal(Number(d.slice(0,4))));
+  if(!b.parentNode) document.body.appendChild(b);
+  colocarBurCal();
+}
+function colocarBurCal(){
+  const b = $('#calBur'), el = UI.calDia && document.querySelector(`.cal-d[data-d="${UI.calDia}"]`); if(!b || !el) return;
+  const r = el.getBoundingClientRect(), w = b.offsetWidth, h = b.offsetHeight, vw = innerWidth, vh = innerHeight;
+  /* a la derecha del día; si no cabe, a la izquierda; y si tampoco, debajo o encima */
+  let x = r.right + 10, y = r.top + r.height/2 - h/2, lado = 'izq';
+  if(x + w > vw - 8){ x = r.left - w - 10; lado = 'der'; }
+  if(x < 8){ x = Math.min(Math.max(8, r.left + r.width/2 - w/2), vw - w - 8); y = r.bottom + 10; lado = 'arr';
+    if(y + h > vh - 8){ y = r.top - h - 10; lado = 'aba'; } }
+  y = Math.min(Math.max(8, y), vh - h - 8);
+  b.style.left = x + 'px'; b.style.top = y + 'px'; b.dataset.lado = lado;
+  b.style.setProperty('--fy', Math.min(Math.max(14, r.top + r.height/2 - y), h - 14) + 'px');
+  b.style.setProperty('--fx', Math.min(Math.max(14, r.left + r.width/2 - x), w - 14) + 'px');
+}
+function cerrarBurCal(){ $('#calBur')?.remove(); UI.calDia = null; document.querySelectorAll('.cal-d.sel').forEach(b=>{ b.classList.remove('sel'); b.setAttribute('aria-pressed','false'); }); }
+document.addEventListener('pointerdown', e=>{ if($('#calBur') && !e.target.closest('#calBur, .cal-d, .cal-f')) cerrarBurCal(); }, true);
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && $('#calBur')) cerrarBurCal(); });
+addEventListener('scroll', ()=>{ if($('#calBur')) colocarBurCal(); }, true);
+addEventListener('resize', ()=>{ if($('#calBur')) colocarBurCal(); });
 /* lo que pasa el día elegido: qué día es, sus marcas, cuánto falta y quién está de vacaciones */
 function detalleCal(d, mk){
   const hoy = hoyIso(), o = mk.get(d), dif = Math.round((pd(d) - pd(hoy)) / 864e5);
@@ -4511,7 +4546,7 @@ function detalleCal(d, mk){
   return `<div class="cal-det"><div class="cal-det-c"><b>${fLargo2(d)}</b><span>${cuando} · semana ${numSemana(lunesDe(d))}${diaSem(d)>=5 ? ' · fin de semana' : ''}</span></div>
     ${o ? `<p class="cal-det-n">${o.n.map(esc).join(' · ')}</p><div class="cal-det-t">${tags}</div>` : `<p class="cal-det-n muted">${diaSem(d)>=5 ? 'Fin de semana' : 'Día laborable'}</p>`}
     <p class="cal-det-v">${vac.length ? `De vacaciones: <b>${vac.length}</b> · ${vac.slice(0,4).map(esc).join(', ')}${vac.length>4?'…':''}` : 'Nadie del departamento de vacaciones'}</p>
-    <button class="cerrar" onclick="elegirDiaCal('${d}')" aria-label="Quitar el día elegido">×</button></div>`;
+    <button class="cerrar" onclick="cerrarBurCal()" aria-label="Cerrar">×</button></div>`;
 }
 function vCalendario(){
   const y = S.anio, mk = marcasCal(y), hoy = hoyIso(), ds = destacadasCal(y), fp = festProv(y), sel = UI.calDia && UI.calDia.startsWith(String(y)) ? UI.calDia : null;
@@ -4524,7 +4559,7 @@ function vCalendario(){
     for(let dd=1; dd<=n; dd++){ const d = `${y}-${String(mi+1).padStart(2,'0')}-${String(dd).padStart(2,'0')}`, o = mk.get(d), ks = o ? [...o.k] : [];
       const cls = ['cal-d', diaSem(d)>=5 ? 'fin' : '', ...ks.map(k=>'k-'+k), d===hoy ? 'hoy' : '', d===sel ? 'sel' : ''].filter(Boolean).join(' ');
       const tit = `${fLargo2(d)}${o ? ': ' + o.n.join(' · ') : ''}`;
-      c += `<button type="button" class="${cls}" title="${esc(tit)}" aria-label="${esc(tit)}" aria-pressed="${d===sel}" onclick="elegirDiaCal('${d}')">${dd}</button>`; }
+      c += `<button type="button" class="${cls}" title="${esc(tit)}" aria-label="${esc(tit)}" data-d="${d}" aria-pressed="${d===sel}" onclick="elegirDiaCal('${d}')">${dd}</button>`; }
     return `<div class="cal-mes${mi===mesM ? ' act' : ''}"><h4>${MESES_L[mi]}</h4><div class="cal-sem">${['L','M','X','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cal-dias">${c}</div></div>`; };
   const fila = x => { const un = x.desde===x.hasta, falta = x.desde > hoy ? Math.round((pd(x.desde) - pd(hoy)) / 864e5) : null;
     return `<li><button type="button" class="cal-f k-${x.k}${x.hasta < hoy ? ' pasado' : ''}${sel && sel>=x.desde && sel<=x.hasta ? ' on' : ''}" onclick="elegirDiaCal('${x.desde}')"><i></i><div><b>${esc(x.n)}</b><span>${un ? `${DIAS_LARGO[diaSem(x.desde)]}, ${fmt(x.desde)}` : `${fCorto(x.desde)} – ${fmt(x.hasta)}`}</span></div>
@@ -4537,12 +4572,12 @@ function vCalendario(){
       <span class="esp"></span>${esMalaga() ? `<button class="btn" onclick="abrirPuntos(${y})">${ICO.estrella} Cambiar festivos y puentes</button>` : ''}</div>`;
   const nota = esMalaga() ? '' : `<p class="cal-nota">${fp.oficial ? `Fiestas nacionales y de ${CCAA_NOM[pr[1]]} del BOE` : `<b>Previsión:</b> el BOE aún no ha publicado las fiestas de ${y}; salen las de siempre de ${CCAA_NOM[pr[1]]}`}${pr[2] ? ', con la de la isla de la capital' : ''}. No salen las dos fiestas locales de cada municipio.</p>`;
   const ley = `<div class="leyv cal-ley">${Object.entries({fest:'Festivo',loc: esMalaga() ? 'Festivo local' : 'Festivo de la isla',ss:'Semana Santa',pte:'Puente',nav:'Navidad'}).filter(([k])=>k!=='loc' || esMalaga() || pr[2]).map(([k,t])=>`<span><i class="cal-li k-${k}"></i>${t}</span>`).join('')}<span><i class="cal-li hoy"></i>Hoy</span></div>`;
-  setTimeout(ajustarCal, 0);
+  setTimeout(()=>{ ajustarCal(); if($('#calBur')){ const d = UI.calDia; if(d && document.querySelector(`.cal-d[data-d="${d}"]`)) colocarBurCal(); else cerrarBurCal(); } }, 0);
   return `<div class="cal-vista">${cab}<div class="tarjeta anim cal-tarjeta" style="--i:1">${barra}${nota}${ley}
     <div class="cal-movil"><div class="seg" role="group"><button class="${UI.calVer==='lista'?'':'on'}" onclick="UI.calVer='meses';pintar()">Meses</button><button class="${UI.calVer==='lista'?'on':''}" onclick="UI.calVer='lista';pintar()">Fechas</button></div>
       ${UI.calVer==='lista' ? '' : `<div class="anio cal-mesnav"><button onclick="UI.calMes=(${mesM}+11)%12;pintar()" aria-label="Mes anterior">‹</button><b>${MESES_L[mesM]}</b><button onclick="UI.calMes=(${mesM}+1)%12;pintar()" aria-label="Mes siguiente">›</button></div>`}</div>
     <div class="cal-cuerpo${UI.calVer==='lista' ? ' ver-lista' : ''}"><div class="cal-meses">${MESES_L.map((_,i)=>mes(i)).join('')}</div>
-      <aside class="cal-lado">${sel ? detalleCal(sel, mk) : '<p class="cal-pista">Pulsa un día para ver qué día es y qué pasa ese día.</p>'}<h3>Fechas destacadas de ${y}${esMalaga() ? '' : ` · ${esc(pr[0])}`}</h3><ul class="cal-lista">${ds.map(fila).join('')}</ul></aside></div></div></div>`;
+      <aside class="cal-lado"><p class="cal-pista">Pulsa un día para ver qué día es y si es festivo.</p><h3>Fechas destacadas de ${y}${esMalaga() ? '' : ` · ${esc(pr[0])}`}</h3><ul class="cal-lista">${ds.map(fila).join('')}</ul></aside></div></div></div>`;
 }
 /* el calendario ocupa justo la pantalla: no se desliza, solo la lista de fechas por dentro */
 function ajustarCal(){

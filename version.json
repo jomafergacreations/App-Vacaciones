@@ -1,5 +1,5 @@
 {
-  "version": "10.76.0",
+  "version": "10.77.0",
   "fecha": "2026-12-14",
-  "novedades": "Calendario fijo en pantalla, con día elegido y cualquier provincia de España."
+  "novedades": "Calendario: al pulsar un día sale una burbuja a su lado, sin saltos."
 }
