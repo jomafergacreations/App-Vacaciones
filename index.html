@@ -1680,12 +1680,11 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.78.0';
+const APP_VERSION = '10.78.1';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
-  '10.78.0': [
-    { titulo: 'Contrato, reducción y concreción, en ese orden', donde: 'Personal › ficha del trabajador', texto: 'La ficha va en este orden: tipo de contrato, si tiene jornada reducida y si tiene concreción horaria (su rotación propia). Lo de arriba manda: la rotación propia ya no cambia el contrato ni la jornada. Si su rotación da otras horas, te lo dice y puedes ponerle esas horas como reducción con un botón.' },
-    { titulo: 'Fuera «¿Tiene horario concretado?»', donde: 'Personal › ficha del trabajador', texto: 'La concreción horaria es ahora la rotación propia, así que esa pregunta ya no sale.' },
+  '10.78.1': [
+    { titulo: 'La búsqueda ya no te sigue', donde: 'Toda la app', texto: 'Si buscas a alguien por su nombre y cambias de módulo (por ejemplo de Jornada a Vacaciones), el buscador se vacía y vuelves a ver a todos. Ya no hace falta volver atrás a borrarlo.' },
   ],
   '10.56.1': [
     { titulo:'Excel de días disponibles, listo para mandar', donde:'Vacaciones › Por trabajador › Días disponibles',
@@ -2539,6 +2538,8 @@ const faltaActividad = t => t.contrato==='discontinuo' && diasActividad(t)===0;
 /* cambiar de pantalla: con transición de vista si el navegador la tiene */
 function ir(v, sub){
   UI.soloInc = false;
+  /* lo buscado por nombre se queda en su módulo: al cambiar de módulo se borra (10.78.1, petición del usuario) */
+  if(v!==UI.vista){ UI.buscar = ''; UI.vacQ = ''; UI.ptsQ = ''; }
   /* al entrar en Vacaciones desde otra pantalla, «Por trabajador» empieza sin nadie elegido (10.64) */
   if(v==='vacaciones' && UI.vista!=='vacaciones'){ UI.vacTrab = null; UI.itSel = null; }
   /* cada módulo empieza en sus submódulos (10.67); con «sub» se entra directo en uno */

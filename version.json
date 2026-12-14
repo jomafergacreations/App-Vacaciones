@@ -1,5 +1,5 @@
 {
-  "version": "10.78.0",
+  "version": "10.78.1",
   "fecha": "2026-12-14",
-  "novedades": "Ficha: contrato, reducción y concreción en ese orden; la rotación propia ya no cambia el contrato."
+  "novedades": "Al cambiar de módulo se borra lo buscado por nombre."
 }
