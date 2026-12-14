@@ -1,5 +1,5 @@
 {
-  "version": "10.78.2",
+  "version": "10.79.0",
   "fecha": "2026-12-14",
-  "novedades": "Ajustes de jornada: los festivos ya no cuentan como días de trabajo."
+  "novedades": "El Excel de ajustes de jornada sale con tu formato: una fila por persona, por grupos."
 }
