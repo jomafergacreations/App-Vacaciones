@@ -1,5 +1,5 @@
 {
-  "version": "10.69.0",
+  "version": "10.70.0",
   "fecha": "2026-12-14",
-  "novedades": "Rotación propia con horario de entrada y salida."
+  "novedades": "Rotación propia en 3 semanas: trabajo, descanso o festivo por día, y en qué semana cae el 1 de enero."
 }

@@ -802,7 +802,10 @@ kbd{display:inline-block;min-width:18px;padding:0 5px;border:1px solid var(--bor
 .it-p{display:grid;grid-template-columns:1fr auto;grid-template-areas:"n e" "m e";gap:1px 10px;align-items:center;text-align:left;border:1px solid var(--border);border-radius:8px;background:var(--surface);padding:8px 10px;cursor:pointer;font:inherit;color:inherit}
 .it-p:hover{border-color:var(--primary);background:var(--senal-suave)} .it-n{grid-area:n;font-weight:600;font-size:13px} .it-m{grid-area:m;font-size:12px;color:var(--gris)} .it-p .aj-p{grid-area:e}
 .ciclo-tab{overflow-x:auto} .ciclo-tab table{border-collapse:collapse;font-size:13px} .ciclo-tab th{font-weight:600;color:var(--gris);padding:4px 6px;text-align:center}
-.ciclo-tab td{padding:3px;vertical-align:top} .ciclo-tab td input{display:block;width:76px;padding:4px 6px;font-size:13px;margin-bottom:2px;font-variant-numeric:tabular-nums} .ciclo-tab td input::-webkit-calendar-picker-indicator{display:none} .ciclo-tab td small{display:block;text-align:center;font-size:11.5px;color:var(--gris)} .ciclo-tab td.libre input{background:var(--surface-2)} .ciclo-tot{font-weight:600;white-space:nowrap;padding-left:8px!important}
+.ciclo-tab td{padding:3px;vertical-align:top} .ciclo-ops{display:flex;gap:2px;margin-bottom:3px} .ciclo-ops button{flex:1;min-width:0;padding:3px 0;font:inherit;font-size:11.5px;font-weight:700;border:1px solid var(--border-strong);border-radius:4px;background:var(--surface);color:var(--gris);cursor:pointer}
+.ciclo-ops button.on{border-color:transparent;color:inherit;box-shadow:inset 0 0 0 2px var(--primary)} .ciclo-ops button:not(.on){background:var(--surface)!important}
+.ciclo-tab th{white-space:nowrap} .ciclo-tab td{min-width:80px} .ciclo-tab td.cd-no small{color:var(--aviso)}
+.ciclo-tab td input{display:block;width:76px;padding:4px 6px;font-size:13px;margin-bottom:2px;font-variant-numeric:tabular-nums} .ciclo-tab td input::-webkit-calendar-picker-indicator{display:none} .ciclo-tab td small{display:block;text-align:center;font-size:11.5px;color:var(--gris)} .ciclo-tab td.libre input{background:var(--surface-2)} .ciclo-tot{font-weight:600;white-space:nowrap;padding-left:8px!important}
 .ciclo-res{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:12px} .ciclo-res>div{background:var(--surface-2);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
 .ciclo-res small{color:var(--gris);font-size:12px} .ciclo-res b{font-size:18px} .ciclo-res span{font-size:12px;color:var(--gris)} .ciclo-mas{color:var(--aviso)} .ciclo-menos{color:var(--mal)}
 .fallo-carga{position:fixed;top:0;left:0;right:0;z-index:999;background:var(--mal);color:#fff;padding:12px 18px;font-size:14px;text-align:center}
@@ -1607,12 +1610,12 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.69.0';
+const APP_VERSION = '10.70.0';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
-  '10.69.0': [
-    { titulo:'Rotación propia con su horario', donde:'Personal › ficha del trabajador › ¿Tiene rotación propia?', texto:'En cada día del ciclo ya no se escriben las horas sino el horario: la hora de entrada y la de salida (por ejemplo, de 06:00 a 14:00). Las horas salen solas debajo de cada día y en el total de la semana. Si el turno acaba al día siguiente, pon la salida tal cual (de 22:00 a 06:00 son 8 h). Un día sin horario es libre. En su calendario de Vacaciones, al pasar el ratón por un día de trabajo, ves su horario.' },
-    { titulo:'Más seguridad con tus datos', donde:'Al abrir la app', texto:'Si alguna vez tus datos no se pudieran abrir con una versión nueva, la app ya no empieza en blanco: te avisa en rojo, guarda una copia aparte y no escribe nada encima hasta que se arregle.' }
+  '10.70.0': [
+    { titulo: 'Rotación propia en 3 semanas', donde: 'Personal › ficha del trabajador', texto: 'La rotación propia tiene siempre 3 semanas y ya no da por libres los sábados y domingos. Cada día se marca como en Vacaciones: trabajo (T), descanso (R) o festivo (F). Al marcar trabajo pones su horario y salen las horas. No deja guardar con días sin marcar.' },
+    { titulo: 'En qué semana empieza el año', donde: 'Personal › ficha › rotación propia', texto: 'Elige en qué semana del ciclo cae el 1 de enero y su rotación sale tal cual en el cuadrante de vacaciones al pulsar «Aplicar al año».' },
   ],
   '10.56.1': [
     { titulo:'Excel de días disponibles, listo para mandar', donde:'Vacaciones › Por trabajador › Días disponibles',
@@ -2371,13 +2374,18 @@ function horasTramo(tr){
 }
 function normCiclo(c){
   if(!c || typeof c!=='object') return null;
+  /* desde la 10.70 cada día es 'R' (descanso), 'F' (festivo), un horario 'HH:MM-HH:MM' (trabaja) o '' (sin marcar); antes, vacío = libre */
   const n = Math.min(26, Math.max(Array.isArray(c.t) ? c.t.length : 0, Array.isArray(c.h) ? c.h.length : 0)); if(!n) return null;
-  const t = Array.from({length:n}, (_,i)=>Array.from({length:7}, (_,j)=>{ const v = String(c.t?.[i]?.[j] || '').replace(/\s/g,''); return horasTramo(v) ? v : ''; }));
-  const h = t.map((w,i)=>w.map((v,j)=>{ if(v) return horasTramo(v); const x = Number(c.h?.[i]?.[j]); return !c.t && isFinite(x) && x>0 ? Math.min(24, x) : 0; }));
-  return { desde: /^\d{4}-\d{2}-\d{2}$/.test(c.desde||'') ? lunesDe(c.desde) : lunesDe(`${new Date().getFullYear()}-01-01`), t, h };
+  const t = Array.from({length:n}, (_,i)=>Array.from({length:7}, (_,j)=>{ const v = String(c.t?.[i]?.[j] || '').replace(/\s/g,'').toUpperCase();
+    if(v==='R' || v==='F' || horasTramo(v)) return v;
+    if(c.v===2) return '';
+    const x = Number(c.h?.[i]?.[j]); return !c.t && isFinite(x) && x>0 ? `H${Math.min(24, x)}` : 'R'; }));
+  const h = t.map(w=>w.map(v=>v.startsWith('H') ? Number(v.slice(1)) : horasTramo(v)));
+  return { v:2, desde: /^\d{4}-\d{2}-\d{2}$/.test(c.desde||'') ? lunesDe(c.desde) : lunesDe(`${new Date().getFullYear()}-01-01`), t, h };
 }
 const tramoTxtH = tr => tr ? tr.replace('-', '–') : '';
-const horarioCiclo = (t, d) => t.ciclo ? tramoTxtH(t.ciclo.t?.[semCiclo(t.ciclo, d)]?.[diaSem(d)] || '') : '';
+const horarioCiclo = (t, d) => { if(!t.ciclo) return ''; const v = t.ciclo.t?.[semCiclo(t.ciclo, d)]?.[diaSem(d)] || ''; return horasTramo(v) ? tramoTxtH(v) : ''; };
+const SEM_CICLO = 3;   /* las rotaciones propias van casi siempre en 3 semanas */
 const semCiclo = (c, d) => { const n = c.h.length, k = Math.floor(Math.round((pd(d) - pd(c.desde)) / 864e5) / 7); return ((k % n) + n) % n; };
 const horasCiclo = (t, d) => t.ciclo ? (t.ciclo.h[semCiclo(t.ciclo, d)][diaSem(d)] || 0) : null;
 /* horas de ese día: las de su rotación propia o, si no tiene, su jornada semanal entre 5 */
@@ -2852,22 +2860,24 @@ function pintarFicha(primera){
     </div>`;
   const ci = e.ciclo, aC = ci ? anioCiclo(e, S.anio) : null, DL = ['L','M','X','J','V','S','D'];
   const bCiclo = `<div class="bloque"><h3>¿Tiene rotación propia?</h3>
-      <div class="seg" role="group"><button type="button" class="${ci?'':'on'}" onclick="UI.edit.ciclo=null;pintarFicha()">No</button><button type="button" class="${ci?'on':''}" onclick="if(!UI.edit.ciclo)UI.edit.ciclo=normCiclo({desde:lunesDe('${S.anio}-01-01'),t:[['06:00-14:00','06:00-14:00','06:00-14:00','06:00-14:00','06:00-14:00','','']]});pintarFicha()">Sí</button></div>
-      ${ci ? `<p class="muted" style="margin:10px 0 8px;font-size:13.5px">Escribe el horario de cada día de cada semana de su ciclo, de qué hora a qué hora (déjalo vacío si no trabaja). Si acaba al día siguiente, pon la hora de salida tal cual (22:00 a 06:00). Las horas salen solas y el ciclo se repite desde la semana 1.</p>
-        <div class="ciclo-tab"><table><thead><tr><th>Semana</th>${DL.map(x=>`<th>${x}</th>`).join('')}<th>Total</th><th></th></tr></thead><tbody>
-        ${ci.t.map((w,i)=>`<tr><th>${i+1}</th>${w.map((v,j)=>{ const [a,b] = v ? v.split('-') : ['',''];
-            return `<td class="${v?'':'libre'}"><input type="time" aria-label="Semana ${i+1}, ${DL[j]}, entra" value="${a}" onchange="ponerHorario(${i},${j},0,this.value)"><input type="time" aria-label="Semana ${i+1}, ${DL[j]}, sale" value="${b}" onchange="ponerHorario(${i},${j},1,this.value)"><small>${v ? nh(ci.h[i][j])+' h' : 'libre'}</small></td>`; }).join('')}
-          <td class="ciclo-tot">${nh(ci.h[i].reduce((a,b)=>a+b,0))} h</td>
-          <td>${ci.t.length>1?`<button type="button" class="quitar" aria-label="Quitar la semana ${i+1}" onclick="UI.edit.ciclo.t.splice(${i},1);UI.edit.ciclo=normCiclo(UI.edit.ciclo);pintarFicha()">×</button>`:''}</td></tr>`).join('')}</tbody></table></div>
+      <div class="seg" role="group"><button type="button" class="${ci?'':'on'}" onclick="UI.edit.ciclo=null;pintarFicha()">No</button><button type="button" class="${ci?'on':''}" onclick="if(!UI.edit.ciclo)UI.edit.ciclo={v:2,desde:lunesDe('${S.anio}-01-01'),t:Array.from({length:SEM_CICLO},()=>Array(7).fill('')),h:Array.from({length:SEM_CICLO},()=>Array(7).fill(0))};pintarFicha()">Sí</button></div>
+      ${ci ? `<p class="muted" style="margin:10px 0 8px;font-size:13.5px">Marca cada día de sus ${ci.t.length} semanas: <b>trabajo</b> (y pon de qué hora a qué hora), <b>descanso</b> o <b>festivo</b>. Si sale al día siguiente, pon la hora tal cual (de 22:00 a 06:00 son 8 h). El ciclo se repite desde la semana 1.</p>
+        <div class="ciclo-tab"><table><thead><tr><th></th>${DL.map(x=>`<th>${x}</th>`).join('')}<th>Total</th></tr></thead><tbody>
+        ${ci.t.map((w,i)=>`<tr><th>Semana ${i+1}</th>${w.map((v,j)=>{ const tr = v!=='R' && v!=='F' && v!=='', [a,b] = tr && v.includes('-') ? v.split('-') : ['',''], k = v==='R'?'R':v==='F'?'F':tr?'T':'';
+            const op = (c, txt, cls) => `<button type="button" class="${cls}${k===c?' on':''}" aria-pressed="${k===c}" title="${txt}" onclick="ponerDiaCiclo(${i},${j},'${c}')">${c==='T'?'T':c}</button>`;
+            return `<td class="cd-${k||'no'}"><div class="ciclo-ops">${op('T','Trabajo','c-t')}${op('R','Descanso','c-r')}${op('F','Festivo','c-f')}</div>
+              ${k==='T' ? `<input type="time" aria-label="Semana ${i+1}, ${DL[j]}, entra" value="${a}" onchange="ponerHorario(${i},${j},0,this.value)"><input type="time" aria-label="Semana ${i+1}, ${DL[j]}, sale" value="${b}" onchange="ponerHorario(${i},${j},1,this.value)"><small>${ci.h[i][j] ? nh(ci.h[i][j])+' h' : 'pon el horario'}</small>`
+                : `<small>${k==='R'?'Descanso':k==='F'?'Festivo':'Sin marcar'}</small>`}</td>`; }).join('')}
+          <td class="ciclo-tot">${nh(ci.h[i].reduce((a,b)=>a+b,0))} h</td></tr>`).join('')}</tbody></table></div>
         <div class="fila" style="margin-top:8px;align-items:flex-end">
-          <button type="button" class="btn" onclick="UI.edit.ciclo.t.push(UI.edit.ciclo.t[UI.edit.ciclo.t.length-1].slice());UI.edit.ciclo=normCiclo(UI.edit.ciclo);pintarFicha()">${ICO.mas} Añadir semana</button>
-          <label style="flex:0 1 220px">Su semana 1 empieza el<input type="date" value="${ci.desde}" onchange="if(this.value){UI.edit.ciclo.desde=lunesDe(this.value);pintarFicha()}"></label></div>
+          <div><span class="flab" style="display:block;margin-bottom:6px">El 1 de enero de ${S.anio} (${['lunes','martes','miércoles','jueves','viernes','sábado','domingo'][diaSem(S.anio+'-01-01')]}) cae en su</span>
+            <div class="seg" role="group" aria-label="Semana del ciclo en la que cae el 1 de enero">${ci.t.map((_,k)=>`<button type="button" class="${semCiclo(ci, S.anio+'-01-01')===k?'on':''}" onclick="semanaEnero(${k})">Semana ${k+1}</button>`).join('')}</div></div></div>
         <div class="ciclo-res"><div><small>Ciclo</small><b>${ci.h.length} semana${ci.h.length===1?'':'s'}</b><span>media ${nh(Math.round(mediaCiclo(ci)*100)/100)} h a la semana</span></div>
           <div><small>En ${S.anio}</small><b>${nh(Math.round(aC.horas*10)/10)} h</b><span>${aC.dias} días de trabajo${aC.conRot ? ' según su rotación (sin vacaciones, festivos ni bajas)' : ' (aún sin su rotación del año: sin descontar vacaciones ni festivos)'}</span></div>
           ${(()=>{ const comp = computoDe(e, S.anio); if(comp==null) return ''; const dif = aC.horas - comp;
             return `<div><small>Frente a su jornada</small><b class="${Math.abs(dif)<0.5?'':dif>0?'ciclo-mas':'ciclo-menos'}">${Math.abs(dif)<0.5?'Igual':`${dif>0?'+':'−'}${nh(Math.round(Math.abs(dif)*10)/10)} h`}</b><span>su jornada es de ${nh(Math.round(comp))} h${e.contrato==='completo' && dif>0 && aC.conRot ? ': lo de más va en ajustes de jornada' : ''}</span></div>`; })()}</div>
         <div class="fila" style="margin-top:8px"><button type="button" class="btn" onclick="aplicarCiclo()">${ICO.calendario} Poner su rotación de ${S.anio} según el ciclo</button>
-          <span class="muted" style="font-size:12.5px">Marca como trabajo los días con horas y como descanso (R) los que no; las vacaciones, festivos, ajustes y permisos que ya tenga se quedan.</span></div>` : ''}
+          <span class="muted" style="font-size:12.5px">Pone sus días de trabajo, descansos y festivos según el ciclo; las vacaciones, ajustes y permisos que ya tenga se quedan.</span></div>` : ''}
     </div>`;
   const bReducido = `<div class="bloque"><h3>¿Tiene jornada reducida?</h3>
       ${siNo('reducido', "setTimeout(()=>$('#r_'+UI.edit.red.modo)?.focus(),20)")}
@@ -3051,7 +3061,9 @@ function guardarFicha(){
   if(!e.concretado) e.horario = {turno:'', desde:'', hasta:'', nota:''};
   else { e.horario.nota = e.horario.turno==='propia' ? (e.horario.nota||'').trim() : ''; }
   delete e.conc;
-  if(e.ciclo && e.ciclo.t.some(w=>w.some(v=>v && !horasTramo(v)))){ toast('Hay un día de la rotación propia con solo una de las dos horas'); return; }
+  if(e.ciclo){ const vs = e.ciclo.t.flat(), sin = vs.filter(v=>!v).length, aMedias = vs.filter(v=>v && v!=='R' && v!=='F' && !horasTramo(v)).length;
+    if(sin){ toast(`En la rotación propia faltan ${sin} día${sin===1?'':'s'} por marcar (trabajo, descanso o festivo)`); return; }
+    if(aMedias){ toast(`En la rotación propia hay ${aMedias} día${aMedias===1?'':'s'} de trabajo sin las dos horas`); return; } }
   e.ciclo = normCiclo(e.ciclo);
   if(!e.reducido) e.red = {modo:'semana', valor:null};
   else if(e.red.modo==='pct') e.red.valor = Math.round(pctDeSuJornada(e)*100)/100; else e.red.valor = Math.round(semanaEf(e)*100)/100;
@@ -3059,21 +3071,25 @@ function guardarFicha(){
   else { e.id = uid(); S.trabajadores.push(e); toast('Trabajador añadido'); }
   guardar(); cerrarFicha(); pintar();
 }
-/* cambia la hora de entrada (0) o salida (1) de un día del ciclo; con las dos, el día cuenta; sin ninguna, libre */
+/* en qué semana del ciclo cae el 1 de enero del año que se mira: de ahí sale dónde empieza el ciclo */
+function semanaEnero(k){ const c = UI.edit.ciclo; c.desde = sumaDias(lunesDe(S.anio+'-01-01'), -7*k); pintarFicha(); }
+/* qué es un día del ciclo: T (trabajo: luego su horario), R (descanso) o F (festivo); pulsarlo otra vez lo deja sin marcar */
+function ponerDiaCiclo(i, j, k){
+  const c = UI.edit.ciclo, v = c.t[i][j], era = v==='R'?'R':v==='F'?'F':v?'T':'';
+  c.t[i][j] = era===k ? '' : k==='T' ? (horasTramo(v) ? v : 'T') : k; c.h[i][j] = horasTramo(c.t[i][j]); pintarFicha();
+}
+/* hora de entrada (0) o salida (1) de un día de trabajo; con las dos, salen sus horas */
 function ponerHorario(i, j, k, v){
-  const c = UI.edit.ciclo; const p = (c.t[i][j] || '-').split('-'); p[k] = v || '';
-  c.t[i][j] = p[0] || p[1] ? `${p[0]}-${p[1]}` : '';
-  const ok = horasTramo(c.t[i][j]);
-  c.h[i][j] = ok || 0;
-  if(!ok && !(p[0] && p[1])){ /* a medio escribir: se guarda tal cual hasta tener las dos horas */ }
-  pintarFicha();
+  const c = UI.edit.ciclo, p = (c.t[i][j].includes('-') ? c.t[i][j] : '-').split('-'); p[k] = v || '';
+  c.t[i][j] = p[0] || p[1] ? `${p[0]}-${p[1]}` : 'T'; c.h[i][j] = horasTramo(c.t[i][j]); pintarFicha();
 }
 /* escribe su rotación del año a partir del ciclo, sin tocar vacaciones, festivos, ajustes ni permisos */
 function aplicarCiclo(){
   const e = UI.edit, y = S.anio; if(!e?.ciclo) return;
   const ds = diasDelAnio(y), antes = e.rot?.[y] ? e.rot[y].split(',') : null, guarda = new Set(['H','V','VAC','F','X','AJ','PR','PNR']);
   if(antes && !confirm(`Ya tiene rotación de ${y}. ¿Cambiar sus días de trabajo y descanso por los del ciclo? Sus vacaciones, festivos, ajustes y permisos se quedan.`)) return;
-  e.rot = { ...(e.rot||{}), [y]: ds.map((d,i)=>{ const c = antes ? antes[i] : ''; return guarda.has(c) ? c : (horasCiclo(e, d) > 0 ? '' : 'R'); }).join(',') };
+  const cod = d => { const v = e.ciclo.t[semCiclo(e.ciclo, d)][diaSem(d)]; return v==='R' || v==='F' ? v : horasTramo(v) || v.startsWith('H') ? '' : '?'; };
+  e.rot = { ...(e.rot||{}), [y]: ds.map((d,i)=>{ const c = antes ? antes[i] : ''; return guarda.has(c) && c!=='F' ? c : cod(d); }).join(',') };
   pintarFicha(); toast(`Rotación de ${y} puesta según su ciclo: se guarda al pulsar «Guardar»`);
 }
 function borrarTrabajador(id){
