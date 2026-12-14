@@ -811,6 +811,7 @@ kbd{display:inline-block;min-width:18px;padding:0 5px;border:1px solid var(--bor
 .mcic .mdia-ops button.on{box-shadow:inset 0 0 0 2px var(--primary);border-color:transparent}
 .mcic .mdia-ops button.grande:first-child{background:inherit;border-color:var(--linea)}
 .mcic-h{margin-top:10px;padding-top:10px;border-top:1px solid var(--fino)} .mcic-h>b{display:block;font-size:13px;margin-bottom:6px}
+.mcic-cp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--fino)} .mcic-cp .btn{justify-content:center;gap:6px;font-size:13px} .mcic-cp kbd{font:inherit;font-size:11px;color:var(--gris);border:1px solid var(--border-strong);border-radius:4px;padding:0 4px} .mcic-pv{font-weight:700;font-variant-numeric:tabular-nums}
 .mcic-bot{display:grid;grid-template-columns:1fr 1.3fr;gap:8px;margin-top:8px} .mcic-bot .btn{justify-content:center}
 @media (max-width:760px){ .ciclo-tab table{width:100%;table-layout:fixed} .ciclo-tab td{padding:1px} .cic-sl{display:none} .ciclo-tab tbody th{width:24px;padding:0 2px} .ciclo-tab thead th:first-child{width:24px} .ciclo-tab thead th:last-child,.ciclo-tot{width:34px;font-size:11.5px} .cic-d{min-width:0;height:50px;border-radius:5px} .cic-d .cic-h{font-size:10px} .cic-d small{font-size:10px} .cic-d b{font-size:15px} }
 .ciclo-res{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:12px} .ciclo-res>div{background:var(--surface-2);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
@@ -1617,12 +1618,12 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.71.0';
+const APP_VERSION = '10.72.0';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
-  '10.71.0': [
-    { titulo: 'Rotación propia como en Vacaciones', donde: 'Personal › ficha › rotación propia', texto: 'Sus 3 semanas salen como un calendario: cada día bajo su letra (L, M, X…). Pincha una casilla y sale el menú con Trabajo, Descanso, Festivo o Sin marcar. Con Trabajo pones la hora de entrada y de salida, y con «Siguiente día» pasas al siguiente sin cerrar el menú. También van las teclas T, R, F y Supr.' },
-    { titulo: 'En qué semana empieza el año', donde: 'Personal › ficha › rotación propia', texto: 'Debajo eliges en qué semana del ciclo cae el 1 de enero, y «Poner su rotación» la pasa tal cual al cuadrante de vacaciones.' },
+  '10.72.0': [
+    { titulo: 'Copiar y pegar días de la rotación propia', donde: 'Personal › ficha › rotación propia', texto: 'Pincha un día y pulsa Ctrl+C; pincha otro y pulsa Ctrl+V: se copia tal cual (su horario, o que es descanso o festivo). También están los botones «Copiar» y «Pegar» en el menú del día, y puedes pegar un horario escrito como «06:00-14:00».' },
+    { titulo: 'El menú ya no tapa los días', donde: 'Personal › ficha › rotación propia', texto: 'En el ordenador el menú del día sale a la derecha de las semanas, así puedes pinchar otro día sin cerrarlo.' },
   ],
   '10.56.1': [
     { titulo:'Excel de días disponibles, listo para mandar', donde:'Vacaciones › Por trabajador › Días disponibles',
@@ -2868,7 +2869,7 @@ function pintarFicha(primera){
   const ci = e.ciclo, aC = ci ? anioCiclo(e, S.anio) : null, DL = ['L','M','X','J','V','S','D'];
   const bCiclo = `<div class="bloque"><h3>¿Tiene rotación propia?</h3>
       <div class="seg" role="group"><button type="button" class="${ci?'':'on'}" onclick="UI.edit.ciclo=null;pintarFicha()">No</button><button type="button" class="${ci?'on':''}" onclick="if(!UI.edit.ciclo)UI.edit.ciclo={v:2,desde:lunesDe('${S.anio}-01-01'),t:Array.from({length:SEM_CICLO},()=>Array(7).fill('')),h:Array.from({length:SEM_CICLO},()=>Array(7).fill(0))};pintarFicha()">Sí</button></div>
-      ${ci ? `<p class="muted" style="margin:10px 0 8px;font-size:13.5px">Pincha cada día de sus ${ci.t.length} semanas y elige en el menú si es <b>trabajo</b> (y su horario), <b>descanso</b> o <b>festivo</b>. Si sale al día siguiente, pon la hora tal cual (de 22:00 a 06:00 son 8 h). El ciclo se repite desde la semana 1.</p>
+      ${ci ? `<p class="muted" style="margin:10px 0 8px;font-size:13.5px">Pincha cada día de sus ${ci.t.length} semanas y elige en el menú si es <b>trabajo</b> (y su horario), <b>descanso</b> o <b>festivo</b>. Para repetir un día, cópialo con <b>Ctrl+C</b> y pégalo en otro con <b>Ctrl+V</b>. Si sale al día siguiente, pon la hora tal cual (de 22:00 a 06:00 son 8 h). El ciclo se repite desde la semana 1.</p>
         <div class="ciclo-tab"><table><thead><tr><th></th>${DL.map(x=>`<th>${x}</th>`).join('')}<th>Total</th></tr></thead><tbody>
         ${ci.t.map((w,i)=>`<tr><th title="Semana ${i+1}">S<span class="cic-sl">emana </span>${i+1}</th>${w.map((v,j)=>`<td>${celdaCiclo(ci, i, j)}</td>`).join('')}
           <td class="ciclo-tot">${nh(ci.h[i].reduce((a,b)=>a+b,0))} h</td></tr>`).join('')}</tbody></table></div>
@@ -3104,7 +3105,8 @@ function pintarMenuCiclo(){
       <div class="mdia-fechas"><label>Entra<input type="time" id="mcEntra" value="${a}" onchange="ponerHorario(${i},${j},0,this.value)"></label><label>Sale<input type="time" id="mcSale" value="${b}" onchange="ponerHorario(${i},${j},1,this.value)"></label></div>
       <p class="mdia-pie" id="mcHoras">${c.h[i][j] ? `Son <b>${nh(c.h[i][j])} h</b>.` : 'Pon la hora de entrada y la de salida.'}</p>
       <div class="mcic-bot"><button type="button" class="btn" onclick="siguienteCiclo(-1)">‹ Día anterior</button><button type="button" class="btn primario" onclick="siguienteCiclo(1)">Siguiente día ›</button></div></div>`
-      : `<p class="mdia-pie">Elige qué es este día. Con «Trabajo» podrás poner su horario.</p>`}`;
+      : `<p class="mdia-pie">Elige qué es este día. Con «Trabajo» podrás poner su horario.</p>`}
+    <div class="mcic-cp"><button type="button" class="btn" onclick="copiarDiaCiclo()"${v?'':' disabled'}>Copiar <kbd>Ctrl+C</kbd></button><button type="button" class="btn" onclick="pegarDiaCiclo()"${COPIA_CICLO?'':' disabled'} title="${COPIA_CICLO ? 'Pega: '+COPIA_CICLO : 'Copia antes un día'}">Pegar${COPIA_CICLO ? ` <span class="mcic-pv">${COPIA_CICLO==='R'?'R':COPIA_CICLO==='F'?'F':COPIA_CICLO==='T'?'T':COPIA_CICLO.replace('-','–')}</span>` : ''} <kbd>Ctrl+V</kbd></button></div>`;
   const nuevo = !m.parentNode; if(nuevo) document.body.appendChild(m);
   colocarMenuCiclo();
 }
@@ -3113,10 +3115,14 @@ function colocarMenuCiclo(){
   const el = document.querySelector(`.cic-d[data-ci="${MCIC.i}-${MCIC.j}"]`); if(!el) return;
   const r = el.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight, vw = innerWidth, vh = innerHeight;
   if(vw < 760){ m.style.left = '8px'; m.style.top = (vh - h - 8) + 'px'; return; }
-  let x = r.left, y = r.bottom + 6;
-  if(x + w > vw - 8) x = vw - w - 8;
-  if(y + h > vh - 8) y = r.top - h - 6;
-  if(y < 8) y = Math.max(8, vh - h - 8);
+  /* a la derecha de la cuadrícula, para no tapar los días (y poder pinchar otro para pegar); si no cabe, debajo o encima del día */
+  const tb = el.closest('table')?.getBoundingClientRect();
+  let x, y;
+  if(tb && tb.right + 12 + w <= vw - 8){ x = tb.right + 12; y = Math.min(Math.max(8, r.top - 10), vh - h - 8); }
+  else { x = r.left; y = r.bottom + 6;
+    if(x + w > vw - 8) x = vw - w - 8;
+    if(y + h > vh - 8) y = r.top - h - 6;
+    if(y < 8) y = Math.max(8, vh - h - 8); }
   m.style.left = Math.max(8, x) + 'px'; m.style.top = y + 'px';
 }
 function cerrarMenuCiclo(){ $('#menuCiclo')?.remove(); MCIC = null; marcarCic(); }
@@ -3135,6 +3141,46 @@ document.addEventListener('keydown', e=>{
   const k = e.key.toUpperCase(), cod = k==='T' ? 'T' : k==='R' ? 'R' : k==='F' ? 'F' : e.key==='Delete' || e.key==='Backspace' ? '' : null;
   if(cod!=null){ e.preventDefault(); ponerDiaCiclo(MCIC.i, MCIC.j, cod, true); }
 }, true);
+/* copiar y pegar días del ciclo (Ctrl+C / Ctrl+V): el día con el menú abierto o la casilla con el foco.
+   También vale texto copiado de fuera: «06:00-14:00», «6:00 a 14:00», «R» o «F» */
+let COPIA_CICLO = null;
+function diaCicloActivo(){
+  if(!UI.edit?.ciclo) return null;
+  if(MCIC && $('#menuCiclo')) return MCIC;
+  const b = document.activeElement?.closest?.('.cic-d'); if(!b) return null;
+  const [i, j] = b.dataset.ci.split('-').map(Number); return { i, j };
+}
+function leerDiaCiclo(txt){
+  const x = String(txt||'').trim().toUpperCase();
+  if(x==='R' || x==='F') return x;
+  if(x==='T') return 'T';
+  const m = x.match(/(\d{1,2})[:.H](\d{2})\s*(?:-|–|A|HASTA)\s*(\d{1,2})[:.H](\d{2})/);
+  if(!m) return null;
+  const v = `${m[1].padStart(2,'0')}:${m[2]}-${m[3].padStart(2,'0')}:${m[4]}`; return horasTramo(v) ? v : null;
+}
+function copiarDiaCiclo(){
+  const d = diaCicloActivo(); if(!d) return null;
+  const v = UI.edit.ciclo.t[d.i][d.j]; if(!v){ toast('Ese día está sin marcar: no hay nada que copiar'); return null; }
+  COPIA_CICLO = v; toast(`Copiado: ${v==='R'?'descanso':v==='F'?'festivo':v==='T'?'trabajo sin horario':'trabajo de '+v.replace('-',' a ')}`);
+  pintarMenuCiclo(); return v;
+}
+function pegarDiaCiclo(txt){
+  const d = diaCicloActivo(); if(!d) return false;
+  const v = txt!=null ? leerDiaCiclo(txt) : COPIA_CICLO; if(!v){ toast('No hay un día copiado (o lo copiado no es un horario, R ni F)'); return false; }
+  const c = UI.edit.ciclo; c.t[d.i][d.j] = v; c.h[d.i][d.j] = horasTramo(v); pintarFicha();
+  if(MCIC && $('#menuCiclo')) pintarMenuCiclo(); else document.querySelector(`.cic-d[data-ci="${d.i}-${d.j}"]`)?.focus();
+  return true;
+}
+document.addEventListener('copy', e=>{
+  if(!diaCicloActivo()) return; if(e.target.closest?.('input') && String(getSelection())) return;
+  const v = copiarDiaCiclo(); if(v){ e.preventDefault(); e.clipboardData.setData('text/plain', v); }
+});
+document.addEventListener('paste', e=>{
+  if(!diaCicloActivo()) return;
+  const txt = e.clipboardData?.getData('text/plain'), v = leerDiaCiclo(txt);
+  /* si lo del portapapeles no vale (o es lo mismo que se copió aquí), se pega lo copiado en la app */
+  e.preventDefault(); pegarDiaCiclo(v ? txt : null);
+});
 addEventListener('scroll', ()=>{ if($('#menuCiclo')) colocarMenuCiclo(); }, true);
 addEventListener('resize', ()=>{ if($('#menuCiclo')) colocarMenuCiclo(); });
 /* qué es un día del ciclo: T (trabajo: luego su horario), R (descanso), F (festivo) o '' (sin marcar).
