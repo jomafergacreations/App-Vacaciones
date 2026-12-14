@@ -1,5 +1,5 @@
 {
-  "version": "10.72.0",
+  "version": "10.73.0",
   "fecha": "2026-12-14",
-  "novedades": "Rotación propia: copiar y pegar días con Ctrl+C y Ctrl+V."
+  "novedades": "Rotación propia: los festivos pueden llevar horario y sus horas cuentan."
 }
