@@ -1,5 +1,5 @@
 {
-  "version": "10.83.0",
+  "version": "10.84.0",
   "fecha": "2026-12-14",
-  "novedades": "Subir a RSMS: los pasos se pliegan y «Descargar CSV» sigue a la vista."
+  "novedades": "«Pendiente» pasa a ser «Inicio», con la fecha de hoy, si es festivo y accesos directos."
 }

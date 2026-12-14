@@ -1689,6 +1689,27 @@ tr.rs-fuera td:not(.rs-ck):not(.rs-num){opacity:.55}
 .rs-por{display:block;font-size:12px;color:var(--gris);margin-top:3px;max-width:260px;white-space:normal}
 .rs-pre{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-x:auto;margin:0;white-space:pre}
 @media (max-width:700px){ .rs-fila .flab{min-width:0;width:100%} table.rs-pers th:nth-child(n+4):nth-child(-n+9),table.rs-pers td:nth-child(n+4):nth-child(-n+9){display:none} table.rs-pers td,table.rs-pers th{padding:6px} .rs-num input{width:104px} }
+/* Inicio (10.84): hoy y accesos directos */
+.ini-top{display:grid;grid-template-columns:minmax(280px,1fr) minmax(320px,1.6fr);gap:16px;max-width:980px;margin-bottom:8px}
+.ini-top .tarjeta{margin:0}
+.ini-hoy{display:flex;flex-direction:column;gap:6px;border-top:3px solid var(--m-cal)}
+.ih-sem{font-size:12.5px;color:var(--gris);font-weight:500}
+.ih-fecha{font-size:20px;font-weight:700;line-height:1.25} .ih-fecha::first-letter{text-transform:uppercase}
+.ih-est{align-self:flex-start;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600;background:var(--ok-suave);color:var(--ok)}
+.ih-est.finde{background:var(--surface-2);color:var(--gris)}
+.ih-est.fest{background:var(--mal-suave);color:var(--mal)}
+.ih-marca{font-size:13px;color:var(--aviso);font-weight:500}
+.ih-prox,.ih-gente{font-size:13.5px}
+.ih-prov{font-size:12px;margin-top:auto}
+.ini-acc h3{margin:0 0 10px;font-size:15px}
+.ia-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ia-b{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--border);background:var(--surface);border-radius:var(--radius);padding:9px 11px;cursor:pointer;font:inherit;color:var(--text);transition:background var(--duration) var(--ease),border-color var(--duration) var(--ease)}
+.ia-b:hover{background:var(--senal-suave,var(--surface-2));border-color:var(--primary)}
+.ia-b b{display:block;font-size:13.5px;font-weight:600} .ia-b small{display:block;font-size:12px;color:var(--gris)}
+.ia-i{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--surface-2);color:var(--primary);flex:0 0 auto} .ia-i svg{width:17px;height:17px}
+.ini-h{margin:18px 0 2px;font-size:16px}
+@media (max-width:900px){ .ini-top{grid-template-columns:1fr} }
+@media (max-width:480px){ .ia-grid{grid-template-columns:1fr} }
 /* botón del tema */
 .tema-ico-sol{display:none} html.oscuro .tema-ico-sol{display:block} html.oscuro .tema-ico-luna{display:none}
 @media print{header.shell,.barra-herr,.btn{display:none} main{margin:0}}
@@ -1704,7 +1725,7 @@ tr.rs-fuera td:not(.rs-ck):not(.rs-num){opacity:.55}
   <nav class="nav" id="nav" aria-label="Módulos">
     <span class="nav-tit">Módulos</span>
     <span class="nav-ind" id="navInd" hidden></span>
-    <button class="nav-it" data-v="inicio" onclick="ir('inicio')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="m8 9 1.5 1.5L12 8M8 15l1.5 1.5L12 14M14.5 9.5H17M14.5 15.5H17"/></svg><span>Pendiente</span></button>
+    <button class="nav-it" data-v="inicio" onclick="ir('inicio')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6h-6v6H5.5A1.5 1.5 0 0 1 4 19z"/></svg><span>Inicio</span></button>
     <button class="nav-it" data-v="personal" onclick="ir('personal')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.5" cy="9" r="2.6"/><path d="M15.5 14.2c2.6-.3 4.6 1.2 5 4"/></svg><span>Personal</span></button>
     <button class="nav-it" data-v="jornada" onclick="ir('jornada')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg><span>Jornada</span></button>
     <button class="nav-it" data-v="vacaciones" onclick="ir('vacaciones')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Vacaciones</span></button>
@@ -1729,11 +1750,11 @@ tr.rs-fuera td:not(.rs-ck):not(.rs-num){opacity:.55}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.83.0';
+const APP_VERSION = '10.84.0';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
-  '10.83.0': [
-    { titulo: 'Subir a RSMS: pasos que se pliegan', donde: 'Subir a RSMS', texto: 'Pulsa el título de cada paso para plegarlo o desplegarlo, o usa «Plegar todo» arriba. Plegado, cada paso enseña una línea con lo importante (las fechas, cuántos se suben, quién no tiene nº de empleado…) y el botón «Descargar CSV» sigue a la vista. La app recuerda lo que dejaste plegado.' },
+  '10.84.0': [
+    { titulo: '«Pendiente» pasa a llamarse «Inicio»', donde: 'Lateral › Inicio', texto: 'Arriba ves la fecha de hoy y si es festivo (con los festivos de tu provincia), el próximo festivo y cuántos del departamento están hoy de vacaciones o de baja. Al lado tienes accesos directos: subir bajas, importar la rotación, importar turnos, añadir un trabajador, Subir a RSMS y el calendario. Debajo, las tareas pendientes de siempre.' },
   ],
   '10.56.1': [
     { titulo:'Excel de días disponibles, listo para mandar', donde:'Vacaciones › Por trabajador › Días disponibles',
@@ -2801,12 +2822,41 @@ function vInicio(){
   const tarea = ([g, area, txt, det, btn, acc], i) => `<div class="tp tp-${g} anim" style="--i:${Math.min(i+2, 8)}"><i class="tp-g"></i>
       <span class="tp-t"><small class="tp-area ${AREA[area]}">${area}</small><b>${txt}</b><span>${det}</span></span>
       <button class="btn${g==='mal'?' primario':''}" onclick="${acc}">${btn}</button></div>`;
-  return `<div class="ini-cab anim"><div><p class="migas"><button class="enlace" onclick="ponerCtx('','')">Productos</button> › <button class="enlace" onclick="ponerCtx('${CTX.negocio}','')">${NEGOCIOS[CTX.negocio]?.nombre||''}</button> › <b>${esc(CTX.depto)}</b></p><h2>Pendiente</h2></div>
+  return `<div class="ini-cab anim"><div><p class="migas"><button class="enlace" onclick="ponerCtx('','')">Productos</button> › <button class="enlace" onclick="ponerCtx('${CTX.negocio}','')">${NEGOCIOS[CTX.negocio]?.nombre||''}</button> › <b>${esc(CTX.depto)}</b></p><h2>Inicio</h2></div>
       <div class="ini-der"><div class="anio" title="Año"><button onclick="cambiarAnio(-1)" aria-label="Año anterior">‹</button><b>${y}</b><button onclick="cambiarAnio(1)" aria-label="Año siguiente">›</button></div>${pulsadorHTML()}</div></div>
+    ${iniHoyHTML(ts)}
+    <h3 class="ini-h anim" style="--i:1">Tareas pendientes</h3>
     <p class="tp-sub anim" style="--i:1">${!ts.length ? 'Todavía no hay nadie en este departamento.' : T.length ? `${T.length} cosa${T.length===1?'':'s'} por hacer en ${esc(CTX.depto)}${nMal?`: ${nMal} urgente${nMal===1?'':'s'}`:''}${nAv?`${nMal?', ':': '}${nAv} importante${nAv===1?'':'s'}`:''}. Primero lo más urgente.` : ''}</p>
     ${!ts.length ? `<div class="tarjeta vacio anim" style="--i:2"><h3>Nadie en ${esc(CTX.depto)}</h3><p>Añade a los trabajadores o importa la rotación del año.</p><div class="fila" style="justify-content:center"><button class="btn primario" onclick="UI.perTab='alta';ir('personal')">${ICO.mas} Añadir trabajadores</button></div></div>`
       : T.length ? `<div class="tps">${T.map(tarea).join('')}</div>`
       : `<div class="tp-ok anim" style="--i:2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.6 2.5L16 9.5"/></svg><b>Todo al día</b><span>No hay nada pendiente en ${esc(CTX.depto)} para ${y}.</span></div>`}`;
+}
+/* Inicio (10.84, petición del usuario): la fecha de hoy, si es festivo y accesos directos, encima de las tareas */
+const INI_ACCESOS = [
+  ['Subir bajas', 'El archivo de bajas de la Seguridad Social', 'subir', 'abrirBajas()'],
+  ['Importar rotación', 'El Excel de la rotación y las vacaciones', 'calendario', 'abrirRotaciones()'],
+  ['Importar turnos', 'Las horas de la semana', 'jornada', 'abrirImportar()'],
+  ['Añadir trabajador', 'Una ficha nueva', 'mas', 'abrirFicha()'],
+  ['Subir a RSMS', 'El CSV de descansos, vacaciones y festivos', 'bajar', "ir('rsms')"],
+  ['Calendario', 'Festivos, puentes y Semana Santa', 'calendario', "ir('calendario')"],
+];
+function iniHoyHTML(ts){
+  const hoy = hoyIso(), y = Number(hoy.slice(0,4)), o = marcasCal(y).get(hoy), ks = o ? [...o.k] : [];
+  const fest = ks.includes('fest') || ks.includes('loc'), finde = diaSem(hoy) >= 5;
+  const nombres = o ? o.n.map(esc).join(' · ') : '';
+  const estado = fest ? `<span class="ih-est fest">Festivo${nombres ? ': ' + nombres : ''}</span>`
+    : `<span class="ih-est${finde ? ' finde' : ''}">${finde ? 'Fin de semana' : 'Día laborable'} · no es festivo</span>${nombres ? `<span class="ih-marca">${nombres}</span>` : ''}`;
+  /* el próximo festivo, este año o el que viene */
+  const prox = [...festProv(y).fs, ...festProv(y+1).fs].filter(f=>f.d > hoy).sort((a,b)=>a.d.localeCompare(b.d))[0];
+  const falta = prox ? Math.round((pd(prox.d) - pd(hoy)) / 864e5) : null;
+  const vac = ts.filter(t=>COD_VAC.has(diaDe(t, hoy)||'')).length, baja = ts.filter(t=>diaDe(t, hoy)==='B').length, ina = ts.filter(t=>diaDe(t, hoy)==='INA').length;
+  const hoyC = `<div class="tarjeta ini-hoy anim" style="--i:1"><span class="ih-sem">Hoy · semana ${numSemana(lunesDe(hoy))}</span>
+      <b class="ih-fecha">${fLargo2(hoy)}</b>${estado}
+      ${prox ? `<span class="ih-prox">Próximo festivo: <b>${esc(prox.n)}</b>, ${DIAS_LARGO[diaSem(prox.d)]} ${fCorto(prox.d)} · ${falta===1 ? 'mañana' : `dentro de ${falta} días`}</span>` : ''}
+      <span class="ih-gente">${[vac ? `${vac} de vacaciones` : '', baja ? `${baja} de baja` : '', ina ? `${ina} inactivo${ina===1?'':'s'}` : ''].filter(Boolean).join(' · ') || 'Nadie del departamento de vacaciones ni de baja'}</span>
+      <span class="ih-prov muted">Festivos de ${esc(provCal())}</span></div>`;
+  const acc = `<div class="tarjeta ini-acc anim" style="--i:1"><h3>Accesos directos</h3><div class="ia-grid">${INI_ACCESOS.map(([t, d, ico, f])=>`<button type="button" class="ia-b" onclick="${f}"><span class="ia-i">${ICO[ico]||''}</span><span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div></div>`;
+  return `<div class="ini-top">${hoyC}${acc}</div>`;
 }
 /* el pulsador del resumen guarda una copia; su piloto se enciende en verde si la copia está al día */
 function pulsadorHTML(){
