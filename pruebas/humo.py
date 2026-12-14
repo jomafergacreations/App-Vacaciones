@@ -64,7 +64,7 @@ PASOS = [
     "rsmsPonerNum('p6','1006')", "if(document.querySelector('.rs-alerta')) throw new Error('Subir a RSMS: el nº escrito no se guarda')",
     "rsmsMarca('p1',false)", "if(rsmsLineas().some(l=>l.startsWith('1001,'))) throw new Error('Subir a RSMS: no quita a quien se desmarca')", "rsmsTodos(true)",
     "UI.rsEq=true;pintar()", "rsmsTipo('R','')", "if(rsmsLineas().some(l=>l.split(',')[1]==='6' && l.split(',')[4]==='')) throw new Error('Subir a RSMS: «No se sube» no quita los descansos')", "rsmsRestablecer()", "rsmsCodigo('H','vac')", "rsmsCodigo('H','')", "rsmsDepCod('Pasaje','PAX')",
-    "rsmsAtajo('anio')", "rsmsAtajo('mes')", "UI.rsDep='Rampa';pintar()", "UI.rsDep='Pasaje';rsmsAtajo('sig')", "rsmsDescargar()",
+    "UI.rsDesde=S.anio+'-01-05';UI.rsHasta=S.anio+'-01-09';pintar();(()=>{ const p=rsmsDatos().ps.find(x=>x.t.id==='p2'); if(p.est!=='nada' || p.motivo!=='Inactivo todo el periodo' || !document.querySelector('.rs-por')) throw new Error('Subir a RSMS: no dice por qué no sube el fijo discontinuo inactivo'); })()",     "rsmsAtajo('anio')", "rsmsAtajo('mes')", "UI.rsDep='Rampa';pintar()", "UI.rsDep='Pasaje';rsmsAtajo('sig')", "rsmsDescargar()",
     "abrirCtxMenu&&abrirCtxMenu()", "cerrarCtxMenu&&cerrarCtxMenu()", "cambiarTema()", "cambiarTema()", "cambiarTema()",
 ]
 

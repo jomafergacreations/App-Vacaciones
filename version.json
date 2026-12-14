@@ -1,5 +1,5 @@
 {
-  "version": "10.80.0",
+  "version": "10.80.1",
   "fecha": "2026-12-14",
-  "novedades": "Nuevo módulo Subir a RSMS: el CSV de descansos, vacaciones y festivos por departamento."
+  "novedades": "Subir a RSMS: dice por qué alguien no tiene nada que subir."
 }

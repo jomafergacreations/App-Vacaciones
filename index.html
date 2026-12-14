@@ -1679,6 +1679,7 @@ tr.rs-fuera td:not(.rs-ck):not(.rs-num){opacity:.55}
 .rs-est{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap;background:var(--surface-2);color:var(--gris)}
 .rs-est.ok{background:var(--ok-suave);color:var(--ok)} .rs-est.mal{background:var(--mal-suave);color:var(--mal)} .rs-est.aviso{background:var(--aviso-suave);color:var(--aviso)}
 .rs-res{margin:0 0 10px;font-size:14px}
+.rs-por{display:block;font-size:12px;color:var(--gris);margin-top:3px;max-width:260px;white-space:normal}
 .rs-pre{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-x:auto;margin:0;white-space:pre}
 @media (max-width:700px){ .rs-fila .flab{min-width:0;width:100%} table.rs-pers th:nth-child(n+4):nth-child(-n+8),table.rs-pers td:nth-child(n+4):nth-child(-n+8){display:none} table.rs-pers td,table.rs-pers th{padding:6px} .rs-num input{width:104px} }
 /* botón del tema */
@@ -1721,13 +1722,11 @@ tr.rs-fuera td:not(.rs-ck):not(.rs-num){opacity:.55}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.80.0';
+const APP_VERSION = '10.80.1';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
-  '10.80.0': [
-    { titulo: 'Nuevo módulo: Subir a RSMS', donde: 'Lateral › Subir a RSMS', texto: 'Prepara el archivo CSV para «Shifts Import» de RSMS con los descansos, vacaciones y festivos de la rotación. Eliges el departamento —va entero, GroundHandling y RedBull juntos— y las fechas, y descargas el archivo. Los días de trabajo, las bajas y la inactividad no se suben.' },
-    { titulo: 'Cómo se sube cada día', donde: 'Subir a RSMS › Qué se sube y cómo', texto: 'Vacaciones como 5 Holiday; descansos como 6 Day Off; festivos como 6 Day Off con el código F; X, AJ, PR y PNR como 6 Day Off con su código. En la última columna va el departamento: PAX, RAMP u OPS. Todo se puede cambiar en la tabla de equivalencias.' },
-    { titulo: 'El nº de empleado, a la vista', donde: 'Subir a RSMS › Personas', texto: 'RSMS reconoce a cada uno por su nº de empleado. Los que no lo tienen o lo tienen repetido salen arriba en rojo y no se suben; puedes escribirlo ahí mismo y se guarda en su ficha.' },
+  '10.80.1': [
+    { titulo: 'Subir a RSMS: por qué no se sube alguien', donde: 'Subir a RSMS › Personas', texto: 'Debajo de «Nada que subir» sale el motivo: inactivo todo el periodo, de baja, solo días de trabajo, rotación sin datos, códigos que la app no conoce o días puestos en «No se sube». Si hay varios, dice cuántos días de cada.' },
   ],
   '10.56.1': [
     { titulo:'Excel de días disponibles, listo para mandar', donde:'Vacaciones › Por trabajador › Días disponibles',
@@ -4681,12 +4680,24 @@ function rsmsDatos(){
   const veces = {}; ts.forEach(t=>{ const n = rsmsNum(t); if(n) veces[n] = (veces[n]||0) + 1; });
   const fuera = UI.rsFuera || (UI.rsFuera = new Set());
   const ps = ts.map(t=>{
-    const num = rsmsNum(t), conRot = anios.some(y=>tieneRot(t, y)), dias = [], cuenta = {};
-    if(!largo && conRot) for(let d=r.desde; d<=r.hasta; d=sumaDias(d,1)){ const k = rsmsClave(t, d, cfg); if(k){ dias.push([d, k]); cuenta[k] = (cuenta[k]||0) + 1; } }
+    const num = rsmsNum(t), conRot = anios.some(y=>tieneRot(t, y)), dias = [], cuenta = {}, por = {};
+    if(!largo && conRot) for(let d=r.desde; d<=r.hasta; d=sumaDias(d,1)){ const k = rsmsClave(t, d, cfg);
+      if(k){ dias.push([d, k]); cuenta[k] = (cuenta[k]||0) + 1; continue; }
+      /* por qué no se sube ese día (para explicar «Nada que subir») */
+      const c = diaDe(t, d), m = c==null ? 'sinRot' : c==='T' ? 'T' : c==='INA' ? 'INA' : c==='B' ? 'B' : c==='?' ? '?' : (RSMS_ALIAS[c]||c) in cfg.eq ? 'noSube' : 'otro';
+      por[m] = (por[m]||0) + 1; }
     const est = !num ? 'sinNum' : veces[num] > 1 ? 'repe' : !conRot ? 'sinRot' : !dias.length ? 'nada' : 'ok';
-    return { t, num, dias, cuenta, est, va: est==='ok' && !fuera.has(t.id) };
+    return { t, num, dias, cuenta, por, est, motivo: dias.length ? '' : rsmsMotivo(por, nd), va: est==='ok' && !fuera.has(t.id) };
   });
   return { cfg, dep, r, nd, largo, ps, deptoTxt: cfg.dep[dep] || '' };
+}
+/* explica en palabras por qué alguien con rotación no tiene nada que subir */
+const RSMS_POR = { INA:['inactivo (fijo discontinuo)','Inactivo todo el periodo'], B:['de baja','De baja todo el periodo'], T:['de trabajo','Solo días de trabajo'], '?':['sin dato en la rotación','Rotación sin datos en estas fechas'], sinRot:['sin rotación de ese año','Sin rotación de ese año'], noSube:['de un tipo que está en «No se sube»','Sus días libres están en «No se sube»'], otro:['con un código que la app no conoce','Códigos que la app no conoce'] };
+function rsmsMotivo(por, nd){
+  const es = Object.entries(por).filter(([,n])=>n).sort((a,b)=>b[1]-a[1]);
+  if(!es.length) return '';
+  if(es.length===1) return RSMS_POR[es[0][0]][1];
+  return es.map(([k,n])=>`${n} ${RSMS_POR[k][0]}`).join(' · ');
 }
 function rsmsLineas(D = rsmsDatos()){
   const out = [];
@@ -4752,7 +4763,7 @@ function vRsms(){
       <td><span class="nombre">${esc(t.nombre)}</span><span class="sub">${negocioChip(t) || '<span class="muted">sin producto</span>'}${t.grupo?` · ${esc(t.grupo)}`:''}</span></td>
       <td class="rs-num"><input data-id="${t.id}" value="${esc(p.num)}" inputmode="numeric" placeholder="Escríbelo" aria-label="Nº de empleado de ${esc(t.nombre)}" onchange="rsmsPonerNum('${t.id}',this.value)"></td>
       <td class="n">${p.cuenta.H||''}</td><td class="n">${p.cuenta.R||''}</td><td class="n">${p.cuenta.F||''}</td><td class="n">${otros||''}</td><td class="n"><b>${p.dias.length||''}</b></td>
-      <td><span class="rs-est ${c}">${txt}</span></td></tr>`; };
+      <td><span class="rs-est ${c}">${txt}</span>${p.est==='nada' && p.motivo ? `<span class="rs-por">${esc(p.motivo)}</span>` : ''}</td></tr>`; };
   const ord = { sinNum:0, repe:1, ok:2, nada:3, sinRot:4 };
   const lista = ps.slice().sort((a,b)=>ord[a.est]-ord[b.est] || a.t.nombre.localeCompare(b.t.nombre,'es'));
   const avisoNum = sinNum.length || repe.length ? `<div class="rs-alerta"><b>${sinNum.length ? `${sinNum.length} sin nº de empleado` : ''}${sinNum.length && repe.length ? ' y ' : ''}${repe.length ? `${repe.length} con el nº repetido` : ''}</b>
