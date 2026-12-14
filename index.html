@@ -1669,7 +1669,7 @@ table.rs-tab th{background:var(--surface-2);text-align:left;font-weight:600;font
 table.rs-tab td{padding:6px 10px;border-bottom:1px solid var(--fino);vertical-align:middle}
 table.rs-tab .n{text-align:right;width:1%;white-space:nowrap}
 .rs-cod{display:inline-block;min-width:34px;font-weight:700}
-.rs-in{width:96px;text-transform:uppercase} .rs-in::placeholder{text-transform:none} .rs-h{width:104px} .rs-deps .rs-in,.rs-tab .rs-in{width:110px;max-width:110px}
+.rs-in{width:96px;text-transform:uppercase} .rs-in::placeholder{text-transform:none} .rs-h{width:70px;text-align:center;font-feature-settings:"tnum"} .rs-deps .rs-in,.rs-tab .rs-in{width:110px;max-width:110px}
 .rs-deps{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:14px}
 .rs-nota{font-size:12.5px;margin:10px 0 0}
 .rs-cab{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin-bottom:10px} .rs-cab h3{margin:0} .rs-cab .esp{flex:1} .rs-cab h3 small{font-weight:500;font-size:13px}
@@ -1750,11 +1750,11 @@ tr.rs-fuera td:not(.rs-ck):not(.rs-num){opacity:.55}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.85.0';
+const APP_VERSION = '10.85.1';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
-  '10.85.0': [
-    { titulo: 'Subir a RSMS: cada tipo con su horario', donde: 'Subir a RSMS › Qué se sube y cómo', texto: 'La tabla tiene ahora las columnas «Desde» y «Hasta». Los Rest Day van de 14:00 a 14:01, los festivos de empresa (X) de 08:00 a 16:00 y el resto, como antes, de 00:01 a 23:59. Puedes cambiar cualquier horario y se queda guardado.' },
+  '10.85.1': [
+    { titulo: 'Subir a RSMS: las horas se escriben', donde: 'Subir a RSMS › Qué se sube y cómo', texto: 'Las columnas «Desde» y «Hasta» son ahora casillas donde escribes la hora, sin desplegable. Vale 08:00, 8:00, 8, 0800 u 8.00: al salir de la casilla, o al pulsar Intro, se queda como 08:00. Si la hora no existe, te avisa y no la cambia.' },
   ],
   '10.56.1': [
     { titulo:'Excel de días disponibles, listo para mandar', donde:'Vacaciones › Por trabajador › Días disponibles',
@@ -4795,7 +4795,19 @@ function rsmsLineas(D = rsmsDatos()){
     out.push([p.num, e.tipo, `${rsmsFechaTxt(d)} ${e.ini}`, e.fin, String(e.cod||'').replace(/[,\r\n]/g,' ').trim(), '', '', '', D.deptoTxt].join(',')); }));
   return out;
 }
-function rsmsHora(k, campo, v){ const c = rsmsCfg(); if(HORA_RS.test(v||'')){ c.eq[k][campo] = v; guardar(); } pintar(); }
+/* la hora se escribe a mano (10.85.1, petición del usuario: el selector de horas era contraintuitivo): vale 08:00, 8:00, 8, 0800, 8.00 o 8h */
+function leerHoraRs(v){
+  const t = String(v||'').trim().toLowerCase().replace(/\s+/g,'').replace(/[.,h]/g,':').replace(/:$/,'');
+  const m = t.match(/^(\d{1,2})(?::(\d{1,2}))?$/) || t.match(/^(\d{1,2})(\d{2})$/);
+  if(!m) return null;
+  const h = Number(m[1]), mi = Number(m[2] || 0);
+  return h > 23 || mi > 59 ? null : `${String(h).padStart(2,'0')}:${String(mi).padStart(2,'0')}`;
+}
+function rsmsHora(k, campo, v){
+  const c = rsmsCfg(), h = leerHoraRs(v);
+  if(!h){ toast('Esa hora no vale: escríbela así, 08:00'); pintar(); return; }
+  c.eq[k][campo] = h; guardar(); pintar();
+}
 function rsmsTipo(k, v){ const c = rsmsCfg(); c.eq[k].tipo = v==='' ? null : Number(v); guardar(); pintar(); }
 function rsmsCodigo(k, v){ const c = rsmsCfg(); c.eq[k].cod = String(v||'').replace(/[,\r\n]/g,'').trim().toUpperCase(); guardar(); pintar(); }
 function rsmsDepCod(d, v){ const c = rsmsCfg(); c.dep[d] = String(v||'').replace(/[,\r\n]/g,'').trim().toUpperCase(); guardar(); pintar(); }
@@ -4853,8 +4865,8 @@ function vRsms(){
         return `<tr><td><b class="rs-cod">${k}</b> ${n}${k==='H'?' <span class="muted">(también V y VAC)</span>':k==='R'?' <span class="muted">(también L, D, DESC)</span>':k==='INA'?' <span class="muted">(los días que le tocaría trabajar; sus descansos y festivos van como arriba)</span>':''}</td>
           <td><select onchange="rsmsTipo('${k}',this.value)" aria-label="Tipo en RSMS para ${n}"><option value=""${e.tipo==null?' selected':''}>No se sube</option>${RSMS_TIPOS.map(([v,txt])=>`<option value="${v}"${e.tipo===v?' selected':''}>${txt}</option>`).join('')}</select></td>
           <td><input class="rs-in" value="${esc(e.cod||'')}" ${e.tipo==null?'disabled':''} placeholder="vacío" maxlength="12" onchange="rsmsCodigo('${k}',this.value)" aria-label="Code para ${n}"></td>
-          <td><input type="time" class="rs-h" value="${e.ini}" ${e.tipo==null?'disabled':''} onchange="rsmsHora('${k}','ini',this.value)" aria-label="Hora de inicio para ${n}"></td>
-          <td><input type="time" class="rs-h" value="${e.fin}" ${e.tipo==null?'disabled':''} onchange="rsmsHora('${k}','fin',this.value)" aria-label="Hora de fin para ${n}"></td>
+          <td><input type="text" class="rs-h" value="${e.ini}" ${e.tipo==null?'disabled':''} inputmode="numeric" maxlength="5" placeholder="hh:mm" autocomplete="off" onfocus="this.select()" onkeydown="if(event.key==='Enter')this.blur()" onchange="rsmsHora('${k}','ini',this.value)" aria-label="Hora de inicio para ${n}"></td>
+          <td><input type="text" class="rs-h" value="${e.fin}" ${e.tipo==null?'disabled':''} inputmode="numeric" maxlength="5" placeholder="hh:mm" autocomplete="off" onfocus="this.select()" onkeydown="if(event.key==='Enter')this.blur()" onchange="rsmsHora('${k}','fin',this.value)" aria-label="Hora de fin para ${n}"></td>
           <td class="n">${e.tipo==null?'—':nf(cuentaTot(k))}</td></tr>`; }).join('')}</tbody></table>
       <div class="rs-deps"><span class="flab">Custom Department</span>${DEPTOS.map(d=>`<label class="rs-f">${d}<input class="rs-in" value="${esc(cfg.dep[d]||'')}" maxlength="20" placeholder="vacío" onchange="rsmsDepCod('${d}',this.value)"></label>`).join('')}</div>
       <p class="muted rs-nota">Cada línea va el mismo día, de la hora «Desde» a la hora «Hasta». Los días de trabajo no se suben (RSMS ya tiene los turnos). <button type="button" class="enlace" onclick="rsmsRestablecer()">Volver a las equivalencias de partida</button></p>`);
