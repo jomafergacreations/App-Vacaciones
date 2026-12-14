@@ -780,7 +780,7 @@ kbd{display:inline-block;min-width:18px;padding:0 5px;border:1px solid var(--bor
 .aj-cab{display:flex;align-items:baseline;gap:10px;margin-bottom:4px} .aj-cab h3{margin:0;font-size:16px} .aj-como{margin:0 0 10px;font-size:13px;max-width:900px}
 .aj-scroll{overflow-x:auto} .aj-tab th,.aj-tab td{white-space:nowrap} .aj-tab tbody tr{cursor:pointer} .aj-tab tbody th{font-weight:600} .aj-tab .sub{font-size:11.5px;color:var(--gris);font-weight:400}
 .aj-p{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap} .aj-p.ok{background:var(--ok-suave);color:var(--ok)} .aj-p.aviso{background:var(--aviso-suave);color:var(--aviso)} .aj-p.mal{background:var(--mal-suave);color:var(--mal)}
-.aj-sin{margin:10px 0 0;font-size:13px}
+.aj-sin{margin:10px 0 0;font-size:13px} .aj-sub{margin:16px 0 4px;font-size:14px} .aj-casos tbody tr{cursor:default} .aj-casos tr.aj-g1 td,.aj-casos tr.aj-g1 th{border-top:2px solid var(--border-strong)} .aj-quien{white-space:normal!important} .aj-av{color:var(--aviso);font-weight:700;cursor:help}
 @media (max-width:640px){ .aj-tab .m-oc{display:none} .aj-tab th,.aj-tab td{white-space:normal} }
 .aj-linea{margin:8px 0 4px;font-size:14px} .aj-det{margin:0;font-size:12.5px;color:var(--gris)}
 .vprog{border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px;margin-bottom:14px;background:var(--surface)}
@@ -1578,12 +1578,11 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.62.0';
+const APP_VERSION = '10.63.0';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
-  '10.62.0': [
-    { titulo:'Ajustes de jornada de los tiempos completos', donde:'Jornada › Ajustes de jornada', texto:'Nueva tabla con los días de AJ que le tocan a cada tiempo completo: sus horas al día (su jornada semanal entre 5, con la reducción si la tiene) por sus días de trabajo efectivo del año (sin vacaciones, festivos, descansos ni bajas), menos su jornada, da las horas de más; divididas entre sus horas al día salen los días de AJ. Dice también cuántos tiene ya puestos y si le faltan o le sobran. Si le faltan vacaciones por poner, se descuentan ya. Pincha en alguien para ir a su calendario y ponérselos.' },
-    { titulo:'Los AJ en el calendario de cada uno', donde:'Vacaciones › Por trabajador', texto:'Los tiempos completos tienen un recuadro «Ajustes de jornada» con los que le tocan, los que tiene y la cuenta. Y en Pendiente sale a quién no le cuadran.' }
+  '10.63.0': [
+    { titulo:'AJ por grupo y días de vacaciones', donde:'Jornada › Ajustes de jornada', texto:'Arriba de la tabla de cada persona hay ahora un resumen por grupo: como cada grupo tiene su rotación, a todos los del grupo con los mismos días de vacaciones (24, 26, 30…) les corresponden los mismos AJ. Para cada caso ves los días de trabajo de la rotación, menos sus vacaciones, los AJ que corresponden y quiénes son. Los días de vacaciones salen de la ficha de cada uno. Si a alguien no le llega la jornada, dice cuántas horas le faltan.' }
   ],
   '10.56.1': [
     { titulo:'Excel de días disponibles, listo para mandar', donde:'Vacaciones › Por trabajador › Días disponibles',
@@ -2340,7 +2339,22 @@ function ajustesDe(t, y=S.anio){
   const dif = aj - tocan, est = dif <= -1 ? 'falta' : dif >= 1 ? 'pasa' : 'ok';
   return { hd, dias, horas, comp, sobra, tocan, ent, resto: (tocan - ent) * hd, aj, dif, est, sinDato, vacPend };
 }
-const ajTxt = a => `${a.ent} día${a.ent===1?'':'s'}${a.resto >= 0.05 ? ` y ${nh(Math.round(a.resto*10)/10)} h` : ''}`;
+/* AJ por grupo y por días de vacaciones (desde la 10.63): cada grupo tiene su rotación, así que a todos los del grupo
+   con los mismos días de vacaciones (24, 26, 30…) y las mismas horas al día les corresponden los mismos AJ.
+   Días de trabajo del caso = los de su rotación antes de vacaciones (trabajo, AJ y H; sin bajas) − sus días de vacaciones */
+function casosAJ(ts, y=S.anio){
+  const m = new Map();
+  ts.filter(t=>t.contrato==='completo' && tieneRot(t, y)).forEach(t=>{
+    const r = rotDe(t, y), sem = semanaEf(t), comp = anualDe(t, y); if(!sem || comp==null) return;
+    const hd = sem / 5, v = vacDe(t), base = r.filter(c=>c==='' || c==='AJ' || COD_VAC.has(c)).length;
+    const g = t.grupo || 'Sin grupo', k = `${g}|${v}|${hd}|${base}|${comp}`;
+    if(!m.has(k)){ const dias = base - v, tocan = Math.max(0, (dias * hd - comp) / hd), ent = Math.floor(tocan + 1e-9);
+      m.set(k, { g, v, hd, base, comp, dias, tocan, ent, resto:(tocan - ent) * hd, ts:[] }); }
+    m.get(k).ts.push(t);
+  });
+  return [...m.values()].sort((a,b)=>a.g.localeCompare(b.g, 'es', {numeric:true}) || a.v - b.v || a.hd - b.hd || a.base - b.base);
+}
+const ajTxt = a => (a.dias!=null && a.hd && a.dias*a.hd < a.comp - 0.05) ? `no llega: le faltan ${nh(Math.round((a.comp - a.dias*a.hd)*10)/10)} h` : `${a.ent} día${a.ent===1?'':'s'}${a.resto >= 0.05 ? ` y ${nh(Math.round(a.resto*10)/10)} h` : ''}`;
 /* cómputo: la jornada anual descontando las bajas con una regla de tres
    (si en x días tiene que hacer A horas, en x − bajas tiene que hacer A × (x − bajas) / x) */
 function computoDe(t, y=S.anio){
@@ -3201,6 +3215,16 @@ function ajustesHTML(ts, y){
   }).join('');
   return `<div class="tarjeta anim aj-sec" style="--i:3"><div class="aj-cab"><h3>Ajustes de jornada de ${y}</h3><span class="muted">Tiempos completos</span></div>
     <p class="muted aj-como">Horas al día × días de trabajo efectivo del año (sin vacaciones, festivos, descansos ni bajas; si le faltan vacaciones por poner, también se descuentan) − su jornada = horas de más. Divididas entre sus horas al día salen los días de <b>AJ</b> que le tocan. Las horas al día son su jornada semanal entre 5, con la reducción si la tiene. Pincha en alguien para ponerle los AJ en su calendario.</p>
+    ${(()=>{ const cs = casosAJ(ts, y); if(!cs.length) return '';
+      const varios = g => new Set(cs.filter(c=>c.g===g).map(c=>c.base)).size > 1;
+      let ult = '';
+      const fs = cs.map(c=>{ const nuevo = c.g!==ult; ult = c.g;
+        return `<tr${nuevo?' class="aj-g1"':''}><th>${nuevo ? esc(c.g) : ''}</th><td class="num"><b>${c.v}</b> días de vacaciones</td><td class="num m-oc">${nh(Math.round(c.hd*100)/100)} h${c.hd!==8?' <span class="chip reducida">Reducida</span>':''}</td>
+          <td class="num m-oc">${c.base}${varios(c.g)?' <span class="aj-av" title="En este grupo no todos tienen los mismos días de trabajo en su rotación">≠</span>':''} − ${c.v} = ${c.dias}</td><td class="num aj-toca"><b>${nh(Math.round(c.tocan*10)/10)}</b><div class="sub">${ajTxt(c)}</div></td>
+          <td class="aj-quien" title="${esc(c.ts.map(t=>t.nombre).join('\n'))}">${c.ts.length} persona${c.ts.length===1?'':'s'}<div class="sub">${esc(c.ts.slice(0,3).map(t=>t.nombre.split(',')[0]).join(' · '))}${c.ts.length>3?' …':''}</div></td></tr>`; }).join('');
+      return `<h4 class="aj-sub">Por grupo y días de vacaciones</h4><p class="muted aj-como">Cada grupo tiene su rotación: a todos los del grupo con los mismos días de vacaciones les corresponden los mismos AJ. Días de trabajo = los de su rotación antes de quitar vacaciones (sin bajas) − sus días de vacaciones; su jornada sin bajas.</p>
+        <div class="aj-scroll"><table class="plantilla aj-tab aj-casos"><thead><tr><th>Grupo</th><th class="num">Vacaciones</th><th class="num m-oc">Horas al día</th><th class="num m-oc">Días de trabajo</th><th class="num">AJ que corresponden</th><th>Quiénes</th></tr></thead><tbody>${fs}</tbody></table></div>
+        <h4 class="aj-sub">Cada persona</h4>`; })()}
     ${con.length ? `<div class="aj-scroll"><table class="plantilla aj-tab"><thead><tr><th>Trabajador</th><th class="num m-oc">Horas al día</th><th class="num m-oc">Días de trabajo</th><th class="num m-oc">Horas que salen</th><th class="num m-oc">Su jornada</th><th class="num m-oc">De más</th><th class="num">AJ que le tocan</th><th class="num">AJ puestos</th><th></th></tr></thead><tbody>${filas}</tbody></table></div>` : ''}
     ${sinR.length ? `<p class="muted aj-sin"><b>${sinR.length} sin rotación de ${y}</b>, así que no se pueden calcular (hacen falta sus días de trabajo): ${lista(sinR)}.</p>` : ''}
     ${sinJ.length ? `<p class="muted aj-sin"><b>${sinJ.length} sin jornada en la ficha</b>: ${lista(sinJ)}.</p>` : ''}</div>`;

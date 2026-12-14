@@ -1,5 +1,5 @@
 {
-  "version": "10.62.0",
+  "version": "10.63.0",
   "fecha": "2026-12-14",
-  "novedades": "Ajustes de jornada (AJ) de los tiempos completos: cuántos le tocan a cada uno."
+  "novedades": "AJ por grupo y por días de vacaciones (24, 26, 30…)."
 }
