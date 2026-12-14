@@ -1680,11 +1680,11 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.78.1';
+const APP_VERSION = '10.78.2';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
-  '10.78.1': [
-    { titulo: 'La búsqueda ya no te sigue', donde: 'Toda la app', texto: 'Si buscas a alguien por su nombre y cambias de módulo (por ejemplo de Jornada a Vacaciones), el buscador se vacía y vuelves a ver a todos. Ya no hace falta volver atrás a borrarlo.' },
+  '10.78.2': [
+    { titulo: 'Ajustes de jornada: los festivos no cuentan como días de trabajo', donde: 'Jornada › Ajustes de jornada y Vacaciones › Por trabajador', texto: 'Con rotación propia, los festivos (F) de su rotación se contaban como días de trabajo si tenían horario, y salían días de AJ de más. Ya no: los días de trabajo efectivo son solo los de trabajo, sin vacaciones, festivos, descansos ni bajas.' },
   ],
   '10.56.1': [
     { titulo:'Excel de días disponibles, listo para mandar', donde:'Vacaciones › Por trabajador › Días disponibles',
@@ -2469,7 +2469,7 @@ function anioCiclo(t, y=S.anio){
   if(!t.ciclo) return null;
   let dias = 0, horas = 0; const conRot = tieneRot(t, y);
   diasDelAnio(y).forEach(d=>{ const c = conRot ? diaDe(t, d) : (enCese(t, d) ? 'INA' : 'T'), h = horasCiclo(t, d);
-    if((c==='T' || c==='AJ' || c==='F') && h>0){ dias++; horas += h; } });   /* los festivos con horario cuentan */
+    if((c==='T' || c==='AJ') && h>0){ dias++; horas += h; } });   /* los festivos no son días de trabajo (10.78.2) */
   return { dias, horas, conRot, media: mediaCiclo(t.ciclo) };
 }
 function ajustesDe(t, y=S.anio){
@@ -2480,7 +2480,7 @@ function ajustesDe(t, y=S.anio){
   if(!tieneRot(t, y)) return { sinRot:true, hd: hd ?? mediaCiclo(t.ciclo) / 5, propia: !!t.ciclo };
   let dias = 0, aj = 0, sinDato = 0, horas = 0;
   diasDelAnio(y).forEach(d=>{ const c = diaDe(t, d);
-    if(c==='T' || c==='AJ' || (t.ciclo && c==='F')){ const h = horasDia(t, d); if(t.ciclo && !(h>0)) return; dias++; horas += h; if(c==='AJ') aj++; }
+    if(c==='T' || c==='AJ'){ const h = horasDia(t, d); if(t.ciclo && !(h>0)) return; dias++; horas += h; if(c==='AJ') aj++; }
     else if(c==='?' || c==null) sinDato++; });
   if(t.ciclo) hd = dias ? horas / dias : null;   /* con rotación propia, su media por día trabajado */
   if(!hd) return { inc:true };
@@ -2497,7 +2497,7 @@ function casosAJ(ts, y=S.anio){
   const m = new Map();
   ts.filter(t=>t.contrato==='completo' && tieneRot(t, y)).forEach(t=>{
     const r = rotDe(t, y), sem = semanaEf(t), comp = anualDe(t, y); if((!sem && !t.ciclo) || comp==null) return;
-    const v = vacDe(t), ds = diasDelAnio(y), esBase = (c, i) => (c==='' || c==='AJ' || COD_VAC.has(c) || (t.ciclo && c==='F')) && (!t.ciclo || horasCiclo(t, ds[i]) > 0);
+    const v = vacDe(t), ds = diasDelAnio(y), esBase = (c, i) => (c==='' || c==='AJ' || COD_VAC.has(c)) && (!t.ciclo || horasCiclo(t, ds[i]) > 0);
     const base = r.filter(esBase).length; if(!base) return;
     /* con rotación propia, cada uno es su propio caso: sus horas son las de su ciclo */
     const hBase = t.ciclo ? r.reduce((a, c, i)=>a + (esBase(c, i) ? horasCiclo(t, ds[i]) : 0), 0) : base * sem / 5;
@@ -2954,7 +2954,7 @@ function pintarFicha(primera){
           <div><span class="flab" style="display:block;margin-bottom:6px">El 1 de enero de ${S.anio} (${['lunes','martes','miércoles','jueves','viernes','sábado','domingo'][diaSem(S.anio+'-01-01')]}) cae en su</span>
             <div class="seg" role="group" aria-label="Semana del ciclo en la que cae el 1 de enero">${ci.t.map((_,k)=>`<button type="button" class="${semCiclo(ci, S.anio+'-01-01')===k?'on':''}" onclick="semanaEnero(${k})">Semana ${k+1}</button>`).join('')}</div></div></div>
         <div class="ciclo-res"><div><small>Ciclo</small><b>${ci.h.length} semana${ci.h.length===1?'':'s'}</b><span>media ${nh(Math.round(mediaCiclo(ci)*100)/100)} h a la semana</span></div>
-          <div><small>En ${S.anio}</small><b>${nh(Math.round(aC.horas*10)/10)} h</b><span>${aC.dias} días de trabajo${aC.conRot ? ' según su rotación (sin vacaciones ni bajas; los festivos con horario cuentan)' : ' (aún sin su rotación del año: sin descontar vacaciones ni festivos)'}</span></div>
+          <div><small>En ${S.anio}</small><b>${nh(Math.round(aC.horas*10)/10)} h</b><span>${aC.dias} días de trabajo${aC.conRot ? ' según su rotación (sin vacaciones, festivos ni bajas)' : ' (aún sin su rotación del año: sin descontar vacaciones ni festivos)'}</span></div>
           ${(()=>{ const comp = computoDe(e, S.anio); if(comp==null) return ''; const dif = aC.horas - comp;
             return `<div><small>Frente a su jornada</small><b class="${Math.abs(dif)<0.5?'':dif>0?'ciclo-mas':'ciclo-menos'}">${Math.abs(dif)<0.5?'Igual':`${dif>0?'+':'−'}${nh(Math.round(Math.abs(dif)*10)/10)} h`}</b><span>su jornada es de ${nh(Math.round(comp))} h${e.contrato==='completo' && dif>0 && aC.conRot ? ': lo de más va en ajustes de jornada' : ''}</span></div>`; })()}</div>
         ${jC && Math.abs(jC.dif) >= 0.01 ? `<div class="banda j-ciclo">Su rotación da <b>${nh(jC.media)} h a la semana</b> de media y su ${e.reducido ? 'reducción' : e.contrato==='completo' ? 'contrato (tiempo completo)' : 'jornada'} es de <b>${nh(jC.sem)} h</b>. Manda lo de arriba: contrato, luego reducción, luego concreción.

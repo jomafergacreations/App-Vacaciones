@@ -1,5 +1,5 @@
 {
-  "version": "10.78.1",
+  "version": "10.78.2",
   "fecha": "2026-12-14",
-  "novedades": "Al cambiar de módulo se borra lo buscado por nombre."
+  "novedades": "Ajustes de jornada: los festivos ya no cuentan como días de trabajo."
 }
