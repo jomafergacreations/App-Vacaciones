@@ -1669,6 +1669,8 @@ table.rs-tab .n{text-align:right;width:1%;white-space:nowrap}
 .rs-nota{font-size:12.5px;margin:10px 0 0}
 .rs-cab{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin-bottom:10px} .rs-cab h3{margin:0} .rs-cab .esp{flex:1} .rs-cab h3 small{font-weight:500;font-size:13px}
 .rs-alerta{display:flex;flex-direction:column;gap:2px;background:var(--mal-suave);border-left:3px solid var(--mal);border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:12px;font-size:13.5px} .rs-alerta b{color:var(--mal)}
+.rs-alerta.rs-aviso{background:var(--aviso-suave);border-left-color:var(--aviso)} .rs-alerta.rs-aviso b{color:var(--aviso)} .rs-alerta ul{margin:4px 0 0;padding-left:18px}
+.rs-fi{display:block;margin-top:4px;border:0;background:var(--aviso-suave);color:var(--aviso);font:inherit;font-size:12px;font-weight:500;padding:2px 9px;border-radius:999px;cursor:pointer;white-space:nowrap}
 .rs-bien{color:var(--ok);font-size:13.5px;font-weight:500;margin:0 0 10px}
 .rs-scroll{overflow-x:auto}
 table.rs-pers .nombre{display:block;font-weight:500} table.rs-pers .sub{display:block;font-size:12px;color:var(--gris);margin-top:1px}
@@ -1681,7 +1683,7 @@ tr.rs-fuera td:not(.rs-ck):not(.rs-num){opacity:.55}
 .rs-res{margin:0 0 10px;font-size:14px}
 .rs-por{display:block;font-size:12px;color:var(--gris);margin-top:3px;max-width:260px;white-space:normal}
 .rs-pre{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-x:auto;margin:0;white-space:pre}
-@media (max-width:700px){ .rs-fila .flab{min-width:0;width:100%} table.rs-pers th:nth-child(n+4):nth-child(-n+8),table.rs-pers td:nth-child(n+4):nth-child(-n+8){display:none} table.rs-pers td,table.rs-pers th{padding:6px} .rs-num input{width:104px} }
+@media (max-width:700px){ .rs-fila .flab{min-width:0;width:100%} table.rs-pers th:nth-child(n+4):nth-child(-n+9),table.rs-pers td:nth-child(n+4):nth-child(-n+9){display:none} table.rs-pers td,table.rs-pers th{padding:6px} .rs-num input{width:104px} }
 /* botón del tema */
 .tema-ico-sol{display:none} html.oscuro .tema-ico-sol{display:block} html.oscuro .tema-ico-luna{display:none}
 @media print{header.shell,.barra-herr,.btn{display:none} main{margin:0}}
@@ -1722,11 +1724,12 @@ tr.rs-fuera td:not(.rs-ck):not(.rs-num){opacity:.55}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.80.1';
+const APP_VERSION = '10.81.0';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
-  '10.80.1': [
-    { titulo: 'Subir a RSMS: por qué no se sube alguien', donde: 'Subir a RSMS › Personas', texto: 'Debajo de «Nada que subir» sale el motivo: inactivo todo el periodo, de baja, solo días de trabajo, rotación sin datos, códigos que la app no conoce o días puestos en «No se sube». Si hay varios, dice cuántos días de cada.' },
+  '10.81.0': [
+    { titulo: 'Subir a RSMS: la inactividad de los fijos discontinuos, como Furlough', donde: 'Subir a RSMS', texto: 'En el periodo de inactividad de un fijo discontinuo, los días que según su rotación tendría que trabajar se suben como 9 Furlough. Sus descansos, festivos y demás días libres se mantienen como en su rotación. Tienes una columna «Inact.» en la lista de personas y la fila «Inactividad» en la tabla de equivalencias para cambiarlo.' },
+    { titulo: 'Aviso de festivos en la inactividad', donde: 'Pendiente y Subir a RSMS', texto: 'En la inactividad de un fijo discontinuo no se generan festivos, así que un festivo (F o X) ahí es un error de la rotación. Pendiente te avisa de quién lo tiene, y en Subir a RSMS sale marcado con sus fechas. Ese día se sube como Furlough.' },
   ],
   '10.56.1': [
     { titulo:'Excel de días disponibles, listo para mandar', donde:'Vacaciones › Por trabajador › Días disponibles',
@@ -2763,6 +2766,7 @@ function vInicio(){
   const inc = ts.filter(t=>faltaJornada(t)||faltaActividad(t)), juntos = ts.filter(sinSeparar), sinGrupo = conRot.filter(t=>!t.grupo);
   const abiertas = ts.filter(t=>(t.bajas||[]).some(b=>b && b.desde && !b.hasta));
   const fdCorto = ts.filter(t=>t.contrato==='discontinuo' && diasInactivo(t) < MIN_INACTIVO);
+  const fdFest = ts.filter(t=>festInactivos(t, `${y}-01-01`, `${y}-12-31`).length);
   const exc = k0 && conRot.length ? excesos(y, [k0]) : [], diasExc = new Set(exc.flatMap(e=>{ const a = []; for(let d=e.desde; d<=e.hasta; d=sumaDias(d,1)) a.push(d); return a; })).size;
   const quien = (l, n=3) => l.slice(0, n).map(t=>esc(t.nombre)).join(', ') + (l.length>n ? ` y ${l.length-n} más` : '');
   /* cada tarea: [gravedad, área, qué pasa, detalle, botón, acción] */
@@ -2779,6 +2783,7 @@ function vInicio(){
   if(k0 && conRot.length && !hayCupos(k0)) T.push(['info','Vacaciones', `Cupos de ${S.anio} sin configurar`, aniosCupo(k0).length ? `Cada año lleva sus cupos y ${S.anio} aún no tiene. Puedes copiar los de ${aniosCupo(k0).filter(x=>x<S.anio).pop() || aniosCupo(k0)[0]} y cambiar lo que sea distinto.` : 'Di cuántos pueden estar de vacaciones a la vez para que la app avise.', 'Configurar cupos', 'abrirCupos()']);
   if(sinGrupo.length && k0 && hayCupos(k0)) T.push(['info','Vacaciones', `${sinGrupo.length} sin grupo de rotación`, `No cuentan en el cupo de ningún grupo · ${quien(sinGrupo)}`, 'Ponerles grupo', 'abrirCupos()']);
   if(inc.length) T.push(['aviso','Personal', `${inc.length} ficha${inc.length===1?'':'s'} sin jornada completa`, quien(inc), inc.length===1 ? 'Abrir la ficha' : 'Ver cuáles', 'abrirIncompletas()']);
+  if(fdFest.length) T.push(['aviso','Vacaciones', `${fdFest.length} fijo${fdFest.length===1?'':'s'} discontinuo${fdFest.length===1?'':'s'} con festivos en su inactividad`, `En la inactividad no se generan festivos: revisa su rotación. ${quien(fdFest)}.`, fdFest.length===1 ? 'Revisar' : 'Revisar el primero', `irTrab('${fdFest[0].id}')`]);
   if(fdCorto.length) T.push(['aviso','Personal', `${fdCorto.length} fijo${fdCorto.length===1?'':'s'} discontinuo${fdCorto.length===1?'':'s'} con menos de ${MIN_INACTIVO} días de inactividad`, quien(fdCorto), 'Ver quiénes', "UI.perTab='plan';UI.filtro=['discontinuo'];ir('personal','plan')"]);
   if(abiertas.length) T.push(['info','Personal', `${abiertas.length} baja${abiertas.length===1?'':'s'} sin fecha de alta`, `Siguen contando hasta hoy · ${quien(abiertas)}`, 'Ver bajas', "ir('personal','bajas')"]);
   if(juntos.length) T.push(['info','Personal', `${juntos.length} con el nombre y los apellidos juntos`, 'Sepáralos para que se ordenen y se encuentren bien.', 'Separarlos', 'abrirSeparar()']);
@@ -4637,8 +4642,8 @@ addEventListener('resize', ()=>{ if(document.querySelector('.cal-vista')) ajusta
    Sin nº de empleado no se puede subir: se ve y se escribe aquí mismo.
    ========================================================= */
 const RSMS_TIPOS = [[0,'0'],[1,'1'],[2,'2'],[3,'3 · Sick'],[4,'4 · Training'],[5,'5 · Holiday'],[6,'6 · Day Off'],[7,'7 · Standby'],[8,'8 · No Show'],[9,'9 · Furlough']];
-const RSMS_COD = [['H','Vacaciones'],['R','Descanso'],['F','Festivo'],['X','Festivo de empresa'],['AJ','Ajuste de jornada'],['PR','Permiso retribuido'],['PNR','Permiso no retribuido']];
-const RSMS_DEF = { eq:{ H:{tipo:5,cod:''}, R:{tipo:6,cod:''}, F:{tipo:6,cod:'F'}, X:{tipo:6,cod:'X'}, AJ:{tipo:6,cod:'AJ'}, PR:{tipo:6,cod:'PR'}, PNR:{tipo:6,cod:'PNR'} }, dep:{ Pasaje:'PAX', Rampa:'RAMP', Operaciones:'OPS' } };
+const RSMS_COD = [['H','Vacaciones'],['R','Descanso'],['F','Festivo'],['X','Festivo de empresa'],['AJ','Ajuste de jornada'],['PR','Permiso retribuido'],['PNR','Permiso no retribuido'],['INA','Inactividad (fijo discontinuo)']];
+const RSMS_DEF = { eq:{ H:{tipo:5,cod:''}, R:{tipo:6,cod:''}, F:{tipo:6,cod:'F'}, X:{tipo:6,cod:'X'}, AJ:{tipo:6,cod:'AJ'}, PR:{tipo:6,cod:'PR'}, PNR:{tipo:6,cod:'PNR'}, INA:{tipo:9,cod:''} }, dep:{ Pasaje:'PAX', Rampa:'RAMP', Operaciones:'OPS' } };
 /* otras formas de escribir lo mismo en la rotación */
 const RSMS_ALIAS = { V:'H', VAC:'H', L:'R', LIBRE:'R', D:'R', DESC:'R' };
 const RSMS_MAX_DIAS = 400;
@@ -4663,11 +4668,28 @@ function rsmsAtajo(k, quieto){
   if(!quieto) pintar();
 }
 function rsmsFecha(campo, v){ if(/^\d{4}-\d{2}-\d{2}$/.test(v||'')){ UI[campo] = v; pintar(); } }
-/* qué se sube de un día: la clave de la tabla de equivalencias o null */
+/* qué se sube de un día: la clave de la tabla de equivalencias o null.
+   Inactividad de un fijo discontinuo (10.81, regla del usuario): los días que según su rotación serían de trabajo
+   van como «INA» (9 Furlough); sus descansos, festivos y demás días libres se suben como siempre. */
+/* en la inactividad de un fijo discontinuo no se generan festivos (regla del usuario, 10.81): un F o X ahí es un error que hay que avisar */
+function festInactivos(t, ini, fin){
+  if(t.contrato!=='discontinuo' || !(t.cese||[]).length) return [];
+  const out = [];
+  (t.cese||[]).forEach(p=>{ if(!p || !p.desde || !p.hasta) return; const a = p.desde < ini ? ini : p.desde, b = p.hasta > fin ? fin : p.hasta;
+    for(let d=a; d<=b; d=sumaDias(d,1)){ const c = codigoDia(t, d); if(c==='F' || c==='X') out.push(d); } });
+  return [...new Set(out)].sort();
+}
 function rsmsClave(t, d, cfg){
-  const c = diaDe(t, d);
-  if(c==null || c==='T' || c==='INA' || c==='B' || c==='?') return null;
-  const k = RSMS_ALIAS[c] || c, e = cfg.eq[k];
+  let k;
+  if(enCese(t, d)){
+    const c = codigoDia(t, d); if(c==null) return null;
+    k = (c==='' || c==='?' || c==='F' || c==='X' || COD_VAC.has(c) || !NO_TRABAJO.has(c)) ? 'INA' : (RSMS_ALIAS[c] || c);
+  } else {
+    const c = diaDe(t, d);
+    if(c==null || c==='T' || c==='B' || c==='?') return null;
+    k = RSMS_ALIAS[c] || c;
+  }
+  const e = cfg.eq[k];
   return e && e.tipo!=null && e.tipo!=='' ? k : null;
 }
 const rsmsFechaTxt = d => `${d.slice(8,10)}/${d.slice(5,7)}/${d.slice(0,4)}`;
@@ -4684,10 +4706,10 @@ function rsmsDatos(){
     if(!largo && conRot) for(let d=r.desde; d<=r.hasta; d=sumaDias(d,1)){ const k = rsmsClave(t, d, cfg);
       if(k){ dias.push([d, k]); cuenta[k] = (cuenta[k]||0) + 1; continue; }
       /* por qué no se sube ese día (para explicar «Nada que subir») */
-      const c = diaDe(t, d), m = c==null ? 'sinRot' : c==='T' ? 'T' : c==='INA' ? 'INA' : c==='B' ? 'B' : c==='?' ? '?' : (RSMS_ALIAS[c]||c) in cfg.eq ? 'noSube' : 'otro';
+      const c = diaDe(t, d), m = c==null ? 'sinRot' : c==='T' ? 'T' : c==='INA' ? (codigoDia(t, d)==null ? 'sinRot' : 'noSube') : c==='B' ? 'B' : c==='?' ? '?' : (RSMS_ALIAS[c]||c) in cfg.eq ? 'noSube' : 'otro';
       por[m] = (por[m]||0) + 1; }
     const est = !num ? 'sinNum' : veces[num] > 1 ? 'repe' : !conRot ? 'sinRot' : !dias.length ? 'nada' : 'ok';
-    return { t, num, dias, cuenta, por, est, motivo: dias.length ? '' : rsmsMotivo(por, nd), va: est==='ok' && !fuera.has(t.id) };
+    return { t, num, dias, cuenta, por, est, festIna: festInactivos(t, r.desde, r.hasta), motivo: dias.length ? '' : rsmsMotivo(por, nd), va: est==='ok' && !fuera.has(t.id) };
   });
   return { cfg, dep, r, nd, largo, ps, deptoTxt: cfg.dep[dep] || '' };
 }
@@ -4737,7 +4759,7 @@ function vRsms(){
   const sinNum = ps.filter(p=>p.est==='sinNum'), repe = ps.filter(p=>p.est==='repe'), sinRot = ps.filter(p=>p.est==='sinRot');
   const cuentaTot = k => van.reduce((a,p)=>a+(p.cuenta[k]||0), 0);
   const cab = `<div class="portada m-rsms anim"><h2><span class="pict">${ICO.subir}</span>Subir a RSMS</h2>
-    <p>Prepara el archivo CSV para «Shifts Import» de RSMS con los descansos, vacaciones y festivos de la rotación de un departamento entero, de todos los productos. Los días de trabajo, las bajas y la inactividad no se suben.</p></div>`;
+    <p>Prepara el archivo CSV para «Shifts Import» de RSMS con los descansos, vacaciones y festivos de la rotación de un departamento entero, de todos los productos. La inactividad de los fijos discontinuos va como Furlough en los días que les tocaría trabajar. Los días de trabajo y las bajas no se suben.</p></div>`;
   const atajos = [['sig','Mes que viene'],['mes','Este mes'],['resto','Resto del año'],['anio',`Todo ${S.anio}`]];
   const paso1 = `<div class="tarjeta anim rs-paso" style="--i:1"><h3><span class="rs-n">1</span>Departamento y fechas</h3>
     <div class="rs-fila"><span class="flab">Departamento</span><div class="seg" role="group" aria-label="Departamento">${DEPTOS.map(d=>{ const n = S.trabajadores.filter(t=>t.depto===d).length;
@@ -4751,28 +4773,32 @@ function vRsms(){
       <span class="muted">${RSMS_COD.filter(([k])=>cfg.eq[k].tipo!=null).map(([k])=>`${k} → ${cfg.eq[k].tipo}${cfg.eq[k].cod?` (${esc(cfg.eq[k].cod)})`:''}`).join(' · ')} · ${esc(dep)} → ${esc(D.deptoTxt||'vacío')}</span></summary>
     <div class="rs-eq-cuerpo"><table class="rs-tab"><thead><tr><th>En la rotación</th><th>Tipo en RSMS (Roster Type)</th><th>Code</th><th class="n">Días</th></tr></thead><tbody>
       ${RSMS_COD.map(([k,n])=>{ const e = cfg.eq[k];
-        return `<tr><td><b class="rs-cod">${k}</b> ${n}${k==='H'?' <span class="muted">(también V y VAC)</span>':k==='R'?' <span class="muted">(también L, D, DESC)</span>':''}</td>
+        return `<tr><td><b class="rs-cod">${k}</b> ${n}${k==='H'?' <span class="muted">(también V y VAC)</span>':k==='R'?' <span class="muted">(también L, D, DESC)</span>':k==='INA'?' <span class="muted">(los días que le tocaría trabajar; sus descansos y festivos van como arriba)</span>':''}</td>
           <td><select onchange="rsmsTipo('${k}',this.value)" aria-label="Tipo en RSMS para ${n}"><option value=""${e.tipo==null?' selected':''}>No se sube</option>${RSMS_TIPOS.map(([v,txt])=>`<option value="${v}"${e.tipo===v?' selected':''}>${txt}</option>`).join('')}</select></td>
           <td><input class="rs-in" value="${esc(e.cod||'')}" ${e.tipo==null?'disabled':''} placeholder="vacío" maxlength="12" onchange="rsmsCodigo('${k}',this.value)" aria-label="Code para ${n}"></td>
           <td class="n">${e.tipo==null?'—':nf(cuentaTot(k))}</td></tr>`; }).join('')}</tbody></table>
       <div class="rs-deps"><span class="flab">Custom Department</span>${DEPTOS.map(d=>`<label class="rs-f">${d}<input class="rs-in" value="${esc(cfg.dep[d]||'')}" maxlength="20" placeholder="vacío" onchange="rsmsDepCod('${d}',this.value)"></label>`).join('')}</div>
       <p class="muted rs-nota">Cada día va de 00:01 a 23:59. Los días de trabajo no se suben (RSMS ya tiene los turnos). <button type="button" class="enlace" onclick="rsmsRestablecer()">Volver a las equivalencias de partida</button></p></div></details>`;
   const fila = p => { const [c, txt] = RSMS_EST[p.est], t = p.t, puede = p.est==='ok';
-    const otros = Object.entries(p.cuenta).filter(([k])=>!['H','R','F'].includes(k)).reduce((a,[,v])=>a+v, 0);
+    const otros = Object.entries(p.cuenta).filter(([k])=>!['H','R','F','INA'].includes(k)).reduce((a,[,v])=>a+v, 0);
     return `<tr class="rs-${c}${p.va?'':' rs-fuera'}"><td class="rs-ck"><input type="checkbox" ${p.va?'checked':''} ${puede?'':'disabled'} onchange="rsmsMarca('${t.id}',this.checked)" aria-label="Subir a ${esc(t.nombre)}"></td>
       <td><span class="nombre">${esc(t.nombre)}</span><span class="sub">${negocioChip(t) || '<span class="muted">sin producto</span>'}${t.grupo?` · ${esc(t.grupo)}`:''}</span></td>
       <td class="rs-num"><input data-id="${t.id}" value="${esc(p.num)}" inputmode="numeric" placeholder="Escríbelo" aria-label="Nº de empleado de ${esc(t.nombre)}" onchange="rsmsPonerNum('${t.id}',this.value)"></td>
-      <td class="n">${p.cuenta.H||''}</td><td class="n">${p.cuenta.R||''}</td><td class="n">${p.cuenta.F||''}</td><td class="n">${otros||''}</td><td class="n"><b>${p.dias.length||''}</b></td>
-      <td><span class="rs-est ${c}">${txt}</span>${p.est==='nada' && p.motivo ? `<span class="rs-por">${esc(p.motivo)}</span>` : ''}</td></tr>`; };
+      <td class="n">${p.cuenta.H||''}</td><td class="n">${p.cuenta.R||''}</td><td class="n">${p.cuenta.F||''}</td><td class="n">${p.cuenta.INA||''}</td><td class="n">${otros||''}</td><td class="n"><b>${p.dias.length||''}</b></td>
+      <td><span class="rs-est ${c}">${txt}</span>${p.est==='nada' && p.motivo ? `<span class="rs-por">${esc(p.motivo)}</span>` : ''}${p.festIna.length ? `<button type="button" class="rs-fi" title="En la inactividad no hay festivos. Se suben como Furlough: ${esc(p.festIna.map(fCorto).join(', '))}" onclick="irTrab('${t.id}')">${p.festIna.length} festivo${p.festIna.length===1?'':'s'} en su inactividad</button>` : ''}</td></tr>`; };
   const ord = { sinNum:0, repe:1, ok:2, nada:3, sinRot:4 };
   const lista = ps.slice().sort((a,b)=>ord[a.est]-ord[b.est] || a.t.nombre.localeCompare(b.t.nombre,'es'));
   const avisoNum = sinNum.length || repe.length ? `<div class="rs-alerta"><b>${sinNum.length ? `${sinNum.length} sin nº de empleado` : ''}${sinNum.length && repe.length ? ' y ' : ''}${repe.length ? `${repe.length} con el nº repetido` : ''}</b>
       <span>RSMS reconoce a cada persona por su nº de empleado: sin él no se puede subir. Escríbelo en la columna «Nº de empleado» (se guarda en su ficha).</span></div>` : ps.length ? `<p class="rs-bien">Todos tienen nº de empleado.</p>` : '';
+  const conFI = ps.filter(p=>p.festIna.length);
+  const avisoFI = conFI.length ? `<div class="rs-alerta rs-aviso"><b>${conFI.length} fijo${conFI.length===1?'':'s'} discontinuo${conFI.length===1?'':'s'} con festivos en su inactividad</b>
+      <span>En la inactividad no se generan festivos: es un error de la rotación. Esos días se suben como Furlough, pero revísalos:</span>
+      <ul>${conFI.map(p=>`<li><button type="button" class="enlace" onclick="irTrab('${p.t.id}')">${esc(p.t.nombre)}</button>: ${p.festIna.map(fCorto).join(', ')}</li>`).join('')}</ul></div>` : '';
   const paso3 = `<div class="tarjeta anim rs-paso" style="--i:3"><div class="rs-cab"><h3><span class="rs-n">3</span>Personas de ${esc(dep)} <small class="muted">${ps.length}</small></h3>
       ${ps.length ? `<span class="esp"></span><button type="button" class="enlace" onclick="rsmsTodos(true)">Marcar todos</button><button type="button" class="enlace" onclick="rsmsTodos(false)">Ninguno</button>` : ''}</div>
-    ${avisoNum}
+    ${avisoNum}${avisoFI}
     ${!ps.length ? `<div class="vacio"><h3>No hay nadie en ${esc(dep)}</h3><p>Pon el departamento en la ficha de cada trabajador o impórtalos con su producto y departamento.</p></div>`
-      : `<div class="rs-scroll"><table class="rs-tab rs-pers"><thead><tr><th></th><th>Trabajador</th><th>Nº de empleado</th><th class="n" title="Vacaciones">H</th><th class="n" title="Descansos">R</th><th class="n" title="Festivos">F</th><th class="n" title="X, AJ, PR, PNR">Otros</th><th class="n">Líneas</th><th>Estado</th></tr></thead><tbody>${lista.map(fila).join('')}</tbody></table></div>
+      : `<div class="rs-scroll"><table class="rs-tab rs-pers"><thead><tr><th></th><th>Trabajador</th><th>Nº de empleado</th><th class="n" title="Vacaciones">H</th><th class="n" title="Descansos">R</th><th class="n" title="Festivos">F</th><th class="n" title="Inactividad de fijo discontinuo: días que trabajaría">Inact.</th><th class="n" title="X, AJ, PR, PNR">Otros</th><th class="n">Líneas</th><th>Estado</th></tr></thead><tbody>${lista.map(fila).join('')}</tbody></table></div>
       ${sinRot.length ? `<p class="muted rs-nota">${sinRot.length} sin rotación en estas fechas: no tienen nada que subir hasta que se importe su rotación en Vacaciones.</p>` : ''}`}</div>`;
   const muestra = 12;
   const paso4 = `<div class="tarjeta anim rs-paso" style="--i:4"><div class="rs-cab"><h3><span class="rs-n">4</span>Archivo para RSMS</h3><span class="esp"></span>
