@@ -49,7 +49,7 @@ PASOS = [
     "ir('inicio')", "ir('personal')", "UI.perTab='alta';pintar()", "UI.perTab='bajas';pintar()", "UI.perTab='plan';pintar()",
     "ir('jornada')", "if(!document.querySelector('.aj-sec')) throw new Error('Jornada: falta la tabla de ajustes')", "if(ajustesDe(S.trabajadores.find(t=>t.id==='p0'), S.anio)?.tocan==null) throw new Error('ajustesDe no calcula')", "if(!casosAJ(S.trabajadores, S.anio).length || !document.querySelector('.aj-casos')) throw new Error('Jornada: falta la tabla de AJ por grupo')", "abrirJornada('p1')", "vaciarCapa()",
     "ir('vacaciones')", "UI.vacTab='res';pintar()", "UI.vacTab='dep';UI.vacZoom='mes';pintar()", "UI.vacZoom='tri';pintar()", "UI.vacZoom='anio';pintar()",
-    "UI.vacTab='trab';UI.vacTrab='p2';pintar()", "if(!document.querySelector('.vd.cupo-si') || !document.querySelector('.vd.cupo-no')) throw new Error('Por trabajador: faltan los colores de cupo')", "UI.vacTab='dep';UI.vacZoom='mes';UI.vacMes=6;pintar();if(!document.querySelector('td.cupo-si')) throw new Error('Cuadrante: faltan los colores de cupo')", "ir('puntos')",
+    "ir('inicio')", "UI.vacTab='trab';ir('vacaciones')", "if(UI.vacTrab || !document.querySelector('.it-intro')) throw new Error('Por trabajador: al entrar debería salir la introducción sin nadie elegido')", "comboElige('p3')", "if(!document.querySelector('.vnombre')) throw new Error('Por trabajador: al elegir no sale su calendario')", "UI.vacTab='trab';UI.vacTrab='p2';pintar()", "if(!document.querySelector('.vd.cupo-si') || !document.querySelector('.vd.cupo-no')) throw new Error('Por trabajador: faltan los colores de cupo')", "UI.vacTab='dep';UI.vacZoom='mes';UI.vacMes=6;pintar();if(!document.querySelector('td.cupo-si')) throw new Error('Cuadrante: faltan los colores de cupo')", "ir('puntos')",
     "abrirFicha('p1')", "vaciarCapa()", "abrirFicha('p2')", "vaciarCapa()", "abrirFicha()", "vaciarCapa()",
     "abrirCupos()", "cupAnio(1)", "cupAnio(-1)", "cupAmbito&&cupAmbito('Grupo 1')", "vaciarCapa()",
     "abrirPuntos()", "vaciarCapa()", "abrirDispo('p2')", "DISPO.solo=true;pintarDispo()", "DISPO.solo=false;pintarDispo()", "DISPO.amb='grp';pintarDispo()", "vaciarCapa()",
@@ -63,8 +63,9 @@ def elegir_y_poner(pg, t, vista):
     """Arrastra sobre tres días de trabajo de t, comprueba que sale el menú y pone vacaciones."""
     dd = pg.evaluate(f"(()=>{{const t=S.trabajadores.find(x=>x.id==='{t}');return diasDelAnio({Y}).filter(d=>admiteVac(t,d)).slice(60,63)}})()")
     m = int(dd[0][5:7]) - 1
-    pg.evaluate(f"S.anio={Y};UI.vacTab='{vista}';UI.vacTrab='{t}';UI.vacZoom='mes';UI.vacMes={m};ir('vacaciones')")
+    pg.evaluate(f"S.anio={Y};UI.vacTab='{vista}';UI.vacZoom='mes';UI.vacMes={m};ir('vacaciones')")
     pg.wait_for_timeout(300)
+    pg.evaluate(f"UI.vacTrab='{t}';pintar()"); pg.wait_for_timeout(200)
     a = pg.locator(f'[data-t="{t}"][data-d="{dd[0]}"]').first; b = pg.locator(f'[data-t="{t}"][data-d="{dd[-1]}"]').first
     a.scroll_into_view_if_needed(); b1 = a.bounding_box(); b2 = b.bounding_box()
     pg.mouse.move(b1['x'] + 4, b1['y'] + 4); pg.mouse.down(); pg.mouse.move(b2['x'] + 4, b2['y'] + 4, steps=4); pg.mouse.up()

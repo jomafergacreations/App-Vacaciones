@@ -777,6 +777,11 @@ html.oscuro .fd-op.on .fd-caja{background:#3F63DB;border-color:#3F63DB}
 .vatajos{margin-left:auto;color:var(--gris);font-size:12.5px}
 kbd{display:inline-block;min-width:18px;padding:0 5px;border:1px solid var(--border-strong);border-bottom-width:2px;border-radius:4px;background:var(--surface);font:500 11.5px var(--font-body);text-align:center;color:var(--text)}
 /* por trabajador: bloque de vacaciones arriba y cuentas plegadas */
+.it-intro{display:flex;flex-direction:column;gap:12px} .it-cab{border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 18px;background:var(--surface)}
+.it-cab h3{margin:0 0 4px;font-size:17px} .it-cab p{margin:0 0 8px;color:var(--gris);font-size:14px} .it-que{margin:0;padding-left:18px;font-size:13.5px;line-height:1.55} .it-que li{margin:2px 0}
+.it-lista-cab{display:flex;align-items:baseline;gap:10px;margin-top:2px} .it-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px}
+.it-p{display:grid;grid-template-columns:1fr auto;grid-template-areas:"n e" "m e";gap:1px 10px;align-items:center;text-align:left;border:1px solid var(--border);border-radius:8px;background:var(--surface);padding:8px 10px;cursor:pointer;font:inherit;color:inherit}
+.it-p:hover{border-color:var(--primary);background:var(--senal-suave)} .it-n{grid-area:n;font-weight:600;font-size:13px} .it-m{grid-area:m;font-size:12px;color:var(--gris)} .it-p .aj-p{grid-area:e}
 .aj-cab{display:flex;align-items:baseline;gap:10px;margin-bottom:4px} .aj-cab h3{margin:0;font-size:16px} .aj-como{margin:0 0 10px;font-size:13px;max-width:900px}
 .aj-scroll{overflow-x:auto} .aj-tab th,.aj-tab td{white-space:nowrap} .aj-tab tbody tr{cursor:pointer} .aj-tab tbody th{font-weight:600} .aj-tab .sub{font-size:11.5px;color:var(--gris);font-weight:400}
 .aj-p{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap} .aj-p.ok{background:var(--ok-suave);color:var(--ok)} .aj-p.aviso{background:var(--aviso-suave);color:var(--aviso)} .aj-p.mal{background:var(--mal-suave);color:var(--mal)}
@@ -1578,11 +1583,11 @@ html.oscuro .leyv i,html.oscuro .mdia-ops button i{color:inherit}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.63.0';
+const APP_VERSION = '10.64.0';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
-  '10.63.0': [
-    { titulo:'AJ por grupo y días de vacaciones', donde:'Jornada › Ajustes de jornada', texto:'Arriba de la tabla de cada persona hay ahora un resumen por grupo: como cada grupo tiene su rotación, a todos los del grupo con los mismos días de vacaciones (24, 26, 30…) les corresponden los mismos AJ. Para cada caso ves los días de trabajo de la rotación, menos sus vacaciones, los AJ que corresponden y quiénes son. Los días de vacaciones salen de la ficha de cada uno. Si a alguien no le llega la jornada, dice cuántas horas le faltan.' }
+  '10.64.0': [
+    { titulo:'«Por trabajador» empieza sin nadie elegido', donde:'Vacaciones › Por trabajador', texto:'Al entrar en Vacaciones, el buscador sale vacío y en vez del calendario de siempre ves una breve explicación de lo que puedes hacer y la lista de personas, con cómo van de vacaciones. Solo cambia cuando escribes un nombre, eliges a alguien de la lista o acotas con los filtros. Las flechas ‹ › siguen pasando de uno a otro una vez elegido.' }
   ],
   '10.56.1': [
     { titulo:'Excel de días disponibles, listo para mandar', donde:'Vacaciones › Por trabajador › Días disponibles',
@@ -2383,6 +2388,8 @@ const faltaActividad = t => t.contrato==='discontinuo' && diasActividad(t)===0;
 /* cambiar de pantalla: con transición de vista si el navegador la tiene */
 function ir(v){
   UI.soloInc = false;
+  /* al entrar en Vacaciones desde otra pantalla, «Por trabajador» empieza sin nadie elegido (10.64) */
+  if(v==='vacaciones' && UI.vista!=='vacaciones') UI.vacTrab = null;
   if(v===UI.vista && v!=='inicio'){ pintar(); scrollTo({top:0, behavior:'smooth'}); return; }
   const cambiar = () => { UI.vista = v; pintar(true); scrollTo(0,0); };
   if(document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(cambiar);
@@ -4002,7 +4009,7 @@ function vVacaciones(){
   const ts = tab!=='trab' ? todos.filter(t=>{ const n = normNombre(t.nombre); return ws.every(w=>n.includes(w)); }) : todos;
   const sinRot = todos.filter(t=>!tieneRot(t, y)).length;
   const lista = todos.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
-  const elegido = lista.find(x=>x.id===UI.vacTrab) || lista.find(x=>tieneRot(x, y)) || lista[0] || null;
+  const elegido = lista.find(x=>x.id===UI.vacTrab) || null;
   const segF = (campo, val, ops) => `<div class="seg s-${campo}" role="group">${ops.map(([k,txt])=>`<button class="${val===k?'on':''}" onclick="UI.${campo}='${k}';pintar()">${txt}</button>`).join('')}</div>`;
   const filtros = `<div class="vfiltros">
       ${tab==='trab' ? '' : `<input class="buscar" type="search" placeholder="Buscar por nombre" value="${esc(UI.vacQ||'')}" aria-label="Buscar por nombre" oninput="UI.vacQ=this.value;clearTimeout(window._b);window._b=setTimeout(()=>{pintar();const i=document.querySelector('.vfiltros .buscar');i.focus();i.setSelectionRange(i.value.length,i.value.length)},200)">`}
@@ -4028,7 +4035,7 @@ function vVacaciones(){
   const nadie = `<p class="muted" style="margin:14px 0">Nadie coincide con la búsqueda o los filtros.</p>`;
   const cuerpo = tab==='res' ? filtros + (ts.length ? vacResumen(ts, y) : nadie)
     : tab==='dep' ? filtros + pasos + (ts.length ? vacDepartamento(ts, y) : nadie)
-    : (elegido ? pasos + vacTrabajador(lista, elegido, y, filtros) : filtros + nadie);
+    : (elegido ? pasos + vacTrabajador(lista, elegido, y, filtros) : introTrab(lista, y, filtros));
   return cab + aviso + `<div class="tarjeta anim" style="--i:2">${barra}${cuerpo}${leyenda}</div>`;
 }
 
@@ -4398,6 +4405,20 @@ async function descargarDispo(){
   const a = document.createElement('a'); a.href = URL.createObjectURL(archivo); a.download = nombre;
   document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   toast(`Excel descargado: ${nombre}`);
+}
+/* «Por trabajador» sin nadie elegido: qué se puede hacer aquí y la lista de los que pasan los filtros */
+function introTrab(lista, y, filtros){
+  const hayF = ['vacCon','vacProd','vacDep'].some(c=>fsel(c).length);
+  const est = { ok:['ok','Todo puesto'], falta:['aviso','Faltan'], pasa:['mal','De más'], sin:['gris','Sin rotación'] };
+  const gente = lista.map(t=>{ const e = tieneRot(t, y) ? estadoVac(t, y) : 'sin', [cl, tx] = est[e] || est.sin;
+    return `<button type="button" class="it-p" onclick="comboElige('${t.id}')"><span class="it-n">${esc(t.nombre)}${esSup(t)?' <span class="sup-p">Sup.</span>':''}</span><span class="it-m">${CONTRATOS[t.contrato]?.corto||''}${t.grupo?` · ${esc(t.grupo)}`:''}</span><span class="aj-p ${cl==='gris'?'':cl}"${cl==='gris'?' style="background:var(--surface-2);color:var(--gris)"':''}>${tx}</span></button>`; }).join('');
+  return `<div class="vtrab"><aside class="vlado">${filtros}</aside><div class="vder it-intro">
+    <div class="it-cab"><h3>El calendario de cada trabajador</h3>
+      <p>Escribe un nombre en el buscador de arriba o elige a alguien de la lista para ver su año entero. Con los filtros de contrato, producto y departamento acotas la lista.</p>
+      <ul class="it-que"><li><b>Poner o quitar vacaciones</b>, descansos, festivos y ajustes de jornada: pincha un día o arrastra sobre varios.</li><li><b>Ver si cabe en el cupo:</b> sus días de trabajo salen en verde si puede cogerlos y en rojo si no.</li><li><b>Desprogramar</b> un día de vacaciones y llevar la cuenta de las 3 del año.</li><li><b>Sus cuentas:</b> vacaciones puestas y pendientes, ajustes de jornada (tiempos completos), puntos y, a los fijos discontinuos, sus días disponibles para mandárselos.</li></ul></div>
+    <div class="it-lista-cab"><b>${hayF ? 'Con estos filtros' : 'Todos'}</b><span class="muted">${lista.length} persona${lista.length===1?'':'s'}</span></div>
+    ${lista.length ? `<div class="it-lista">${gente}</div>` : '<p class="muted">Nadie coincide con los filtros.</p>'}
+  </div></div>`;
 }
 function vacTrabajador(lista, t, y, filtros=''){
   const i = lista.indexOf(t), hoy = hoyIso();
