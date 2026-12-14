@@ -1724,11 +1724,11 @@ tr.rs-fuera td:not(.rs-ck):not(.rs-num){opacity:.55}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.81.1';
+const APP_VERSION = '10.82.0';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
-  '10.81.1': [
-    { titulo: 'El Excel de ajustes lleva el producto y el departamento', donde: 'Jornada › Ajustes de jornada › Descargar en Excel', texto: 'El título del Excel y el nombre del archivo llevan el producto y el departamento de la gente que sale, por ejemplo «Ajustes de jornada de 2027 · RedBull · Pasaje». Si salen personas de varios departamentos, cada uno va en su propia hoja con su título.' },
+  '10.82.0': [
+    { titulo: 'Subir a RSMS: los descansos, como Rest Day', donde: 'Subir a RSMS › Qué se sube y cómo', texto: 'Los descansos (R) se suben ahora como 10 Rest Day. Day Off queda solo para los festivos y los ajustes de jornada, que van con su código (F, X o AJ). El desplegable de tipos ya lleva los mismos nombres que RSMS, también Overtime, Rest Day y Request OT.' },
   ],
   '10.56.1': [
     { titulo:'Excel de días disponibles, listo para mandar', donde:'Vacaciones › Por trabajador › Días disponibles',
@@ -4646,9 +4646,10 @@ addEventListener('resize', ()=>{ if(document.querySelector('.cal-vista')) ajusta
    no se suben); festivos = 6 Day Off con código F; Custom Department según departamento (PAX, RAMP, OPS).
    Sin nº de empleado no se puede subir: se ve y se escribe aquí mismo.
    ========================================================= */
-const RSMS_TIPOS = [[0,'0'],[1,'1'],[2,'2'],[3,'3 · Sick'],[4,'4 · Training'],[5,'5 · Holiday'],[6,'6 · Day Off'],[7,'7 · Standby'],[8,'8 · No Show'],[9,'9 · Furlough']];
+/* en el orden del desplegable «Type / Code» de RSMS (captura del usuario, 10.82): en blanco = 0 (turno), Overtime, 2, Sick… Furlough, Rest Day, Request OT */
+const RSMS_TIPOS = [[0,'0 · Turno'],[1,'1 · Overtime'],[2,'2'],[3,'3 · Sick'],[4,'4 · Training'],[5,'5 · Holiday'],[6,'6 · Day Off'],[7,'7 · Standby'],[8,'8 · No Show'],[9,'9 · Furlough'],[10,'10 · Rest Day'],[11,'11 · Request OT']];
 const RSMS_COD = [['H','Vacaciones'],['R','Descanso'],['F','Festivo'],['X','Festivo de empresa'],['AJ','Ajuste de jornada'],['PR','Permiso retribuido'],['PNR','Permiso no retribuido'],['INA','Inactividad (fijo discontinuo)']];
-const RSMS_DEF = { eq:{ H:{tipo:5,cod:''}, R:{tipo:6,cod:''}, F:{tipo:6,cod:'F'}, X:{tipo:6,cod:'X'}, AJ:{tipo:6,cod:'AJ'}, PR:{tipo:6,cod:'PR'}, PNR:{tipo:6,cod:'PNR'}, INA:{tipo:9,cod:''} }, dep:{ Pasaje:'PAX', Rampa:'RAMP', Operaciones:'OPS' } };
+const RSMS_DEF = { eq:{ H:{tipo:5,cod:''}, R:{tipo:10,cod:''}, F:{tipo:6,cod:'F'}, X:{tipo:6,cod:'X'}, AJ:{tipo:6,cod:'AJ'}, PR:{tipo:6,cod:'PR'}, PNR:{tipo:6,cod:'PNR'}, INA:{tipo:9,cod:''} }, dep:{ Pasaje:'PAX', Rampa:'RAMP', Operaciones:'OPS' } };
 /* otras formas de escribir lo mismo en la rotación */
 const RSMS_ALIAS = { V:'H', VAC:'H', L:'R', LIBRE:'R', D:'R', DESC:'R' };
 const RSMS_MAX_DIAS = 400;
@@ -4657,6 +4658,9 @@ function rsmsCfg(){
   if(!a.eq || typeof a.eq!=='object') a.eq = {}; if(!a.dep || typeof a.dep!=='object') a.dep = {};
   RSMS_COD.forEach(([k])=>{ if(!a.eq[k]) a.eq[k] = {...RSMS_DEF.eq[k]}; });
   DEPTOS.forEach(d=>{ if(a.dep[d]==null) a.dep[d] = RSMS_DEF.dep[d]; });
+  /* 10.82 (regla del usuario): los descansos van como Rest Day (10); Day Off queda para festivos y ajustes.
+     Quien tenía el descanso como venía de antes (6 sin código) pasa a 10; si lo había cambiado a otra cosa, se respeta */
+  if(!(a.v >= 2)){ if(a.eq.R && a.eq.R.tipo===6 && !a.eq.R.cod) a.eq.R.tipo = 10; a.v = 2; }
   return a;
 }
 const rsmsDepto = () => DEPTOS.includes(UI.rsDep) ? UI.rsDep : (UI.rsDep = DEPTOS.includes(CTX.depto) ? CTX.depto : DEPTOS[0]);
@@ -4735,7 +4739,7 @@ function rsmsLineas(D = rsmsDatos()){
 function rsmsTipo(k, v){ const c = rsmsCfg(); c.eq[k].tipo = v==='' ? null : Number(v); guardar(); pintar(); }
 function rsmsCodigo(k, v){ const c = rsmsCfg(); c.eq[k].cod = String(v||'').replace(/[,\r\n]/g,'').trim().toUpperCase(); guardar(); pintar(); }
 function rsmsDepCod(d, v){ const c = rsmsCfg(); c.dep[d] = String(v||'').replace(/[,\r\n]/g,'').trim().toUpperCase(); guardar(); pintar(); }
-function rsmsRestablecer(){ S.ajustes.rsms = null; rsmsCfg(); guardar(); pintar(); toast('Equivalencias como al principio'); }
+function rsmsRestablecer(){ S.ajustes.rsms = { v:2 }; rsmsCfg(); guardar(); pintar(); toast('Equivalencias como al principio'); }
 function rsmsMarca(id, on){ const f = UI.rsFuera || (UI.rsFuera = new Set()); if(on) f.delete(id); else f.add(id); pintar(); }
 function rsmsTodos(on){ const D = rsmsDatos(); D.ps.forEach(p=>{ if(on) UI.rsFuera.delete(p.t.id); else UI.rsFuera.add(p.t.id); }); pintar(); }
 /* el nº de empleado se escribe aquí mismo: sin él no se puede subir */
