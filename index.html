@@ -1750,9 +1750,13 @@ tr.rs-fuera td:not(.rs-ck):not(.rs-num){opacity:.55}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.85.1';
+const APP_VERSION = '10.86.0';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
+  '10.86.0': [
+    { titulo:'La plantilla con su nº de empleado', donde:'Personal › Añadir desde Excel',
+      texto:'Si el Excel de la plantilla trae el nº de empleado, se recoge solo: en otra columna o en la misma celda que el nombre, como en el de Rampa RedBull («APELLIDOS NOMBRE 30087473»). Los nuevos entran con su nº, y a los que ya tenías sin nº se les pone. Si alguno ya tenía otro nº, se avisa y solo se cambia si marcas la casilla. Un nº que ya tiene otro trabajador o que se repite en el archivo no se pone.' },
+  ],
   '10.85.1': [
     { titulo: 'Subir a RSMS: las horas se escriben', donde: 'Subir a RSMS › Qué se sube y cómo', texto: 'Las columnas «Desde» y «Hasta» son ahora casillas donde escribes la hora, sin desplegable. Vale 08:00, 8:00, 8, 0800 u 8.00: al salir de la casilla, o al pulsar Intro, se queda como 08:00. Si la hora no existe, te avisa y no la cambia.' },
   ],
@@ -2309,7 +2313,7 @@ function estadoInicial(){ return { v:10, anio:anioInicial(), ajustes:{hSemana:40
    que es el que se ve, se busca y se empareja. Sin separar, «nombre» es tal como vino. */
 const nombreCompleto = t => { const n = (t.nom||'').trim(), a = (t.ape||'').trim(); return n && a ? `${a}, ${n}` : (n || a || (t.nombre||'').trim()); };
 const sinSeparar = t => !(t.nom||'').trim() && !(t.ape||'').trim();
-const NOMBRES_DOBLES = new Set(['JOSE','JUAN','MARIA','Mª','MA','M','ANA','LUIS','JORGE','MIGUEL','ANTONIO','FRANCISCO','MANUEL','PEDRO','CARLOS','JESUS','MARI','ANGEL','JAVIER','RAFAEL','FERNANDO','JUAN','PABLO','DIEGO','ROSA','LUZ']);
+const NOMBRES_DOBLES = new Set(['JOSE','JUAN','MARIA','Mª','MA','M','ANA','LUIS','JORGE','MIGUEL','ANTONIO','FRANCISCO','MANUEL','PEDRO','CARLOS','JESUS','MARI','ANGEL','JAVIER','RAFAEL','FERNANDO','JUAN','PABLO','DIEGO','ROSA','LUZ','VICTOR','IGNACIO']);
 /* propuesta para separar un nombre que viene junto, como en los Excel: «APELLIDOS, NOMBRE» o «APELLIDOS NOMBRE» */
 function separarNombre(s){
   s = String(s||'').replace(/\s+/g,' ').trim();
@@ -3435,7 +3439,7 @@ function abrirPegar(){
   $('#capa').innerHTML = `<div class="fondo" onclick="if(event.target===this)cerrarPegar()"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="pTit">
     <div class="dlg-cab"><h2 id="pTit">Añadir desde Excel</h2><button class="cerrar" onclick="cerrarPegar()" aria-label="Cerrar">×</button></div>
     <div class="dlg-cuerpo">
-      <p style="margin:0">Sube el Excel con la plantilla o pega sus filas. Basta con una columna de <b>nombres</b>; si además trae el <b>contrato</b> y las <b>horas a la semana</b>, también se recogen. Lo revisas antes de añadir a nadie.</p>
+      <p style="margin:0">Sube el Excel con la plantilla o pega sus filas. Basta con una columna de <b>nombres</b>; si además trae el <b>nº de empleado</b> (en otra columna o en la misma celda, como «APELLIDOS NOMBRE 30087473»), el <b>contrato</b> y las <b>horas a la semana</b>, también se recogen. Lo revisas antes de añadir a nadie.</p>
       ${orgPaso()}
       <label class="soltar" ondragover="event.preventDefault();this.classList.add('encima')" ondragleave="this.classList.remove('encima')" ondrop="event.preventDefault();this.classList.remove('encima');if(orgListo())leerPlantilla(event.dataTransfer.files[0])">
         <input type="file" accept=".xlsx,.xlsm,.csv,.txt" onchange="leerPlantilla(this.files[0])">
@@ -3461,65 +3465,92 @@ function leerPegadoPlantilla(){
   const filas = leerCSV(t).filter(f=>String(f[0]||'').trim());
   prepararPlantilla([{ nombre:'Filas pegadas', filas }], 'Filas pegadas', true);
 }
+/* «APELLIDOS NOMBRE 30087473» (o el nº delante): separa el nombre del nº de empleado; null si no lo trae */
+function partirNum(v){
+  const s = String(v ?? '').replace(/\s+/g,' ').trim(); let m;
+  if((m = s.match(/^(.*\D)\s*[-–·:;,]?\s+(\d{5,10})$/)) && esNombre(m[1].replace(/[\s\-–·:;,]+$/,''))) return { nombre:m[1].replace(/[\s\-–·:;,]+$/,''), num:m[2] };
+  if((m = s.match(/^(\d{5,10})\s*[-–·:;,]?\s+(\D.*)$/)) && esNombre(m[2])) return { nombre:m[2], num:m[1] };
+  return null;
+}
+const nombreCelda = v => partirNum(v)?.nombre ?? v;
+const esNumEmp = v => /^\d{5,10}$/.test(String(v ?? '').trim());
 const contratoDe = v => { const s = sinAcentos(v).trim(); return /^(disc|fijo|fd\b)/i.test(s) ? 'discontinuo' : /^(parc|tp\b)/i.test(s) ? 'parcial' : /^(comp|tc\b)/i.test(s) ? 'completo' : null; };
 function prepararPlantilla(hojas, archivo, pegado){
   const ancho = h => Math.max(0, ...h.filas.map(f=>f.length));
-  const nombresEn = (h, c) => h.filas.filter(f=>esNombre(f[c])).length;
+  const nombresEn = (h, c) => h.filas.filter(f=>esNombre(nombreCelda(f[c]))).length;
   let mejor = null;
   hojas.forEach(h=>{ for(let c=0; c<ancho(h); c++){ const n = nombresEn(h, c); if(!mejor || n>mejor.n) mejor = {h, c, n}; } });
   if(pegado && (!mejor || !mejor.n)) mejor = {h:hojas[0], c:0, n:1};
   if(!mejor || !mejor.n) return toast('No encuentro nombres de trabajadores en el archivo');
-  const {h, c} = mejor, filas = h.filas.filter(f=>pegado ? String(f[c]||'').trim() : esNombre(f[c]));
-  /* columnas de contrato y de horas a la semana, si las hay */
-  const n = ancho(h); let cc = -1, ch = -1;
+  const {h, c} = mejor, filas = h.filas.filter(f=>pegado ? String(f[c]||'').trim() : esNombre(nombreCelda(f[c])));
+  /* columnas de nº de empleado, contrato y horas a la semana, si las hay */
+  const n = ancho(h); let cc = -1, ch = -1, cn = -1;
   for(let k=0; k<n; k++){ if(k===c) continue;
     const vs = filas.map(f=>f[k]).filter(v=>v!=='' && v!=null); if(!vs.length) continue;
-    if(cc<0 && vs.filter(v=>contratoDe(v)).length >= vs.length*0.7) cc = k;
+    if(cn<0 && vs.filter(esNumEmp).length >= vs.length*0.7) cn = k;
+    else if(cc<0 && vs.filter(v=>contratoDe(v)).length >= vs.length*0.7) cc = k;
     else if(ch<0 && vs.every(v=>{ const x = num(v); return x!=null && x>0 && x<=S.ajustes.hSemana; })) ch = k; }
   const vistos = new Set();
   const fuera = pegado ? 0 : h.filas.filter(f=>!esNombre(f[c]) && /FICTICI/i.test(String(f[c]||''))).length;
+  const numsVistos = new Set();
   PLA = { archivo, cc, ch, fuera, negocio:ORGI.negocio, depto:ORGI.depto, tambien:false, filas: filas.map(f=>{
-    const nombre = String(f[c]).replace(/\s+/g,' ').trim(), k = normNombre(nombre);
-    const m = emparejar(nombre, []), ya = m.id && ['exacto','orden','guardado'].includes(m.como);
+    const pn = partirNum(f[c]), nombre = String(pn ? pn.nombre : f[c]).replace(/\s+/g,' ').trim(), k = normNombre(nombre);
+    const nEmp = pn ? pn.num : cn>=0 && esNumEmp(f[cn]) ? String(f[cn]).trim() : '';
+    const numRepe = nEmp && numsVistos.has(nEmp); if(nEmp) numsVistos.add(nEmp);
+    const m = emparejar(nombre, nEmp ? [nEmp] : []), ya = m.id && ['exacto','orden','guardado','numero'].includes(m.como);
+    const yaT = ya ? S.trabajadores.find(t=>t.id===m.id) : null;
+    /* el nº ya lo tiene otro trabajador: no se pone */
+    const deOtro = nEmp ? S.trabajadores.find(t=>String(t.num||'').trim()===nEmp && t.id!==(yaT?.id)) : null;
+    const numNota = !nEmp ? '' : numRepe ? 'repe' : deOtro ? 'otro' : yaT && !String(yaT.num||'').trim() ? 'pone' : yaT && String(yaT.num).trim()!==nEmp ? 'cambia' : yaT ? 'igual' : 'nuevo';
+    const numDe = deOtro ? deOtro.nombre : yaT ? String(yaT.num||'').trim() : '';
     const ficticio = /\bFICTICI[OA]\b|\bEVENTUAL\b.*\d|^PAX\b/i.test(sinAcentos(nombre));
     const repe = vistos.has(k); vistos.add(k);
     const contrato = cc>=0 ? contratoDe(f[cc]) || 'completo' : 'completo';
-    return { nombre, contrato, horas: ch>=0 ? num(f[ch]) : null, ya: ya ? S.trabajadores.find(t=>t.id===m.id)?.nombre : '', yaId: ya ? m.id : '', ficticio, repe, si: !ya && !ficticio && !repe };
+    return { nombre, num:nEmp, numNota, numDe, contrato, horas: ch>=0 ? num(f[ch]) : null, ya: ya ? yaT?.nombre : '', yaId: ya ? m.id : '', ficticio, repe, si: !ya && !ficticio && !repe };
   }) };
+  PLA.conNum = PLA.filas.some(f=>f.num);
   pintarPlantilla(true);
 }
 function pintarPlantilla(primera){
   const d0 = $('#capa .dlg'), sc = d0 ? d0.scrollTop : 0;
   const nSi = PLA.filas.filter(f=>f.si).length, nYa = PLA.filas.filter(f=>f.ya).length, nFic = PLA.filas.filter(f=>f.ficticio).length + PLA.fuera;
   const nota = f => f.ya ? `<span class="est duda">Ya está como ${esc(f.ya)}</span>` : f.ficticio ? '<span class="est no">Parece una plaza ficticia</span>' : f.repe ? '<span class="est no">Repetido en el archivo</span>' : '';
+  const NUM_NOTA = { pone:['ok','Se le pone el nº'], cambia:['duda','Tenía otro nº'], igual:['','Mismo nº'], otro:['no','Ese nº ya lo tiene otro'], repe:['no','Nº repetido en el archivo'], nuevo:['',''] };
+  const notaNum = f => { const [c, t] = NUM_NOTA[f.numNota] || ['','']; return t ? `<span class="est ${c}" title="${f.numNota==='cambia'?`Ahora tiene ${esc(f.numDe)}`:f.numNota==='otro'?esc(f.numDe):''}">${t}${f.numNota==='cambia'?` (${esc(f.numDe)})`:''}</span>` : ''; };
+  const nPone = PLA.filas.filter(f=>f.yaId && f.numNota==='pone').length, nCambia = PLA.filas.filter(f=>f.yaId && f.numNota==='cambia').length;
   $('#capa').innerHTML = `<div class="fondo${primera?'':' quieto'}" onclick="if(event.target===this)cerrarPegar()"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="pTit">
     <div class="dlg-cab"><h2 id="pTit">Revisa la plantilla</h2><button class="cerrar" onclick="cerrarPegar()" aria-label="Cerrar">×</button></div>
     <div class="dlg-cuerpo">
-      <p class="muted" style="margin:0;font-size:14px">${esc(PLA.archivo)} · ${PLA.filas.length} nombres${PLA.cc>=0?' · con contrato':''}${PLA.ch>=0?' · con horas a la semana':''}</p>
-      <div class="imp-res"><span class="est ok">${nSi} se añaden</span>${nYa?`<span class="est duda">${nYa} ya estaban</span>`:''}${nFic?`<span class="est no">${nFic} ficticios fuera</span>`:''}
+      <p class="muted" style="margin:0;font-size:14px">${esc(PLA.archivo)} · ${PLA.filas.length} nombres${PLA.conNum?' · con nº de empleado':''}${PLA.cc>=0?' · con contrato':''}${PLA.ch>=0?' · con horas a la semana':''}</p>
+      <div class="imp-res"><span class="est ok">${nSi} se añaden</span>${nYa?`<span class="est duda">${nYa} ya estaban</span>`:''}${nPone?`<span class="est ok">A ${nPone} se les pone el nº</span>`:''}${nFic?`<span class="est no">${nFic} ficticios fuera</span>`:''}
         <button type="button" class="btn" style="padding:5px 12px;margin-left:auto" onclick="PLA.filas.forEach(f=>f.si=!f.ya&&!f.ficticio&&!f.repe);pintarPlantilla()">Marcar todos</button></div>
       <div class="imp-ajustes">
         <div><label style="margin-bottom:6px">Producto de todos</label><div class="negocios">${Object.entries(NEGOCIOS).map(([k,n])=>`<button type="button" class="${PLA.negocio===k?'on':''}" style="--nc:${n.color}" onclick="PLA.negocio=PLA.negocio==='${k}'?'':'${k}';pintarPlantilla()">${n.nombre}</button>`).join('')}</div></div>
         <div><label style="margin-bottom:6px">Departamento de todos</label>${deptoBtns(PLA.depto, 'PLA.depto', 'pintarPlantilla')}</div>
-        ${nYa ? `<label class="check"><input type="checkbox" ${PLA.tambien?'checked':''} onchange="PLA.tambien=this.checked;pintarPlantilla()"> Ponérselo también a los ${nYa} que ya estaban</label>` : ''}
+        ${nYa ? `<label class="check"><input type="checkbox" ${PLA.tambien?'checked':''} onchange="PLA.tambien=this.checked;pintarPlantilla()"> Ponérselo también a los ${nYa} que ya estaban${nCambia?` (y cambiar el nº ${nCambia===1?'al que tenía':`a los ${nCambia} que tenían`} otro)`:''}</label>` : ''}
+        ${PLA.conNum && nYa ? `<p class="muted" style="margin:0;font-size:13.5px;grid-column:1/-1">A los que ya estaban sin nº de empleado se les pone el del archivo aunque no marques la casilla.</p>` : ''}
       </div>
       <div class="pla-lista">${PLA.filas.map((f,i)=>`<label class="pla-fila ${f.si?'':'ign'}"><input type="checkbox" ${f.si?'checked':''} onchange="PLA.filas[${i}].si=this.checked;pintarPlantilla()">
-        <span class="nf">${esc(f.nombre)}</span><span class="pla-dato">${f.contrato!=='completo'||PLA.cc>=0?`<span class="chip ${f.contrato}">${CONTRATOS[f.contrato].corto}</span>`:''}${f.horas!=null&&f.contrato!=='completo'?` ${nh(f.horas)} h`:''}</span>${nota(f)}</label>`).join('')}</div>
+        <span class="nf">${esc(f.nombre)}${f.num?` <small class="muted" style="font-weight:500;white-space:nowrap">Nº ${esc(f.num)}</small>`:''}</span><span class="pla-dato">${f.contrato!=='completo'||PLA.cc>=0?`<span class="chip ${f.contrato}">${CONTRATOS[f.contrato].corto}</span>`:''}${f.horas!=null&&f.contrato!=='completo'?` ${nh(f.horas)} h`:''}</span>${nota(f)}${notaNum(f)}</label>`).join('')}</div>
       <p class="muted" style="margin:0;font-size:13.5px">Todos entran como ${PLA.cc>=0?'dice el archivo':'tiempo completo'}. Después, en la ficha de cada uno, puedes cambiar el contrato, la jornada, la reducción, el horario y todo lo demás.</p>
     </div>
-    <div class="dlg-pie"><button class="btn" onclick="abrirPegar()">Otro archivo</button><button class="btn primario" ${nSi||(nYa&&PLA.tambien)?'':'disabled'} onclick="guardarPlantilla()">Añadir ${nSi} trabajador${nSi===1?'':'es'}</button></div></div></div>`;
+    <div class="dlg-pie"><button class="btn" onclick="abrirPegar()">Otro archivo</button><button class="btn primario" ${nSi||(nYa&&PLA.tambien)||nPone?'':'disabled'} onclick="guardarPlantilla()">${nSi||!nPone ? `Añadir ${nSi} trabajador${nSi===1?'':'es'}` : `Poner el nº a ${nPone}`}</button></div></div></div>`;
   const d = $('#capa .dlg'); if(d && !primera) d.scrollTop = sc;
 }
 function guardarPlantilla(){
   const fs = PLA.filas.filter(f=>f.si), depto = PLA.depto.trim().replace(/\s+/g,' ');
-  let n = 0;
-  if(PLA.tambien) PLA.filas.filter(f=>f.yaId).forEach(f=>{ const t = S.trabajadores.find(x=>x.id===f.yaId); if(!t) return;
-    if(PLA.negocio) t.negocio = PLA.negocio; if(depto) t.depto = depto; n++; });
+  let n = 0, nums = 0;
+  const numValido = f => f.num && !['otro','repe'].includes(f.numNota);
+  PLA.filas.filter(f=>f.yaId).forEach(f=>{ const t = S.trabajadores.find(x=>x.id===f.yaId); if(!t) return; let toca = false;
+    if(PLA.tambien){ if(PLA.negocio) t.negocio = PLA.negocio; if(depto) t.depto = depto; toca = true; }
+    /* el nº: siempre a quien no lo tenía; si tenía otro, solo con la casilla */
+    if(numValido(f) && (f.numNota==='pone' || (f.numNota==='cambia' && PLA.tambien))){ t.num = f.num; nums++; toca = true; }
+    if(toca) n++; });
   if(!fs.length && !n) return;
-  fs.forEach(f=>S.trabajadores.push(nuevoTrabajador({ id:uid(), negocio:PLA.negocio, depto, nombre:f.nombre, ...(f.nombre.includes(',') ? separarNombre(f.nombre) : {}), contrato:f.contrato, valor: f.contrato==='completo' ? null : f.horas })));
+  fs.forEach(f=>{ if(numValido(f)) nums++; S.trabajadores.push(nuevoTrabajador({ id:uid(), negocio:PLA.negocio, depto, nombre:f.nombre, num: numValido(f) ? f.num : '', ...(f.nombre.includes(',') ? separarNombre(f.nombre) : {}), contrato:f.contrato, valor: f.contrato==='completo' ? null : f.horas })); });
   guardar(); cerrarPegar(); pintar();
   const sin = fs.filter(f=>f.contrato!=='completo' && f.horas==null).length;
-  toast(`${fs.length} trabajador${fs.length===1?'':'es'} añadido${fs.length===1?'':'s'}${n?` · ${n} actualizado${n===1?'':'s'}`:''}${sin?` · a ${sin} les falta la jornada`:''}`);
+  toast(`${fs.length} trabajador${fs.length===1?'':'es'} añadido${fs.length===1?'':'s'}${n?` · ${n} actualizado${n===1?'':'s'}`:''}${nums?` · ${nums} con nº de empleado`:''}${sin?` · a ${sin} les falta la jornada`:''}`);
 }
 
 /* =========================================================

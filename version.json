@@ -1,5 +1,7 @@
 {
-  "version": "10.85.1",
-  "fecha": "2026-12-14",
-  "novedades": "Subir a RSMS: las horas se escriben a mano."
+  "version": "10.86.0",
+  "fecha": "2026-12-15",
+  "novedades": [
+    "Añadir desde Excel recoge el nº de empleado (como en el Excel de Rampa RedBull)"
+  ]
 }
