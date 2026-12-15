@@ -1,5 +1,7 @@
 {
-  "version": "10.87.0",
+  "version": "10.88.0",
   "fecha": "2026-12-15",
-  "novedades": "Subir a RSMS: la rotación propia se sube todo el año, con sus turnos y horas."
+  "novedades": [
+    "Ajustes de jornada: se distingue con colores la mitad que elige el trabajador y la que elige la empresa"
+  ]
 }
