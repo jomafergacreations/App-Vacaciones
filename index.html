@@ -1501,6 +1501,71 @@ header.shell{background:var(--marino);color:#fff;border-right:0}
 .ini-pend h3,.vmes-cab b{color:var(--text)}
 .ini-pend{border-top:3px solid var(--warning)}
 
+/* ---------- vuelta de color (10.92): portadas de base, cabeceras con degradado, tarjetas vivas ---------- */
+.bases-cab{margin-bottom:22px} .bases-sup{display:inline-block;font-size:12.5px;font-weight:700;color:var(--primary);background:var(--senal-suave);border-radius:999px;padding:3px 11px;margin-bottom:8px}
+.bases-cab h2{font-size:30px;font-weight:750;letter-spacing:-.025em} .bases-cab p{margin:6px 0 0;color:var(--gris)}
+.bases{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))!important;gap:18px!important}
+.base-c{border-radius:18px;transition:transform .28s var(--ease),box-shadow .28s var(--ease)}
+.base-c:hover{transform:translateY(-4px);box-shadow:0 22px 40px -18px rgba(20,35,63,.45)}
+.base-c.act{border-color:var(--border);box-shadow:0 0 0 2px var(--primary),0 10px 28px -16px rgba(36,83,214,.6)}
+.base-ir{padding:0;gap:0}
+.base-ir:hover{background:none}
+.base-cover{position:relative;display:block;aspect-ratio:16/8.5;overflow:hidden;background:#24477a}
+.portada-svg,.portada-foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s var(--ease)}
+.base-c:hover .portada-svg,.base-c:hover .portada-foto{transform:scale(1.06)}
+.base-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(8,14,30,.62))}
+.base-cover-txt{position:absolute;left:16px;bottom:12px;z-index:1;display:flex;flex-direction:column;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.base-cover-txt .base-cod{font-size:38px;font-weight:800;letter-spacing:.03em;line-height:1;color:#fff}
+.base-cover-txt .base-nom{font-size:15.5px;font-weight:600;color:#fff;opacity:.95}
+.base-cover .base-act{position:absolute;top:12px;right:12px;z-index:1;background:rgba(255,255,255,.92);color:var(--primary);backdrop-filter:blur(6px)}
+.base-cuerpo{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px}
+.base-n{display:flex;flex-direction:column} .base-n b{color:var(--text);font-size:15px} .base-n small{font-size:12px;color:var(--gris2)}
+.base-entrar{margin:0;background:var(--primary);color:#fff;border-radius:999px;padding:7px 14px;transition:gap .2s var(--ease),background .2s}
+.base-c:hover .base-entrar{gap:10px;background:var(--primary-hover)}
+.base-acc{flex-wrap:wrap;gap:6px 16px}
+.base-nueva{border-radius:18px;min-height:250px;background:linear-gradient(135deg,color-mix(in srgb,var(--primary) 6%,transparent),color-mix(in srgb,var(--m-puntos) 8%,transparent));transition:transform .28s var(--ease),border-color .2s,color .2s}
+.base-nueva:hover{transform:translateY(-4px)}
+.base-nueva .base-mas{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:var(--primary);color:#fff;font-size:32px;box-shadow:0 8px 20px -8px var(--primary);transition:transform .35s var(--ease)}
+.base-nueva:hover .base-mas{transform:rotate(90deg) scale(1.08)}
+.hero-base{position:relative;height:118px;border-radius:18px;overflow:hidden;margin-bottom:20px;background:#24477a;box-shadow:0 14px 30px -20px rgba(20,35,63,.6)}
+.hero-base.grande{height:170px}
+.hero-base::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,14,30,.7),rgba(8,14,30,.15) 60%,rgba(8,14,30,0))}
+.hero-base .portada-svg,.hero-base .portada-foto{animation:heroZoom 18s ease-in-out infinite alternate}
+@keyframes heroZoom{from{transform:scale(1)}to{transform:scale(1.08) translateX(-1.5%)}}
+.hero-base .pv-avion{animation:avionVuela 6s ease-in-out infinite alternate}
+@keyframes avionVuela{from{transform:translate(-6px,3px)}to{transform:translate(8px,-4px)}}
+.hero-txt{position:absolute;left:22px;top:50%;transform:translateY(-50%);z-index:1;display:flex;flex-direction:column;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.35)}
+.hero-txt small{font-size:13px;font-weight:600;opacity:.9} .hero-txt b{font-size:40px;font-weight:800;letter-spacing:.03em;line-height:1.05} .hero-txt span{font-size:15px;font-weight:600}
+.hero-base:not(.grande) .hero-txt b{font-size:30px}
+.hero-cambiar{position:absolute;right:16px;bottom:14px;z-index:1;font:inherit;font-size:13px;font-weight:600;color:#fff;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:6px 14px;cursor:pointer;backdrop-filter:blur(6px);transition:background .2s}
+.hero-cambiar:hover{background:rgba(255,255,255,.3)}
+.portada{position:relative;overflow:hidden;padding:18px 20px;border-radius:16px;color:#fff;background:linear-gradient(120deg,var(--mc,var(--primary)),color-mix(in srgb,var(--mc,var(--primary)) 55%,#14233F));box-shadow:0 12px 26px -18px var(--mc,var(--primary))}
+.portada::after{content:"";position:absolute;right:-40px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22),rgba(255,255,255,0) 70%);animation:brillo 9s ease-in-out infinite alternate;pointer-events:none}
+@keyframes brillo{from{transform:translate(0,0)}to{transform:translate(-60px,30px)}}
+.portada h2{color:#fff} .portada p{color:rgba(255,255,255,.85)!important}
+.portada .pict{background:rgba(255,255,255,.2)!important;color:#fff!important}
+.hub-c{position:relative;overflow:hidden;border-radius:16px}
+.hub-c::before{content:"";position:absolute;left:0;top:0;right:0;height:4px;background:linear-gradient(90deg,var(--mc,var(--primary)),color-mix(in srgb,var(--mc,var(--primary)) 40%,#fff));transform:scaleX(.25);transform-origin:left;transition:transform .45s var(--ease)}
+.hub-c:hover::before{transform:scaleX(1)}
+.hub-c:hover{transform:translateY(-4px)}
+.hub-ico{background:linear-gradient(135deg,var(--mc,var(--primary)),color-mix(in srgb,var(--mc,var(--primary)) 60%,#000));color:#fff;box-shadow:0 8px 16px -8px var(--mc,var(--primary));transition:transform .35s var(--ease)}
+.hub-c:hover .hub-ico{transform:rotate(-6deg) scale(1.08)}
+.hub-ir svg{transition:transform .25s var(--ease)} .hub-c:hover .hub-ir svg{transform:translateX(4px)}
+.nav-it[data-v="personal"]{--nc:#7FA0FF} .nav-it[data-v="jornada"]{--nc:#3ED1C2} .nav-it[data-v="vacaciones"]{--nc:#4CD68B} .nav-it[data-v="puntos"]{--nc:#B794FF} .nav-it[data-v="calendario"]{--nc:#FF7F9E} .nav-it[data-v="rsms"]{--nc:#FFB36B} .nav-it[data-v="inicio"]{--nc:#FFD166}
+@media (min-width:1024px){ header.shell .nav-it svg{color:var(--nc,#8FA0C0);opacity:.8;transition:transform .25s var(--ease),opacity .2s} header.shell .nav-it:hover svg{opacity:1;transform:scale(1.12)} header.shell .nav-it[aria-current="page"] svg{color:var(--nc,#A9C1FF);opacity:1} }
+header.shell{background:linear-gradient(180deg,#14233F 0%,#192C52 60%,#1D2F5A 100%)}
+.btn,.ia-b{transition:transform .15s var(--ease),background-color var(--duration),box-shadow var(--duration),border-color var(--duration)}
+.btn:active,.ia-b:active,.hub-c:active,.base-ir:active{transform:scale(.97)}
+.btn.primario{background:linear-gradient(135deg,var(--primary),color-mix(in srgb,var(--primary) 72%,#7C3AED));border-color:transparent}
+.btn.primario:hover{box-shadow:0 6px 16px -8px var(--primary)}
+.cifra{transition:transform .25s var(--ease),box-shadow .25s var(--ease)} .cifra:hover{transform:translateY(-2px);box-shadow:0 10px 22px -16px rgba(20,35,63,.5)}
+.elec{border-radius:16px} .elec:hover{transform:translateY(-4px)}
+.tarjeta{border-radius:14px}
+.ini-hoy{background:linear-gradient(135deg,color-mix(in srgb,var(--primary) 9%,var(--surface)),var(--surface) 60%)}
+.ia-b:hover{transform:translateY(-2px)}
+.tp{transition:transform .2s var(--ease)} .tp:hover{transform:translateX(3px)}
+@media (max-width:640px){ .hero-base{height:96px;border-radius:14px;margin-bottom:14px} .hero-base.grande{height:130px} .hero-txt b{font-size:30px!important} .hero-txt{left:16px} .hero-cambiar{display:none} .portada{padding:14px 16px;border-radius:14px} .bases-cab h2{font-size:23px} }
+
 /* ---------- movimiento ---------- */
 @keyframes subir{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes subirc{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
@@ -1774,6 +1839,12 @@ tr.rs-fuera td:not(.rs-ck):not(.rs-num){opacity:.55}
 @media (max-width:480px){ .ia-grid{grid-template-columns:1fr} }
 /* botón del tema */
 .tema-ico-sol{display:none} html.oscuro .tema-ico-sol{display:block} html.oscuro .tema-ico-luna{display:none}
+html.oscuro .base-nueva{background:linear-gradient(135deg,rgba(111,143,242,.08),rgba(183,148,255,.08))}
+html.oscuro .base-cover .base-act{background:rgba(25,28,33,.85)}
+html.oscuro .portada{background:linear-gradient(120deg,color-mix(in srgb,var(--mc,var(--primary)) 75%,#000),color-mix(in srgb,var(--mc,var(--primary)) 35%,#111317))}
+html.oscuro .ini-hoy{background:linear-gradient(135deg,rgba(111,143,242,.12),var(--surface) 60%)}
+html.oscuro header.shell{background:linear-gradient(180deg,#0E1830,#14213F)}
+html.oscuro .btn.primario{background:linear-gradient(135deg,#3F63DB,#6247C9)}
 @media print{header.shell,.barra-herr,.btn{display:none} main{margin:0}}
 </style>
 </head>
@@ -1815,7 +1886,7 @@ tr.rs-fuera td:not(.rs-ck):not(.rs-num){opacity:.55}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.91.0';
+const APP_VERSION = '10.92.0';
 /* ---------- bases (aeropuertos): cada una con sus propios datos (10.90, petición del usuario) ----------
    El registro está en 'control-planning-v10-bases' ({lista:[{id, codigo, nombre, creada}], activa}).
    AGP sigue con la clave de siempre; las demás guardan en 'control-planning-v10-b-<id>'.
@@ -1835,6 +1906,14 @@ const CLAVE = claveBase(BASE);
 /* nombre de los archivos de copia: los de AGP como siempre; los de otra base llevan su código */
 const PREF_ARCH = BASE.id==='agp' ? 'control-planning' : 'control-planning-' + BASE.codigo;
 const NOVEDADES = {
+  '10.92.0': [
+    { titulo:'Cada base con su portada', donde:'Pantalla de bases',
+      texto:'Las bases salen como destinos de viaje: cada una con una ilustración propia (siempre la misma para esa base, con mar si su provincia tiene costa). Si prefieres una foto tuya, pulsa «Poner foto» debajo de la tarjeta: se guarda solo en este dispositivo y puedes quitarla cuando quieras.' },
+    { titulo:'Cabecera de la base al entrar', donde:'Inicio',
+      texto:'Arriba del Inicio sale la portada de la base en la que estás, con un saludo según la hora y un botón para cambiar de base.' },
+    { titulo:'Más color y movimiento', donde:'Toda la app',
+      texto:'Las cabeceras de cada módulo llevan un degradado de su color, las tarjetas de los apartados se elevan al pasar por encima y los iconos del menú lateral tienen el color de su módulo. Todo sigue en su sitio: solo cambia el aspecto.' },
+  ],
   '10.91.0': [
     { titulo:'Primero eliges la base', donde:'Pantalla principal',
       texto:'Al abrir la app solo sale el selector de bases: el menú de la izquierda está cerrado hasta que entras en una. Al entrar sale una pequeña animación mientras se abre y el menú se despliega.' },
@@ -2824,6 +2903,71 @@ function migasSub(v){
   return `<div class="sub-cab ${h.clase} anim"><div class="sub-migas"><button type="button" class="sub-vuelta" onclick="UI.hub.${v}=true;pintar(true);scrollTo(0,0)">${h.titulo}</button><span aria-hidden="true">›</span><h2>${x.t}</h2></div>${otros ? `<div class="sub-otros" aria-label="Otros apartados">${otros}</div>` : ''}</div>`;
 }
 
+
+/* ---------- portada de cada base (10.92): una foto propia o, si no, una ilustración del destino ----------
+   La ilustración sale del código de la base (siempre la misma para cada una): cielo, sol o luna,
+   montañas, ciudad, mar si la provincia tiene costa y un avión con su estela. */
+const COSTA = ['Málaga','Cádiz','Almería','Granada','Huelva','Alicante','Valencia','Castellón','Murcia','Barcelona','Tarragona','Girona','Illes Balears','Baleares','Las Palmas','Santa Cruz de Tenerife','A Coruña','Lugo','Pontevedra','Asturias','Cantabria','Bizkaia','Vizcaya','Gipuzkoa','Guipúzcoa','Ceuta','Melilla'];
+const CIELOS = [
+  { n:'mañana', a:'#4A9BE8', b:'#BFE3FF', sol:'#FFF4C2', f:'#93C2E6', m:'#5B95C4', c:'#2A5F8F', mar:'#1F7CC7' },
+  { n:'tarde',  a:'#FF8A5B', b:'#FFD9A6', sol:'#FFF1BF', f:'#E7907E', m:'#B5617A', c:'#5C3A6E', mar:'#4C6FB3' },
+  { n:'ocaso',  a:'#2D2A6E', b:'#F59A6E', sol:'#FFD47A', f:'#7E4E8A', m:'#4B306C', c:'#25193F', mar:'#3A3C8E' },
+  { n:'rosa',   a:'#7A6FF0', b:'#FFC6D9', sol:'#FFF3E0', f:'#C39BD3', m:'#8A6BB8', c:'#4A3A78', mar:'#5B6FD8' },
+  { n:'verde',  a:'#3FA9C4', b:'#DDF3E6', sol:'#FFF6D2', f:'#93C9A3', m:'#4F9A6E', c:'#2A6A49', mar:'#2A86A8' },
+  { n:'dorado', a:'#E9A23B', b:'#FFE8B5', sol:'#FFFBE6', f:'#D9A26B', m:'#A8694A', c:'#5E3B2E', mar:'#2F7DB0' },
+];
+function semilla(txt){ let h = 2166136261; for(const ch of String(txt)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return () => { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; h = Math.imul(h ^ (h >>> 13), 3266489909) >>> 0; return ((h ^= h >>> 16) >>> 0) / 4294967296; }; }
+function portadaSVG(b, W = 400){
+  const r = semilla(b.codigo + '·' + b.nombre), c = CIELOS[Math.floor(r()*CIELOS.length)], H = 200;
+  const prov = (()=>{ try { return localStorage.getItem(claveBase(b) + '-prov') || (b.id==='agp' ? 'Málaga' : ''); } catch(e){ return ''; } })();
+  const mar = COSTA.includes(prov) || (!prov && r() > .5), id = 'p' + b.id.replace(/[^a-z0-9]/gi,'');
+  const cresta = (base, alto, pasos) => { let d = `M0 ${H} L0 ${base}`; for(let i=0; i<=pasos; i++){ const x = i * W / pasos, y = base - r() * alto; d += ` L${x.toFixed(0)} ${y.toFixed(0)}`; } return d + ` L${W} ${H} Z`; };
+  const suelo = mar ? 150 : 175, sx = W * (.15 + r() * .7), sy = 40 + r() * 30;
+  let ciudad = '', x = 10 + r() * 30;
+  while(x < W - 10){ const w = 10 + r() * 18, h = 14 + r() * (r() > .85 ? 46 : 26); ciudad += `<rect x="${x.toFixed(0)}" y="${(suelo - h).toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" rx="1.5"/>`;
+    if(c.luna || c.n==='ocaso') for(let k=0; k<3; k++) if(r() > .5) ciudad += `<rect x="${(x + 3 + r()*(w-6)).toFixed(0)}" y="${(suelo - h + 4 + r()*(h-8)).toFixed(0)}" width="2" height="2" fill="#FFE7A3" opacity=".8"/>`;
+    x += w + 2 + r() * 10; }
+  const nubes = c.luna ? Array.from({length:22}, ()=>`<circle cx="${(r()*W).toFixed(0)}" cy="${(r()*110).toFixed(0)}" r="${(r()*1.3+.3).toFixed(1)}" fill="#fff" opacity="${(r()*.6+.3).toFixed(2)}"/>`).join('')
+    : Array.from({length:Math.round(W/130)}, ()=>{ const nx = r()*W, ny = 20 + r()*60; return `<g fill="#fff" opacity=".75"><ellipse cx="${nx.toFixed(0)}" cy="${ny.toFixed(0)}" rx="26" ry="8"/><ellipse cx="${(nx+14).toFixed(0)}" cy="${(ny-6).toFixed(0)}" rx="16" ry="9"/></g>`; }).join('');
+  const ax = W * (.62 + r() * .25), ay = 26 + r() * 20;
+  return `<svg class="portada-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs><linearGradient id="${id}c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.a}"/><stop offset="1" stop-color="${c.b}"/></linearGradient>
+      <radialGradient id="${id}s"><stop offset="0" stop-color="${c.sol}" stop-opacity=".9"/><stop offset="1" stop-color="${c.sol}" stop-opacity="0"/></radialGradient>
+      <linearGradient id="${id}m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.mar}"/><stop offset="1" stop-color="${c.c}"/></linearGradient></defs>
+    <rect width="${W}" height="${H}" fill="url(#${id}c)"/>
+    <circle cx="${sx.toFixed(0)}" cy="${sy.toFixed(0)}" r="42" fill="url(#${id}s)"/><circle cx="${sx.toFixed(0)}" cy="${sy.toFixed(0)}" r="${c.luna?13:17}" fill="${c.sol}"/>${c.luna?`<circle cx="${(sx+6).toFixed(0)}" cy="${(sy-4).toFixed(0)}" r="11" fill="${c.a}"/>`:''}
+    ${nubes}
+    <g class="pv-avion"><path d="M${(ax-150).toFixed(0)} ${(ay+40).toFixed(0)} Q ${(ax-70).toFixed(0)} ${(ay+30).toFixed(0)} ${(ax-12).toFixed(0)} ${(ay+3).toFixed(0)}" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="4 5" opacity=".75"/>
+      <g transform="translate(${ax.toFixed(0)} ${ay.toFixed(0)}) rotate(-22) scale(.75)" fill="#fff"><path d="M-14 0 L8 -2 L14 0 L8 2 Z"/><path d="M-2 -1 L-8 -12 L-4 -12 L4 -1 Z"/><path d="M-2 1 L-8 12 L-4 12 L4 1 Z"/><path d="M-13 -1 L-16 -6 L-13 -6 L-10 -1 Z"/></g></g>
+    <path d="${cresta(suelo - 30, 42, Math.round(W/57))}" fill="${c.f}" opacity=".85"/>
+    <path d="${cresta(suelo - 10, 26, Math.round(W/36))}" fill="${c.m}"/>
+    <g fill="${c.c}">${ciudad}</g>
+    ${mar ? `<rect y="${suelo}" width="${W}" height="${H - suelo}" fill="url(#${id}m)"/>${Array.from({length:7}, ()=>{ const yy = suelo + 6 + r()*40, xx = r()*W; return `<path d="M${xx.toFixed(0)} ${yy.toFixed(0)} h${(16+r()*30).toFixed(0)}" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".35"/>`; }).join('')}`
+      : `<rect y="${suelo}" width="${W}" height="${H - suelo}" fill="${c.c}"/>`}
+  </svg>`;
+}
+const fotoBase = b => { try { return localStorage.getItem(claveBase(b) + '-foto') || ''; } catch(e){ return ''; } };
+const coverBase = (b, W) => { const f = fotoBase(b); return f ? `<img class="portada-foto" src="${f}" alt="">` : portadaSVG(b, W); };
+/* poner una foto propia: se recorta a 16:9 y se guarda pequeña en este dispositivo */
+function elegirFotoBase(id){
+  const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*';
+  i.onchange = async () => { const f = i.files[0]; if(!f) return;
+    try { const img = await createImageBitmap(f), W = 960, H = 540, k = Math.max(W / img.width, H / img.height);
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+      g.drawImage(img, (W - img.width * k) / 2, (H - img.height * k) / 2, img.width * k, img.height * k);
+      const url = cv.toDataURL('image/jpeg', .8), b = BASES.lista.find(x=>x.id===id);
+      localStorage.setItem(claveBase(b) + '-foto', url); toast(`Foto puesta en ${b.codigo}`); pintar();
+    } catch(e){ console.error(e); toast('No se ha podido poner esa foto (prueba con otra más pequeña)'); } };
+  i.click();
+}
+function quitarFotoBase(id){ const b = BASES.lista.find(x=>x.id===id); if(!b) return; try { localStorage.removeItem(claveBase(b) + '-foto'); } catch(e){} toast('Vuelve la ilustración'); pintar(); }
+/* cabecera de la base en el Inicio, como la del destino en una app de viajes */
+function heroBase(grande){
+  const ahora = new Date(), hora = ahora.getHours(), saludo = hora < 7 ? 'Buenas noches' : hora < 14 ? 'Buenos días' : hora < 21 ? 'Buenas tardes' : 'Buenas noches';
+  return `<div class="hero-base${grande?' grande':''} anim">${coverBase(BASE, grande ? 1300 : 1800)}<div class="hero-txt"><small>${saludo} · estás en</small><b>${esc(BASE.codigo)}</b><span>${esc(BASE.nombre)}</span></div>
+    <button type="button" class="hero-cambiar" onclick="cambiarBase()">Cambiar de base</button></div>`;
+}
+
 /* ---------- bases: la pantalla principal ---------- */
 function datosBase(b){
   if(b.id===BASE.id) return { n:S.trabajadores.length, mod:S.modificado };
@@ -2831,17 +2975,16 @@ function datosBase(b){
   catch(e){ return { n:0, mod:null }; }
 }
 function vBases(){
-  const cards = BASES.lista.map(b=>{ const d = datosBase(b), act = b.id===BASE.id;
-    return `<div class="base-c${act?' act':''}">
+  const cards = BASES.lista.map((b, i)=>{ const d = datosBase(b), act = b.id===BASE.id;
+    return `<div class="base-c${act?' act':''} anim" style="--i:${i+1}">
       <button type="button" class="base-ir" onclick="entrarBase('${b.id}')" aria-label="Entrar en ${esc(b.codigo)} · ${esc(b.nombre)}">
-        <span class="base-top"><span class="base-cod">${esc(b.codigo)}</span>${act ? '<span class="base-act">La última que usaste</span>' : ''}</span>
-        <span class="base-nom">${esc(b.nombre)}</span>
-        <span class="base-n">${d.n ? `${d.n} persona${d.n===1?'':'s'}` : 'Sin datos todavía'}${d.mod ? ` · último cambio ${fechaHora(d.mod)}` : ''}</span>
-        <span class="base-entrar">Entrar ${FLECHA_D}</span></button>
-      <div class="base-acc"><button type="button" class="enlace" onclick="abrirBase('${b.id}')">Cambiar nombre</button>${!act ? `<button type="button" class="enlace base-borrar" onclick="borrarBase('${b.id}')">Borrar</button>` : ''}</div></div>`; }).join('');
-  return `<div class="ini-cab anim"><div><div><h2>Tus bases</h2><p>Cada base es un aeropuerto con sus propios trabajadores, rotaciones, vacaciones y ajustes. Elige con cuál quieres trabajar.</p></div></div></div>
+        <span class="base-cover">${coverBase(b)}<span class="base-cover-txt"><b class="base-cod">${esc(b.codigo)}</b><span class="base-nom">${esc(b.nombre)}</span></span>${act ? '<span class="base-act">La última que usaste</span>' : ''}</span>
+        <span class="base-cuerpo"><span class="base-n">${d.n ? `<span><b>${d.n}</b> persona${d.n===1?'':'s'}</span>` : 'Sin datos todavía'}${d.mod ? `<small>Último cambio: ${fechaHora(d.mod)}</small>` : ''}</span>
+        <span class="base-entrar">Entrar ${FLECHA_D}</span></span></button>
+      <div class="base-acc"><button type="button" class="enlace" onclick="abrirBase('${b.id}')">Cambiar nombre</button><button type="button" class="enlace" onclick="elegirFotoBase('${b.id}')">${fotoBase(b) ? 'Cambiar foto' : 'Poner foto'}</button>${fotoBase(b) ? `<button type="button" class="enlace" onclick="quitarFotoBase('${b.id}')">Quitar foto</button>` : ''}${!act ? `<button type="button" class="enlace base-borrar" onclick="borrarBase('${b.id}')">Borrar</button>` : ''}</div></div>`; }).join('');
+  return `<div class="bases-cab anim"><span class="bases-sup">Tus bases</span><h2>¿Con qué base trabajamos hoy?</h2><p>Cada base es un aeropuerto con sus propios trabajadores, rotaciones, vacaciones y ajustes.</p></div>
     <div class="bases anim" style="--i:1">${cards}
-      <button type="button" class="base-c base-nueva" onclick="abrirBase()"><span class="base-mas" aria-hidden="true">+</span><b>Crear nueva base</b><span>Otro aeropuerto, con sus datos aparte</span></button></div>
+      <button type="button" class="base-c base-nueva anim" style="--i:${BASES.lista.length+1}" onclick="abrirBase()"><span class="base-mas" aria-hidden="true">+</span><b>Crear nueva base</b><span>Otro aeropuerto, con sus datos aparte</span></button></div>
     <p class="muted anim" style="--i:2;margin-top:14px;font-size:13.5px">Los datos de cada base se guardan aparte en este dispositivo: lo que hagas en una no toca a las demás. La sincronización y las copias también van por base.</p>`;
 }
 function abrirBase(id){
@@ -2932,7 +3075,7 @@ function borrarBase(id){
 function borrarBaseYa(id){
   const b = BASES.lista.find(x=>x.id===id); if(!b || b.id===BASE.id) return;
   const k = claveBase(b);
-  ['', '-ctx', '-prov', '-sync', '-rescate', '-antes-de-cargar', '-auto-ultima'].forEach(x=>{ try { localStorage.removeItem(k + x); } catch(e){} });
+  ['', '-ctx', '-prov', '-sync', '-rescate', '-antes-de-cargar', '-auto-ultima', '-foto'].forEach(x=>{ try { localStorage.removeItem(k + x); } catch(e){} });
   BASES.lista = BASES.lista.filter(x=>x.id!==id);
   try { localStorage.setItem(CLAVE_BASES, JSON.stringify(BASES)); } catch(e){}
 }
@@ -2974,21 +3117,21 @@ function datosCtx(ts){ const y = S.anio, c = corteDe(y), rs = c ? ts.map(t=>segu
     vacFalta: ts.filter(t=>estadoVac(t, y)==='falta').length, cupo: exc.length, fd: ts.filter(t=>t.contrato==='discontinuo').length }; }
 function vEleccion(){
   const y = S.anio;
-  if(CTX.negocio && CTX.depto) return vInicio();
+  if(CTX.negocio && CTX.depto) return heroBase(false) + vInicio();
   const tarjeta = (titulo, color, ts, onclick, sub) => { const d = datosCtx(ts), avisos = [d.falta?`${d.falta} no llegan a su jornada`:'', d.pasa?`${d.pasa} se pasan de jornada`:'', d.cupo?`${d.cupo} tramo${d.cupo===1?'':'s'} fuera de cupo`:'', d.sinRot?`${d.sinRot} sin rotación`:''].filter(Boolean);
     return `<button class="elec${ts.length?'':' vacia'}" style="--ec:${color}" onclick="${onclick}"><span class="elec-cab"><i></i><b>${titulo}</b>${FLECHA_D}</span>
       <span class="elec-n"><b>${ts.length}</b> ${ts.length===1?'persona':'personas'}${sub?` · ${sub}`:''}</span>
       ${ts.length ? `<span class="elec-av">${avisos.length ? avisos.slice(0,3).map(a=>`<span>${a}</span>`).join('') : '<span class="ok">Todo al día</span>'}</span>` : '<span class="elec-av"><span class="muted">Todavía nadie</span></span>'}</button>`; };
   if(!CTX.negocio){
     const sinOrg = S.trabajadores.filter(t=>!t.negocio).length;
-    return `<div class="ini-cab anim"><div><div><h2>¿Con qué producto trabajas?</h2><p>Elige el producto y luego el departamento. Lo que elijas se recuerda en este dispositivo y puedes cambiarlo cuando quieras.</p></div></div>
+    return heroBase(true) + `<div class="ini-cab anim"><div><div><h2>¿Con qué producto trabajas?</h2><p>Elige el producto y luego el departamento. Lo que elijas se recuerda en este dispositivo y puedes cambiarlo cuando quieras.</p></div></div>
       <div class="ini-der"><div class="anio" title="Año"><button onclick="cambiarAnio(-1)" aria-label="Año anterior">‹</button><b>${y}</b><button onclick="cambiarAnio(1)" aria-label="Año siguiente">›</button></div>${pulsadorHTML()}</div></div>
       <div class="elecs anim" style="--i:1">${Object.entries(NEGOCIOS).map(([k,n])=>{ const ts = S.trabajadores.filter(t=>t.negocio===k), deps = new Set(ts.map(t=>t.depto).filter(Boolean)).size;
         return tarjeta(n.nombre, n.color, ts, `ponerCtx('${k}','')`, `${deps} departamento${deps===1?'':'s'}`); }).join('')}</div>
       ${sinOrg ? `<p class="muted anim" style="--i:2;margin-top:14px;font-size:13.5px">${sinOrg} persona${sinOrg===1?'':'s'} no tiene${sinOrg===1?'':'n'} producto: pónselo en su ficha de Personal para que salga en su departamento.</p>` : ''}`;
   }
   const n = NEGOCIOS[CTX.negocio];
-  return `<div class="ini-cab anim"><div><div><p class="migas"><button class="enlace" onclick="ponerCtx('','')">Productos</button> › <b>${n.nombre}</b></p><h2>¿Qué departamento?</h2><p>Todo lo que veas después será solo de ese departamento de ${n.nombre}.</p></div></div>
+  return heroBase(true) + `<div class="ini-cab anim"><div><div><p class="migas"><button class="enlace" onclick="ponerCtx('','')">Productos</button> › <b>${n.nombre}</b></p><h2>¿Qué departamento?</h2><p>Todo lo que veas después será solo de ese departamento de ${n.nombre}.</p></div></div>
     <div class="ini-der"><div class="anio" title="Año"><button onclick="cambiarAnio(-1)" aria-label="Año anterior">‹</button><b>${y}</b><button onclick="cambiarAnio(1)" aria-label="Año siguiente">›</button></div>${pulsadorHTML()}</div></div>
     <div class="elecs tres anim" style="--i:1">${DEPTOS.map(d=>tarjeta(d, n.color, S.trabajadores.filter(t=>t.negocio===CTX.negocio && t.depto===d), `ponerCtx('${CTX.negocio}','${d}')`, '')).join('')}</div>`;
 }

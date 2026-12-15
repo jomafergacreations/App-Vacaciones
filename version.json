@@ -1,7 +1,7 @@
 {
-  "version": "10.91.0",
+  "version": "10.92.0",
   "fecha": "2026-12-15",
   "novedades": [
-    "Selector de bases al abrir, menú bloqueado hasta entrar y botón «Cambiar de base»"
+    "Portada para cada base, cabecera de la base en el Inicio y más color y animaciones en toda la app"
   ]
 }
