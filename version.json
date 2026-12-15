@@ -1,7 +1,7 @@
 {
-  "version": "10.88.0",
+  "version": "10.89.0",
   "fecha": "2026-12-15",
   "novedades": [
-    "Ajustes de jornada: se distingue con colores la mitad que elige el trabajador y la que elige la empresa"
+    "Personal: el calendario de cada trabajador, con su rotación y sus vacaciones, y cambiarlo desde ahí"
   ]
 }

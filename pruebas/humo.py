@@ -48,7 +48,7 @@ def datos():
                                                      'grupos': {'Grupo 1': {'max': 1, 'sup': None, 'tramos': []}}}}}}}
 
 PASOS = [
-    "ir('inicio')", "ir('personal')", "if(!document.querySelectorAll('.hub-c').length) throw new Error('Personal: al entrar deberían salir sus apartados')", "document.querySelector('.hub-c').click()", "if(!document.querySelector('.sub-cab') || document.querySelector('.hub-c')) throw new Error('Personal: al pulsar un apartado no se abre')", "ir('personal','alta')", "ir('personal','bajas')", "ir('personal','plan')", "document.querySelector('.sub-vuelta').click()", "if(!document.querySelectorAll('.hub-c').length) throw new Error('Personal: al entrar deberían salir sus apartados')",
+    "ir('inicio')", "ir('personal')", "if(!document.querySelectorAll('.hub-c').length) throw new Error('Personal: al entrar deberían salir sus apartados')", "document.querySelector('.hub-c').click()", "if(!document.querySelector('.sub-cab') || document.querySelector('.hub-c')) throw new Error('Personal: al pulsar un apartado no se abre')", "ir('personal','alta')", "ir('personal','cal')", "if(!document.querySelector('.pcal-sel')) throw new Error('Personal › Calendario: falta elegir a quién')", "ir('personal','plan')", "if(!document.querySelector('.pl-cal')) throw new Error('Personal: falta el botón del calendario en cada fila')", "document.querySelector('.pl-cal').click()", "if(UI.perTab!=='cal' || !UI.perCal || !document.querySelector('#main .vnombre')) throw new Error('Personal: el botón del calendario no lo abre')", "abrirFicha(UI.perCal)", "verCalendario(UI.edit.id)", "if(UI.edit || UI.perTab!=='cal') throw new Error('Ficha: «Ver su calendario» no lo abre')", "ir('personal','bajas')", "ir('personal','plan')", "document.querySelector('.sub-vuelta').click()", "if(!document.querySelectorAll('.hub-c').length) throw new Error('Personal: al entrar deberían salir sus apartados')",
     "ir('jornada')", "if(!document.querySelectorAll('.hub-c').length) throw new Error('Jornada: al entrar deberían salir sus apartados')", "ir('jornada','control')", "ir('jornada','seg')", "ir('jornada','aj')", "if(!document.querySelector('.aj-sec')) throw new Error('Jornada: falta la tabla de ajustes')", "if(ajustesDe(S.trabajadores.find(t=>t.id==='p0'), S.anio)?.tocan==null) throw new Error('ajustesDe no calcula')", "if(!casosAJ(S.trabajadores, S.anio).length || !document.querySelector('.aj-casos')) throw new Error('Jornada: falta la tabla de AJ por grupo')", "descargarAJ()", "abrirJornada('p1')", "vaciarCapa()",
     "ir('vacaciones')", "if(!document.querySelectorAll('.hub-c').length) throw new Error('Vacaciones: al entrar deberían salir sus apartados')", "ir('vacaciones','res')", "UI.vacTab='dep';UI.vacZoom='mes';pintar()", "UI.vacZoom='tri';pintar()", "UI.vacZoom='anio';pintar()",
     "ir('inicio')", "if(!document.querySelector('.ini-hoy .ih-fecha') || document.querySelectorAll('.ia-b').length!==6 || document.querySelector('.ini-cab h2').textContent!=='Inicio') throw new Error('Inicio: falta la fecha de hoy o los accesos directos')", "document.querySelectorAll('.ia-b')[0].click()", "if(!document.querySelector('#capa .dlg')) throw new Error('Inicio: «Subir bajas» no abre el diálogo')", "vaciarCapa()", "ir('vacaciones','trab')", "if(UI.vacTrab || !document.querySelector('.it-intro')) throw new Error('Por trabajador: al entrar debería salir la introducción sin nadie elegido')", "if(document.querySelector('.it-p')) throw new Error('Por trabajador: la lista de personas no debe salir hasta elegir algo')", "UI.itSel={tipo:'grupo',val:'Grupo 1'};pintar();if(!document.querySelector('.it-p')) throw new Error('Por trabajador: al elegir un grupo no sale su gente')", "comboElige('p3')", "if(!document.querySelector('.vnombre')) throw new Error('Por trabajador: al elegir no sale su calendario')", "UI.vacTab='trab';UI.vacTrab='p2';pintar()", "if(!document.querySelector('.vd.cupo-si') || !document.querySelector('.vd.cupo-no')) throw new Error('Por trabajador: faltan los colores de cupo')", "UI.vacTab='dep';UI.vacZoom='mes';UI.vacMes=6;pintar();if(!document.querySelector('td.cupo-si')) throw new Error('Cuadrante: faltan los colores de cupo')", "(()=>{ const t=S.trabajadores.find(x=>x.id==='p1'), y=S.anio, ds=diasDelAnio(y).filter(d=>diaDe(t,d)==='T').slice(40,43); UI.vacTab='trab';UI.vacTrab='p1';pintar(); SEL={t:'p1',a:ds[0],b:ds[1],fin:true}; aplicarDia('AJ:tr'); SEL={t:'p1',a:ds[2],b:ds[2],fin:true}; aplicarDia('AJ:em'); const r=ajReparto(t,y); if(r.tr.length<2 || r.em.length<1) throw new Error('AJ: no apunta quién lo elige '+JSON.stringify(r)); pintar(); if(!document.querySelector('.vd.c-ajt') || !document.querySelector('.vd.c-aje')) throw new Error('AJ: el calendario no distingue trabajador y empresa'); if(!document.querySelector('.aj-tq') || !/elige la empresa/.test(document.querySelector('.vd.c-aje').title)) throw new Error('AJ: falta la descripción de quién lo elige'); SEL={t:'p1',a:ds[0],b:ds[0],fin:true}; aplicarDia('AJ:em'); if(t.ajq[ds[0]]!=='em') throw new Error('AJ: no cambia quién lo elige'); deshacerDia(); if(t.ajq[ds[0]]!=='tr') throw new Error('AJ: deshacer no devuelve quién lo elegía'); SEL={t:'p1',a:ds[0],b:ds[2],fin:true}; aplicarDia('T'); if(Object.keys(t.ajq).some(d=>ds.includes(d))) throw new Error('AJ: al quitar el AJ no se olvida quién lo elegía'); UI.vacTab='dep';UI.vacZoom='mes';UI.vacMes=Number(ds[0].slice(5,7))-1;SEL={t:'p1',a:ds[0],b:ds[0],fin:true}; aplicarDia('AJ:em'); pintar(); if(!document.querySelector('td.c-aje')) throw new Error('AJ: el cuadrante no distingue la empresa'); deshacerDia(); })()", "ir('jornada')", "UI.buscar='zzz';UI.vacQ='zzz';pintar()", "ir('vacaciones')", "if(UI.buscar||UI.vacQ) throw new Error('Al cambiar de módulo debería borrarse lo buscado')", "ir('calendario')", "if(document.querySelectorAll('.cal-mes').length!==12 || !document.querySelector('.cal-d.k-fest') || !document.querySelector('.cal-d.k-ss') || !document.querySelector('.cal-f')) throw new Error('Calendario: faltan los meses o los festivos')", "elegirDiaCal(S.anio+'-03-25')", "if(!document.querySelector('.cal-det') || !document.querySelector('.cal-d.sel')) throw new Error('Calendario: al pulsar un día no sale qué día es')", "ponerProv('Barcelona')", "if(!document.querySelector('.cal-d.k-fest')) throw new Error('Calendario: otra provincia sin festivos')", "ponerProv('Las Palmas')", "UI.calVer='lista';pintar()", "UI.calVer='meses';pintar()", "ponerProv('Málaga')", "elegirDiaCal(S.anio+'-03-25')", "cambiarAnio(1)", "cambiarAnio(-1)", "ir('puntos')", "if(!document.querySelectorAll('.hub-c').length) throw new Error('Puntos: al entrar deberían salir sus apartados')", "ir('puntos','lista')",
@@ -72,9 +72,14 @@ def elegir_y_poner(pg, t, vista):
     """Arrastra sobre tres días de trabajo de t, comprueba que sale el menú y pone vacaciones."""
     dd = pg.evaluate(f"(()=>{{const t=S.trabajadores.find(x=>x.id==='{t}');return diasDelAnio({Y}).filter(d=>admiteVac(t,d)).slice(60,63)}})()")
     m = int(dd[0][5:7]) - 1
-    pg.evaluate(f"S.anio={Y};UI.vacZoom='mes';UI.vacMes={m};ir('vacaciones','{vista}')")
-    pg.wait_for_timeout(300)
-    pg.evaluate(f"UI.vacTrab='{t}';pintar()"); pg.wait_for_timeout(200)
+    if vista == 'personal':
+        pg.evaluate(f"S.anio={Y};verCalendario('{t}')"); pg.wait_for_timeout(400)
+        if not pg.evaluate("UI.vista==='personal' && !!document.querySelector('#main .vd[data-t]')"):
+            return f'Personal: no sale el calendario de {t}'
+    else:
+        pg.evaluate(f"S.anio={Y};UI.vacZoom='mes';UI.vacMes={m};ir('vacaciones','{vista}')")
+        pg.wait_for_timeout(300)
+        pg.evaluate(f"UI.vacTrab='{t}';pintar()"); pg.wait_for_timeout(200)
     a = pg.locator(f'[data-t="{t}"][data-d="{dd[0]}"]').first; b = pg.locator(f'[data-t="{t}"][data-d="{dd[-1]}"]').first
     a.scroll_into_view_if_needed(); b1 = a.bounding_box(); b2 = b.bounding_box()
     pg.mouse.move(b1['x'] + 4, b1['y'] + 4); pg.mouse.down(); pg.mouse.move(b2['x'] + 4, b2['y'] + 4, steps=4); pg.mouse.up()
@@ -87,6 +92,8 @@ def elegir_y_poner(pg, t, vista):
     if despues <= antes:
         return f'no se ponen las vacaciones ({vista}, {t}: {antes} → {despues})'
     pg.keyboard.press('Control+z'); pg.wait_for_timeout(150)
+    if vista == 'personal' and pg.evaluate(f"vacEnRot(S.trabajadores.find(x=>x.id==='{t}'),{Y})") != antes:
+        return f'Personal: Ctrl+Z no deshace en el calendario de {t}'
     return None
 
 def main():
@@ -115,7 +122,7 @@ def main():
                 if len(errores) > n:
                     fallos.append(f'[{ancho}px] {paso}: {errores[-1]}')
             if ancho > 1000:
-                for vista in ('trab', 'dep'):
+                for vista in ('trab', 'dep', 'personal'):
                     for t in ('p1', 'p2', 'p0'):
                         n = len(errores)
                         try:
@@ -127,7 +134,7 @@ def main():
             pg.close()
     if fallos:
         print('FALLA la prueba de humo:'); [print(' -', f) for f in fallos]; sys.exit(1)
-    print(f'Prueba de humo superada: {len(PASOS)} pasos × 2 anchos y vacaciones puestas en 6 casos, sin errores.')
+    print(f'Prueba de humo superada: {len(PASOS)} pasos × 2 anchos y vacaciones puestas en 9 casos (Cuadrante, Por trabajador y Personal), sin errores.')
 
 if __name__ == '__main__':
     main()
