@@ -1511,6 +1511,7 @@ header.shell{background:var(--marino);color:#fff;border-right:0}
 .base-ir{padding:0;gap:0}
 .base-ir:hover{background:none}
 .base-cover{position:relative;display:block;aspect-ratio:16/8.5;overflow:hidden;background:#24477a}
+.hero-base .portada-foto{object-position:center 40%}
 .portada-svg,.portada-foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s var(--ease)}
 .base-c:hover .portada-svg,.base-c:hover .portada-foto{transform:scale(1.06)}
 .base-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(8,14,30,.62))}
@@ -1532,8 +1533,13 @@ header.shell{background:var(--marino);color:#fff;border-right:0}
 .hero-base::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,14,30,.7),rgba(8,14,30,.15) 60%,rgba(8,14,30,0))}
 .hero-base .portada-svg,.hero-base .portada-foto{animation:heroZoom 18s ease-in-out infinite alternate}
 @keyframes heroZoom{from{transform:scale(1)}to{transform:scale(1.08) translateX(-1.5%)}}
-.hero-base .pv-avion{animation:avionVuela 6s ease-in-out infinite alternate}
-@keyframes avionVuela{from{transform:translate(-6px,3px)}to{transform:translate(8px,-4px)}}
+.portada-vacia{position:absolute;inset:0;background:linear-gradient(135deg,#2453D6,#6D28D9 60%,#C0264E)}
+.base-c{position:relative}
+.foto-cred{position:absolute;z-index:2;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;line-height:1.3;color:#fff;background:rgba(0,0,0,.38);border-radius:6px;padding:2px 7px;text-decoration:none;opacity:.8;backdrop-filter:blur(4px)}
+.foto-cred:hover{opacity:1;text-decoration:underline}
+.base-c{container-type:inline-size}
+.base-c > .foto-cred{right:10px;top:calc(53.125cqw - 28px);max-width:48%}
+.hero-base > .foto-cred{right:12px;top:10px;max-width:50%}
 .hero-txt{position:absolute;left:22px;top:50%;transform:translateY(-50%);z-index:1;display:flex;flex-direction:column;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.35)}
 .hero-txt small{font-size:13px;font-weight:600;opacity:.9} .hero-txt b{font-size:40px;font-weight:800;letter-spacing:.03em;line-height:1.05} .hero-txt span{font-size:15px;font-weight:600}
 .hero-base:not(.grande) .hero-txt b{font-size:30px}
@@ -1886,7 +1892,7 @@ html.oscuro .btn.primario{background:linear-gradient(135deg,#3F63DB,#6247C9)}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.92.0';
+const APP_VERSION = '10.92.1';
 /* ---------- bases (aeropuertos): cada una con sus propios datos (10.90, petición del usuario) ----------
    El registro está en 'control-planning-v10-bases' ({lista:[{id, codigo, nombre, creada}], activa}).
    AGP sigue con la clave de siempre; las demás guardan en 'control-planning-v10-b-<id>'.
@@ -1906,11 +1912,11 @@ const CLAVE = claveBase(BASE);
 /* nombre de los archivos de copia: los de AGP como siempre; los de otra base llevan su código */
 const PREF_ARCH = BASE.id==='agp' ? 'control-planning' : 'control-planning-' + BASE.codigo;
 const NOVEDADES = {
-  '10.92.0': [
-    { titulo:'Cada base con su portada', donde:'Pantalla de bases',
-      texto:'Las bases salen como destinos de viaje: cada una con una ilustración propia (siempre la misma para esa base, con mar si su provincia tiene costa). Si prefieres una foto tuya, pulsa «Poner foto» debajo de la tarjeta: se guarda solo en este dispositivo y puedes quitarla cuando quieras.' },
+  '10.92.1': [
+    { titulo:'Cada base con la foto de un monumento', donde:'Pantalla de bases',
+      texto:'Las portadas son fotos reales de algo reconocible de cada ciudad: la Alcazaba en Málaga, la Giralda en Sevilla, la Puerta de Alcalá en Madrid… Salen de Wikimedia Commons, con el autor y la licencia en la esquina (al pulsarlo se abre la foto original). Puedes elegir otro lugar en «Cambiar nombre o lugar», o poner una foto tuya con «Poner foto».' },
     { titulo:'Cabecera de la base al entrar', donde:'Inicio',
-      texto:'Arriba del Inicio sale la portada de la base en la que estás, con un saludo según la hora y un botón para cambiar de base.' },
+      texto:'Arriba del Inicio sale la foto de la base en la que estás, con un saludo según la hora y un botón para cambiar de base.' },
     { titulo:'Más color y movimiento', donde:'Toda la app',
       texto:'Las cabeceras de cada módulo llevan un degradado de su color, las tarjetas de los apartados se elevan al pasar por encima y los iconos del menú lateral tienen el color de su módulo. Todo sigue en su sitio: solo cambia el aspecto.' },
   ],
@@ -2849,7 +2855,7 @@ function pintar(cambio){
   m.innerHTML = !hv ? V[UI.vista]() : UI.hub[UI.vista] ? vHub(UI.vista) : migasSub(UI.vista) + V[UI.vista]();
   if(cambio){ m.classList.remove('entrando'); void m.offsetWidth; m.classList.add('entrando'); clearTimeout(pintar._t); pintar._t = setTimeout(()=>m.classList.remove('entrando'), 800);
     if(UI.vista==='inicio') contarCifras(); }
-  marcarNav(); bloquearLado();
+  marcarNav(); bloquearLado(); if(document.querySelector('[data-imgbase]')) cargarImgsBases();
   try { sessionStorage.setItem('cp-ui', JSON.stringify({vista:UI.vista})); } catch(e){}
 }
 
@@ -2904,50 +2910,75 @@ function migasSub(v){
 }
 
 
-/* ---------- portada de cada base (10.92): una foto propia o, si no, una ilustración del destino ----------
-   La ilustración sale del código de la base (siempre la misma para cada una): cielo, sol o luna,
-   montañas, ciudad, mar si la provincia tiene costa y un avión con su estela. */
-const COSTA = ['Málaga','Cádiz','Almería','Granada','Huelva','Alicante','Valencia','Castellón','Murcia','Barcelona','Tarragona','Girona','Illes Balears','Baleares','Las Palmas','Santa Cruz de Tenerife','A Coruña','Lugo','Pontevedra','Asturias','Cantabria','Bizkaia','Vizcaya','Gipuzkoa','Guipúzcoa','Ceuta','Melilla'];
-const CIELOS = [
-  { n:'mañana', a:'#4A9BE8', b:'#BFE3FF', sol:'#FFF4C2', f:'#93C2E6', m:'#5B95C4', c:'#2A5F8F', mar:'#1F7CC7' },
-  { n:'tarde',  a:'#FF8A5B', b:'#FFD9A6', sol:'#FFF1BF', f:'#E7907E', m:'#B5617A', c:'#5C3A6E', mar:'#4C6FB3' },
-  { n:'ocaso',  a:'#2D2A6E', b:'#F59A6E', sol:'#FFD47A', f:'#7E4E8A', m:'#4B306C', c:'#25193F', mar:'#3A3C8E' },
-  { n:'rosa',   a:'#7A6FF0', b:'#FFC6D9', sol:'#FFF3E0', f:'#C39BD3', m:'#8A6BB8', c:'#4A3A78', mar:'#5B6FD8' },
-  { n:'verde',  a:'#3FA9C4', b:'#DDF3E6', sol:'#FFF6D2', f:'#93C9A3', m:'#4F9A6E', c:'#2A6A49', mar:'#2A86A8' },
-  { n:'dorado', a:'#E9A23B', b:'#FFE8B5', sol:'#FFFBE6', f:'#D9A26B', m:'#A8694A', c:'#5E3B2E', mar:'#2F7DB0' },
-];
-function semilla(txt){ let h = 2166136261; for(const ch of String(txt)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return () => { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; h = Math.imul(h ^ (h >>> 13), 3266489909) >>> 0; return ((h ^= h >>> 16) >>> 0) / 4294967296; }; }
-function portadaSVG(b, W = 400){
-  const r = semilla(b.codigo + '·' + b.nombre), c = CIELOS[Math.floor(r()*CIELOS.length)], H = 200;
-  const prov = (()=>{ try { return localStorage.getItem(claveBase(b) + '-prov') || (b.id==='agp' ? 'Málaga' : ''); } catch(e){ return ''; } })();
-  const mar = COSTA.includes(prov) || (!prov && r() > .5), id = 'p' + b.id.replace(/[^a-z0-9]/gi,'');
-  const cresta = (base, alto, pasos) => { let d = `M0 ${H} L0 ${base}`; for(let i=0; i<=pasos; i++){ const x = i * W / pasos, y = base - r() * alto; d += ` L${x.toFixed(0)} ${y.toFixed(0)}`; } return d + ` L${W} ${H} Z`; };
-  const suelo = mar ? 150 : 175, sx = W * (.15 + r() * .7), sy = 40 + r() * 30;
-  let ciudad = '', x = 10 + r() * 30;
-  while(x < W - 10){ const w = 10 + r() * 18, h = 14 + r() * (r() > .85 ? 46 : 26); ciudad += `<rect x="${x.toFixed(0)}" y="${(suelo - h).toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" rx="1.5"/>`;
-    if(c.luna || c.n==='ocaso') for(let k=0; k<3; k++) if(r() > .5) ciudad += `<rect x="${(x + 3 + r()*(w-6)).toFixed(0)}" y="${(suelo - h + 4 + r()*(h-8)).toFixed(0)}" width="2" height="2" fill="#FFE7A3" opacity=".8"/>`;
-    x += w + 2 + r() * 10; }
-  const nubes = c.luna ? Array.from({length:22}, ()=>`<circle cx="${(r()*W).toFixed(0)}" cy="${(r()*110).toFixed(0)}" r="${(r()*1.3+.3).toFixed(1)}" fill="#fff" opacity="${(r()*.6+.3).toFixed(2)}"/>`).join('')
-    : Array.from({length:Math.round(W/130)}, ()=>{ const nx = r()*W, ny = 20 + r()*60; return `<g fill="#fff" opacity=".75"><ellipse cx="${nx.toFixed(0)}" cy="${ny.toFixed(0)}" rx="26" ry="8"/><ellipse cx="${(nx+14).toFixed(0)}" cy="${(ny-6).toFixed(0)}" rx="16" ry="9"/></g>`; }).join('');
-  const ax = W * (.62 + r() * .25), ay = 26 + r() * 20;
-  return `<svg class="portada-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <defs><linearGradient id="${id}c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.a}"/><stop offset="1" stop-color="${c.b}"/></linearGradient>
-      <radialGradient id="${id}s"><stop offset="0" stop-color="${c.sol}" stop-opacity=".9"/><stop offset="1" stop-color="${c.sol}" stop-opacity="0"/></radialGradient>
-      <linearGradient id="${id}m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.mar}"/><stop offset="1" stop-color="${c.c}"/></linearGradient></defs>
-    <rect width="${W}" height="${H}" fill="url(#${id}c)"/>
-    <circle cx="${sx.toFixed(0)}" cy="${sy.toFixed(0)}" r="42" fill="url(#${id}s)"/><circle cx="${sx.toFixed(0)}" cy="${sy.toFixed(0)}" r="${c.luna?13:17}" fill="${c.sol}"/>${c.luna?`<circle cx="${(sx+6).toFixed(0)}" cy="${(sy-4).toFixed(0)}" r="11" fill="${c.a}"/>`:''}
-    ${nubes}
-    <g class="pv-avion"><path d="M${(ax-150).toFixed(0)} ${(ay+40).toFixed(0)} Q ${(ax-70).toFixed(0)} ${(ay+30).toFixed(0)} ${(ax-12).toFixed(0)} ${(ay+3).toFixed(0)}" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="4 5" opacity=".75"/>
-      <g transform="translate(${ax.toFixed(0)} ${ay.toFixed(0)}) rotate(-22) scale(.75)" fill="#fff"><path d="M-14 0 L8 -2 L14 0 L8 2 Z"/><path d="M-2 -1 L-8 -12 L-4 -12 L4 -1 Z"/><path d="M-2 1 L-8 12 L-4 12 L4 1 Z"/><path d="M-13 -1 L-16 -6 L-13 -6 L-10 -1 Z"/></g></g>
-    <path d="${cresta(suelo - 30, 42, Math.round(W/57))}" fill="${c.f}" opacity=".85"/>
-    <path d="${cresta(suelo - 10, 26, Math.round(W/36))}" fill="${c.m}"/>
-    <g fill="${c.c}">${ciudad}</g>
-    ${mar ? `<rect y="${suelo}" width="${W}" height="${H - suelo}" fill="url(#${id}m)"/>${Array.from({length:7}, ()=>{ const yy = suelo + 6 + r()*40, xx = r()*W; return `<path d="M${xx.toFixed(0)} ${yy.toFixed(0)} h${(16+r()*30).toFixed(0)}" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".35"/>`; }).join('')}`
-      : `<rect y="${suelo}" width="${W}" height="${H - suelo}" fill="${c.c}"/>`}
-  </svg>`;
-}
+/* ---------- portada de cada base (10.92.1): foto real de un monumento de su ciudad ----------
+   Petición del usuario: nada de ilustraciones, fotos reales de algo reconocible de cada ciudad.
+   Se sacan de Wikipedia/Wikimedia Commons (fotos con licencia libre) en el navegador, con su autor y licencia,
+   y se guardan en este dispositivo para no pedirlas cada vez. Sin conexión sale un fondo de color con el código.
+   Cada base puede llevar su propio lugar (`b.lugar`, el título de un artículo de Wikipedia) o una foto tuya. */
+const MONUMENTOS = {
+  'Álava':'Catedral de Santa María de Vitoria', 'Albacete':'Pasaje de Lodares', 'Alicante':'Castillo de Santa Bárbara (Alicante)', 'Almería':'Alcazaba de Almería',
+  'Asturias':'Catedral de San Salvador de Oviedo', 'Ávila':'Muralla de Ávila', 'Badajoz':'Alcazaba de Badajoz', 'Barcelona':'Templo Expiatorio de la Sagrada Familia',
+  'Burgos':'Catedral de Burgos', 'Cáceres':'Ciudad monumental de Cáceres', 'Cádiz':'Catedral de Cádiz', 'Cantabria':'Palacio de la Magdalena',
+  'Castellón':'Fadrí', 'Ceuta':'Murallas Reales de Ceuta', 'Ciudad Real':'Puerta de Toledo (Ciudad Real)', 'Córdoba':'Mezquita-catedral de Córdoba',
+  'A Coruña':'Torre de Hércules', 'Cuenca':'Casas colgadas', 'Girona':'Catedral de Gerona', 'Granada':'Alhambra', 'Guadalajara':'Palacio del Infantado',
+  'Gipuzkoa':'Playa de La Concha', 'Huelva':'Muelle del Tinto', 'Huesca':'Catedral de Huesca', 'Illes Balears':'Catedral de Santa María de Palma de Mallorca',
+  'Jaén':'Catedral de la Asunción de Jaén', 'León':'Catedral de León', 'Lleida':'Seo Antigua de Lérida', 'Lugo':'Muralla de Lugo', 'Madrid':'Puerta de Alcalá',
+  'Málaga':'Alcazaba de Málaga', 'Melilla':'Melilla la Vieja', 'Murcia':'Catedral de Murcia', 'Navarra':'Plaza del Castillo (Pamplona)', 'Ourense':'Puente Romano (Orense)',
+  'Palencia':'Cristo del Otero', 'Las Palmas':'Roque Nublo', 'Pontevedra':'Islas Cíes', 'La Rioja':'Concatedral de Santa María de la Redonda', 'Salamanca':'Plaza Mayor de Salamanca',
+  'Santa Cruz de Tenerife':'Teide', 'Segovia':'Acueducto de Segovia', 'Sevilla':'Giralda', 'Soria':'Ermita de San Saturio', 'Tarragona':'Anfiteatro de Tarragona',
+  'Teruel':'Torre de El Salvador', 'Toledo':'Alcázar de Toledo', 'Valencia':'Ciudad de las Artes y las Ciencias', 'Valladolid':'Catedral de Valladolid',
+  'Bizkaia':'Museo Guggenheim Bilbao', 'Zamora':'Catedral de Zamora', 'Zaragoza':'Basílica del Pilar',
+};
+const provBase = b => { try { const p = localStorage.getItem(claveBase(b) + '-prov'); if(p) return p; } catch(e){}
+  if(b.id==='agp') return 'Málaga'; const n = normTxt(b.nombre); return (PROVINCIAS.find(p=>n.includes(normTxt(p[0]))) || [''])[0]; };
+function normTxt(s){ return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(); }
+/* qué lugares se buscan, en orden: el de la base, el monumento de su provincia y, si no, su ciudad */
+const lugaresBase = b => [b.lugar, MONUMENTOS[provBase(b)], b.nombre, provBase(b)].filter((x, i, a)=>x && a.indexOf(x)===i);
+const claveImg = b => claveBase(b) + '-imagen';
+function imgBase(b){ try { const o = JSON.parse(localStorage.getItem(claveImg(b)) || 'null'); return o && o.q===lugaresBase(b).join('|') && o.url ? o : null; } catch(e){ return null; } }
 const fotoBase = b => { try { return localStorage.getItem(claveBase(b) + '-foto') || ''; } catch(e){ return ''; } };
-const coverBase = (b, W) => { const f = fotoBase(b); return f ? `<img class="portada-foto" src="${f}" alt="">` : portadaSVG(b, W); };
+const sinEtiquetas = h => { const d = document.createElement('div'); d.innerHTML = h || ''; return d.textContent.replace(/\s+/g,' ').trim(); };
+/* busca la foto en Wikipedia y su autor y licencia en Commons */
+async function buscarImgBase(b){
+  for(const lugar of lugaresBase(b)){
+    try {
+      const r = await fetch('https://es.wikipedia.org/w/api.php?action=query&prop=pageimages&piprop=name&redirects=1&format=json&origin=*&titles=' + encodeURIComponent(lugar));
+      const pg = Object.values((await r.json()).query?.pages || {})[0], nom = pg?.pageimage; if(!nom || /\.svg$/i.test(nom)) continue;
+      const r2 = await fetch('https://commons.wikimedia.org/w/api.php?action=query&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=1600&format=json&origin=*&titles=' + encodeURIComponent('File:' + nom));
+      const ii = Object.values((await r2.json()).query?.pages || {})[0]?.imageinfo?.[0]; if(!ii) continue;
+      const m = ii.extmetadata || {};
+      return { q: lugaresBase(b).join('|'), lugar: pg.title || lugar, url: ii.thumburl || ii.url, pag: ii.descriptionurl,
+        autor: sinEtiquetas(m.Artist?.value).slice(0, 80), lic: sinEtiquetas(m.LicenseShortName?.value), t: Date.now() };
+    } catch(e){ return null; }   // sin conexión: se queda el fondo de color
+  }
+  return null;
+}
+const creditoImg = o => `<a class="foto-cred" href="${esc(o.pag)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="${esc(o.lugar)}">${esc(o.lugar)} · Foto: ${esc(o.autor || 'Wikimedia Commons')}${o.lic ? ' · ' + esc(o.lic) : ''}</a>`;
+/* lo que se pinta: tu foto, la de Wikimedia ya guardada o, mientras llega, un fondo de color */
+function coverBase(b){
+  const f = fotoBase(b); if(f) return `<img class="portada-foto" src="${f}" alt="">`;
+  const o = imgBase(b);
+  if(o) return `<img class="portada-foto" src="${esc(o.url)}" alt="${esc(o.lugar)}" onerror="this.remove()">`;
+  return `<span class="portada-vacia" data-imgbase="${esc(b.id)}"></span>`;
+}
+/* autor y licencia de la foto (va fuera del botón de la tarjeta, encima de la portada) */
+const creditoBase = b => { if(fotoBase(b)) return ''; const o = imgBase(b); return o ? creditoImg(o) : ''; };
+const IMG_PEDIDA = new Set();
+/* pide las que faltan y las pone sin repintar la pantalla */
+async function cargarImgsBases(){
+  if(cargarImgsBases._va || !navigator.onLine) return; cargarImgsBases._va = true;
+  try {
+    const ids = [...new Set([...document.querySelectorAll('[data-imgbase]')].map(x=>x.dataset.imgbase))];
+    for(const id of ids){
+      const b = BASES.lista.find(x=>x.id===id), q = b && lugaresBase(b).join('|'); if(!b || fotoBase(b) || imgBase(b) || IMG_PEDIDA.has(id + q)) continue;
+      IMG_PEDIDA.add(id + q);   // una vez por sesión: sin conexión no se insiste
+      const o = await buscarImgBase(b); if(!o) continue;
+      try { localStorage.setItem(claveImg(b), JSON.stringify(o)); } catch(e){}
+      document.querySelectorAll(`[data-imgbase="${CSS.escape(id)}"]`).forEach(x=>{ const caja = x.closest('.base-c, .hero-base'), t = document.createElement('template'); t.innerHTML = coverBase(b); x.replaceWith(t.content);
+        if(caja && !caja.querySelector(':scope > .foto-cred')) caja.insertAdjacentHTML('beforeend', creditoBase(b)); });
+    }
+  } finally { cargarImgsBases._va = false; }
+}
 /* poner una foto propia: se recorta a 16:9 y se guarda pequeña en este dispositivo */
 function elegirFotoBase(id){
   const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*';
@@ -2960,12 +2991,12 @@ function elegirFotoBase(id){
     } catch(e){ console.error(e); toast('No se ha podido poner esa foto (prueba con otra más pequeña)'); } };
   i.click();
 }
-function quitarFotoBase(id){ const b = BASES.lista.find(x=>x.id===id); if(!b) return; try { localStorage.removeItem(claveBase(b) + '-foto'); } catch(e){} toast('Vuelve la ilustración'); pintar(); }
+function quitarFotoBase(id){ const b = BASES.lista.find(x=>x.id===id); if(!b) return; try { localStorage.removeItem(claveBase(b) + '-foto'); } catch(e){} toast('Vuelve la foto del monumento'); pintar(); }
 /* cabecera de la base en el Inicio, como la del destino en una app de viajes */
 function heroBase(grande){
   const ahora = new Date(), hora = ahora.getHours(), saludo = hora < 7 ? 'Buenas noches' : hora < 14 ? 'Buenos días' : hora < 21 ? 'Buenas tardes' : 'Buenas noches';
-  return `<div class="hero-base${grande?' grande':''} anim">${coverBase(BASE, grande ? 1300 : 1800)}<div class="hero-txt"><small>${saludo} · estás en</small><b>${esc(BASE.codigo)}</b><span>${esc(BASE.nombre)}</span></div>
-    <button type="button" class="hero-cambiar" onclick="cambiarBase()">Cambiar de base</button></div>`;
+  return `<div class="hero-base${grande?' grande':''} anim">${coverBase(BASE)}<div class="hero-txt"><small>${saludo} · estás en</small><b>${esc(BASE.codigo)}</b><span>${esc(BASE.nombre)}</span></div>
+    <button type="button" class="hero-cambiar" onclick="cambiarBase()">Cambiar de base</button>${creditoBase(BASE)}</div>`;
 }
 
 /* ---------- bases: la pantalla principal ---------- */
@@ -2981,7 +3012,7 @@ function vBases(){
         <span class="base-cover">${coverBase(b)}<span class="base-cover-txt"><b class="base-cod">${esc(b.codigo)}</b><span class="base-nom">${esc(b.nombre)}</span></span>${act ? '<span class="base-act">La última que usaste</span>' : ''}</span>
         <span class="base-cuerpo"><span class="base-n">${d.n ? `<span><b>${d.n}</b> persona${d.n===1?'':'s'}</span>` : 'Sin datos todavía'}${d.mod ? `<small>Último cambio: ${fechaHora(d.mod)}</small>` : ''}</span>
         <span class="base-entrar">Entrar ${FLECHA_D}</span></span></button>
-      <div class="base-acc"><button type="button" class="enlace" onclick="abrirBase('${b.id}')">Cambiar nombre</button><button type="button" class="enlace" onclick="elegirFotoBase('${b.id}')">${fotoBase(b) ? 'Cambiar foto' : 'Poner foto'}</button>${fotoBase(b) ? `<button type="button" class="enlace" onclick="quitarFotoBase('${b.id}')">Quitar foto</button>` : ''}${!act ? `<button type="button" class="enlace base-borrar" onclick="borrarBase('${b.id}')">Borrar</button>` : ''}</div></div>`; }).join('');
+      ${creditoBase(b)}<div class="base-acc"><button type="button" class="enlace" onclick="abrirBase('${b.id}')">Cambiar nombre o lugar</button><button type="button" class="enlace" onclick="elegirFotoBase('${b.id}')">${fotoBase(b) ? 'Cambiar foto' : 'Poner foto'}</button>${fotoBase(b) ? `<button type="button" class="enlace" onclick="quitarFotoBase('${b.id}')">Quitar foto</button>` : ''}${!act ? `<button type="button" class="enlace base-borrar" onclick="borrarBase('${b.id}')">Borrar</button>` : ''}</div></div>`; }).join('');
   return `<div class="bases-cab anim"><span class="bases-sup">Tus bases</span><h2>¿Con qué base trabajamos hoy?</h2><p>Cada base es un aeropuerto con sus propios trabajadores, rotaciones, vacaciones y ajustes.</p></div>
     <div class="bases anim" style="--i:1">${cards}
       <button type="button" class="base-c base-nueva anim" style="--i:${BASES.lista.length+1}" onclick="abrirBase()"><span class="base-mas" aria-hidden="true">+</span><b>Crear nueva base</b><span>Otro aeropuerto, con sus datos aparte</span></button></div>
@@ -2996,19 +3027,20 @@ function abrirBase(id){
       ${b ? '' : '<p style="margin:0">La base nueva empieza vacía: luego añades su plantilla, sus rotaciones y lo demás como en cualquier otra.</p>'}
       <label>Código del aeropuerto<input id="baseCod" maxlength="4" autocomplete="off" placeholder="Por ejemplo SVQ" value="${b ? esc(b.codigo) : ''}" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')"></label>
       <label>Nombre<input id="baseNom" maxlength="40" autocomplete="off" placeholder="Por ejemplo Sevilla" value="${b ? esc(b.nombre) : ''}"></label>
+      <label>Lugar de la portada <small class="muted">(opcional: un monumento o sitio de la ciudad, tal como se llama en Wikipedia)</small><input id="baseLugar" maxlength="80" autocomplete="off" placeholder="${b ? esc(MONUMENTOS[provBase(b)] || 'Por ejemplo Giralda') : 'Por ejemplo Giralda'}" value="${b ? esc(b.lugar || '') : ''}"></label>
       ${b ? '' : `<label>Provincia (para los festivos del calendario)<select id="baseProv"><option value="">Elígela luego</option>${PROVINCIAS.map(p=>`<option${p[0]===prov?' selected':''}>${esc(p[0])}</option>`).join('')}</select></label>`}
     </div>
     <div class="dlg-pie"><button class="btn" onclick="vaciarCapa()">Cancelar</button><button class="btn primario" onclick="guardarBase(${b ? `'${b.id}'` : 'null'})">${b ? 'Guardar' : 'Crear y entrar'}</button></div></div></div>`;
   setTimeout(()=>$('#baseCod')?.focus(), 50);
 }
 function guardarBase(id, entrar=true){
-  const cod = ($('#baseCod')?.value || '').trim().toUpperCase(), nom = ($('#baseNom')?.value || '').trim().replace(/\s+/g,' ');
+  const cod = ($('#baseCod')?.value || '').trim().toUpperCase(), nom = ($('#baseNom')?.value || '').trim().replace(/\s+/g,' '), lugar = ($('#baseLugar')?.value || '').trim().replace(/\s+/g,' ');
   if(!/^[A-Z0-9]{3,4}$/.test(cod)){ toast('El código tiene que tener 3 o 4 letras, como AGP'); $('#baseCod')?.focus(); return; }
   if(!nom){ toast('Escribe el nombre de la base'); $('#baseNom')?.focus(); return; }
   if(BASES.lista.some(b=>b.codigo===cod && b.id!==id)){ toast(`Ya tienes una base ${cod}`); $('#baseCod')?.focus(); return; }
   let b;
-  if(id){ b = BASES.lista.find(x=>x.id===id); if(!b) return; b.codigo = cod; b.nombre = nom; }
-  else { b = { id: cod.toLowerCase() + '-' + Date.now().toString(36), codigo:cod, nombre:nom, creada:new Date().toISOString() }; BASES.lista.push(b);
+  if(id){ b = BASES.lista.find(x=>x.id===id); if(!b) return; b.codigo = cod; b.nombre = nom; if(lugar) b.lugar = lugar; else delete b.lugar; }
+  else { b = { id: cod.toLowerCase() + '-' + Date.now().toString(36), codigo:cod, nombre:nom, creada:new Date().toISOString() }; if(lugar) b.lugar = lugar; BASES.lista.push(b);
     const prov = $('#baseProv')?.value; if(prov) try { localStorage.setItem(claveBase(b) + '-prov', prov); } catch(e){} }
   try { localStorage.setItem(CLAVE_BASES, JSON.stringify(BASES)); } catch(e){ toast('No se ha podido guardar la base'); return; }
   vaciarCapa();
@@ -3075,7 +3107,7 @@ function borrarBase(id){
 function borrarBaseYa(id){
   const b = BASES.lista.find(x=>x.id===id); if(!b || b.id===BASE.id) return;
   const k = claveBase(b);
-  ['', '-ctx', '-prov', '-sync', '-rescate', '-antes-de-cargar', '-auto-ultima', '-foto'].forEach(x=>{ try { localStorage.removeItem(k + x); } catch(e){} });
+  ['', '-ctx', '-prov', '-sync', '-rescate', '-antes-de-cargar', '-auto-ultima', '-foto', '-imagen'].forEach(x=>{ try { localStorage.removeItem(k + x); } catch(e){} });
   BASES.lista = BASES.lista.filter(x=>x.id!==id);
   try { localStorage.setItem(CLAVE_BASES, JSON.stringify(BASES)); } catch(e){}
 }
