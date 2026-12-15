@@ -16,6 +16,8 @@ En el mismo commit:
 
 4. ANTES de publicar, pasar `python3 pruebas/humo.py` (prueba de humo con datos inventados: recorre todas las pantallas y diálogos en escritorio y móvil, elige días y pone vacaciones en Cuadrante y Por trabajador, y falla con cualquier error de JavaScript). Si falla, no se publica. Si un cambio toca algo que la prueba no recorre, añadirlo a `PASOS` o a `elegir_y_poner` en el mismo commit. El usuario lo pidió tras la 10.59.0, que rompió el menú para poner vacaciones (una `y` sin definir al pasar los cupos a ir por año): arreglar algo no puede romper otra cosa. En la prueba nunca datos reales: el repositorio es público.
 
+Copia suelta para otros aeropuertos (`libre/index.html`, en https://jomafergacreations.github.io/App-Vacaciones/libre/, desde el 15-12-2026, petición del usuario): la app de la 10.86.1 sin «Menzies AGP», sin versión, novedades ni avisos de actualización (botones quitados y funciones que no hacen nada), sin service worker ni manifiesto (iconos dentro del HTML), sin repositorio de sincronización por defecto y con sus propias claves (`planning-libre-v10…`, IndexedDB `planning-libre`) para no mezclarse con los datos de la app principal, que está en el mismo dominio. NO se actualiza al publicar versiones: solo si el usuario lo pide, regenerándola igual desde `index.html`.
+
 Si `version.json` lleva una versión mayor que la de `index.html`, la app entra en bucle de actualización: subirlas siempre juntas.
 
 ## Estructura actual
