@@ -1,7 +1,7 @@
 {
-  "version": "10.86.0",
+  "version": "10.86.1",
   "fecha": "2026-12-15",
   "novedades": [
-    "Añadir desde Excel recoge el nº de empleado (como en el Excel de Rampa RedBull)"
+    "Al volver a subir la plantilla se completan los nº de empleado incompletos"
   ]
 }
