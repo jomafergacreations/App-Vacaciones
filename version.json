@@ -1,7 +1,5 @@
 {
-  "version": "10.86.1",
+  "version": "10.87.0",
   "fecha": "2026-12-15",
-  "novedades": [
-    "Al volver a subir la plantilla se completan los nº de empleado incompletos"
-  ]
+  "novedades": "Subir a RSMS: la rotación propia se sube todo el año, con sus turnos y horas."
 }

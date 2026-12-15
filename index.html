@@ -1676,6 +1676,7 @@ table.rs-tab .n{text-align:right;width:1%;white-space:nowrap}
 .rs-alerta{display:flex;flex-direction:column;gap:2px;background:var(--mal-suave);border-left:3px solid var(--mal);border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:12px;font-size:13.5px} .rs-alerta b{color:var(--mal)}
 .rs-alerta.rs-aviso{background:var(--aviso-suave);border-left-color:var(--aviso)} .rs-alerta.rs-aviso b{color:var(--aviso)} .rs-alerta ul{margin:4px 0 0;padding-left:18px}
 .rs-fi{display:block;margin-top:4px;border:0;background:var(--aviso-suave);color:var(--aviso);font:inherit;font-size:12px;font-weight:500;padding:2px 9px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.rs-prop{color:var(--m-rsms);font-weight:600} .rs-delc{font-size:12.5px;text-align:center} .rs-sh{cursor:default}
 .rs-bien{color:var(--ok);font-size:13.5px;font-weight:500;margin:0 0 10px}
 .rs-scroll{overflow-x:auto}
 table.rs-pers .nombre{display:block;font-weight:500} table.rs-pers .sub{display:block;font-size:12px;color:var(--gris);margin-top:1px}
@@ -1688,7 +1689,7 @@ tr.rs-fuera td:not(.rs-ck):not(.rs-num){opacity:.55}
 .rs-res{margin:0 0 10px;font-size:14px}
 .rs-por{display:block;font-size:12px;color:var(--gris);margin-top:3px;max-width:260px;white-space:normal}
 .rs-pre{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-x:auto;margin:0;white-space:pre}
-@media (max-width:700px){ .rs-fila .flab{min-width:0;width:100%} table.rs-pers th:nth-child(n+4):nth-child(-n+9),table.rs-pers td:nth-child(n+4):nth-child(-n+9){display:none} table.rs-pers td,table.rs-pers th{padding:6px} .rs-num input{width:104px} }
+@media (max-width:700px){ .rs-fila .flab{min-width:0;width:100%} table.rs-pers th:nth-child(n+4):nth-child(-n+10),table.rs-pers td:nth-child(n+4):nth-child(-n+10){display:none} table.rs-pers td,table.rs-pers th{padding:6px} .rs-num input{width:104px} }
 /* Inicio (10.84): hoy y accesos directos */
 .ini-top{display:grid;grid-template-columns:minmax(280px,1fr) minmax(320px,1.6fr);gap:16px;max-width:980px;margin-bottom:8px}
 .ini-top .tarjeta{margin:0}
@@ -1750,12 +1751,11 @@ tr.rs-fuera td:not(.rs-ck):not(.rs-num){opacity:.55}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.86.1';
+const APP_VERSION = '10.87.0';
 const CLAVE = 'control-planning-v10';
 const NOVEDADES = {
-  '10.86.1': [
-    { titulo:'Volver a subir la plantilla para completar los nº', donde:'Personal › Añadir desde Excel',
-      texto:'Si los que ya tenías estaban con el nº de empleado incompleto (por ejemplo 87473 en vez de 30087473), al subir otra vez la plantilla se les completa solo y el botón pasa a «Actualizar el nº de…». Si alguno tenía un nº del todo distinto, o el nombre no coincide del todo, sale aparte y solo se cambia si marcas «Cambiar el nº».' },
+  '10.87.0': [
+    { titulo: 'Subir a RSMS: la rotación propia, todo el año', donde: 'Subir a RSMS', texto: 'Quien tiene rotación propia sube su ciclo repetido en todas las fechas que elijas, tenga o no la rotación del año: los días de trabajo como turno (tipo 0) con su entrada y salida, los descansos como Rest Day y los festivos como festivo (si el festivo lleva horario en el ciclo, con esas horas). Sus vacaciones van como Holiday con las horas que tendría ese día. Los X, AJ y permisos que le pongas en la rotación también se suben. Hay una fila nueva, «Turno de rotación propia», en la tabla de equivalencias, y una columna «Turnos» en la lista de personas.' },
   ],
   '10.86.0': [
     { titulo:'La plantilla con su nº de empleado', donde:'Personal › Añadir desde Excel',
@@ -4745,8 +4745,8 @@ addEventListener('resize', ()=>{ if(document.querySelector('.cal-vista')) ajusta
    ========================================================= */
 /* en el orden del desplegable «Type / Code» de RSMS (captura del usuario, 10.82): en blanco = 0 (turno), Overtime, 2, Sick… Furlough, Rest Day, Request OT */
 const RSMS_TIPOS = [[0,'0 · Turno'],[1,'1 · Overtime'],[2,'2'],[3,'3 · Sick'],[4,'4 · Training'],[5,'5 · Holiday'],[6,'6 · Day Off'],[7,'7 · Standby'],[8,'8 · No Show'],[9,'9 · Furlough'],[10,'10 · Rest Day'],[11,'11 · Request OT']];
-const RSMS_COD = [['H','Vacaciones'],['R','Descanso'],['F','Festivo'],['X','Festivo de empresa'],['AJ','Ajuste de jornada'],['PR','Permiso retribuido'],['PNR','Permiso no retribuido'],['INA','Inactividad (fijo discontinuo)']];
-const RSMS_DEF = { eq:{ H:{tipo:5,cod:'',ini:'00:01',fin:'23:59'}, R:{tipo:10,cod:'',ini:'14:00',fin:'14:01'}, F:{tipo:6,cod:'F',ini:'00:01',fin:'23:59'}, X:{tipo:6,cod:'X',ini:'08:00',fin:'16:00'}, AJ:{tipo:6,cod:'AJ',ini:'00:01',fin:'23:59'}, PR:{tipo:6,cod:'PR',ini:'00:01',fin:'23:59'}, PNR:{tipo:6,cod:'PNR',ini:'00:01',fin:'23:59'}, INA:{tipo:9,cod:'',ini:'00:01',fin:'23:59'} }, dep:{ Pasaje:'PAX', Rampa:'RAMP', Operaciones:'OPS' } };
+const RSMS_COD = [['H','Vacaciones'],['R','Descanso'],['F','Festivo'],['X','Festivo de empresa'],['AJ','Ajuste de jornada'],['PR','Permiso retribuido'],['PNR','Permiso no retribuido'],['INA','Inactividad (fijo discontinuo)'],['TUR','Turno de rotación propia']];
+const RSMS_DEF = { eq:{ H:{tipo:5,cod:'',ini:'00:01',fin:'23:59'}, R:{tipo:10,cod:'',ini:'14:00',fin:'14:01'}, F:{tipo:6,cod:'F',ini:'00:01',fin:'23:59'}, X:{tipo:6,cod:'X',ini:'08:00',fin:'16:00'}, AJ:{tipo:6,cod:'AJ',ini:'00:01',fin:'23:59'}, PR:{tipo:6,cod:'PR',ini:'00:01',fin:'23:59'}, PNR:{tipo:6,cod:'PNR',ini:'00:01',fin:'23:59'}, INA:{tipo:9,cod:'',ini:'00:01',fin:'23:59'}, TUR:{tipo:0,cod:'',ini:'',fin:''} }, dep:{ Pasaje:'PAX', Rampa:'RAMP', Operaciones:'OPS' } };
 /* otras formas de escribir lo mismo en la rotación */
 const RSMS_ALIAS = { V:'H', VAC:'H', L:'R', LIBRE:'R', D:'R', DESC:'R' };
 const RSMS_MAX_DIAS = 400;
@@ -4760,7 +4760,7 @@ function rsmsCfg(){
      Quien tenía el descanso como venía de antes (6 sin código) pasa a 10; si lo había cambiado a otra cosa, se respeta */
   if(!(a.v >= 2)){ if(a.eq.R && a.eq.R.tipo===6 && !a.eq.R.cod) a.eq.R.tipo = 10; a.v = 2; }
   /* 10.85 (regla del usuario): cada tipo con su horario; lo que no tenga, el de partida (Rest Day 14:00–14:01, X 08:00–16:00) */
-  RSMS_COD.forEach(([k])=>{ const e = a.eq[k], d = RSMS_DEF.eq[k]; if(!HORA_RS.test(e.ini||'')) e.ini = d.ini; if(!HORA_RS.test(e.fin||'')) e.fin = d.fin; });
+  RSMS_COD.forEach(([k])=>{ const e = a.eq[k], d = RSMS_DEF.eq[k]; if(k==='TUR'){ e.ini = e.fin = ''; return; } if(!HORA_RS.test(e.ini||'')) e.ini = d.ini; if(!HORA_RS.test(e.fin||'')) e.fin = d.fin; });
   if(!(a.v >= 3)) a.v = 3;
   return a;
 }
@@ -4781,6 +4781,25 @@ function rsmsFecha(campo, v){ if(/^\d{4}-\d{2}-\d{2}$/.test(v||'')){ UI[campo] =
 /* qué se sube de un día: la clave de la tabla de equivalencias o null.
    Inactividad de un fijo discontinuo (10.81, regla del usuario): los días que según su rotación serían de trabajo
    van como «INA» (9 Furlough); sus descansos, festivos y demás días libres se suben como siempre. */
+/* Rotación propia en el CSV (10.87, regla del usuario): su ciclo se repite todo el periodo, haya o no rotación del año.
+   El ciclo manda en descansos, festivos y días de trabajo: trabajo = turno (TUR, tipo 0) con su entrada y salida;
+   festivo con horas = festivo con las horas de ese turno. De la rotación del año solo cuentan las vacaciones
+   (Holiday con las horas que tendría ese día en el ciclo), X, AJ y permisos. Bajas fuera; inactividad de FD = Furlough.
+   Devuelve [clave, ini, fin] (ini/fin '' = los de la tabla) o {no: motivo}. */
+function rsmsCiclo(t, d, cfg){
+  if((t.bajas||[]).some(p=>p.desde && p.desde<=d && d<=finBaja(p))) return { no:'B' };
+  const c = t.ciclo, v = String(c.t?.[semCiclo(c, d)]?.[diaSem(d)] || ''), tr = tramoCiclo(v), conH = horasTramo(tr) > 0;
+  const [hi, hf] = conH ? tr.split('-') : ['', ''];
+  const sube = (k, a='', b='') => cfg.eq[k] && cfg.eq[k].tipo!=null && cfg.eq[k].tipo!=='' ? [k, a, b] : { no:'noSube' };
+  if(enCese(t, d)) return v==='R' ? sube('R') : sube('INA');
+  const r = codigoDia(t, d), rk = r ? (RSMS_ALIAS[r] || r) : '';
+  if(rk==='H') return v==='R' || !conH ? sube('H') : sube('H', hi, hf);
+  if(['X','AJ','PR','PNR'].includes(rk)) return sube(rk);
+  if(v==='R') return sube('R');
+  if(v[0]==='F') return conH ? sube('F', hi, hf) : sube('F');
+  if(conH) return sube('TUR', hi, hf);
+  return { no: v ? 'sinHora' : 'sinMarcar' };
+}
 /* en la inactividad de un fijo discontinuo no se generan festivos (regla del usuario, 10.81): un F o X ahí es un error que hay que avisar */
 function festInactivos(t, ini, fin){
   if(t.contrato!=='discontinuo' || !(t.cese||[]).length) return [];
@@ -4812,19 +4831,23 @@ function rsmsDatos(){
   const veces = {}; ts.forEach(t=>{ const n = rsmsNum(t); if(n) veces[n] = (veces[n]||0) + 1; });
   const fuera = UI.rsFuera || (UI.rsFuera = new Set());
   const ps = ts.map(t=>{
-    const num = rsmsNum(t), conRot = anios.some(y=>tieneRot(t, y)), dias = [], cuenta = {}, por = {};
-    if(!largo && conRot) for(let d=r.desde; d<=r.hasta; d=sumaDias(d,1)){ const k = rsmsClave(t, d, cfg);
+    const propia = !!(t.ciclo && t.ciclo.t), num = rsmsNum(t), conRot = propia || anios.some(y=>tieneRot(t, y)), dias = [], cuenta = {}, por = {};
+    if(!largo && conRot) for(let d=r.desde; d<=r.hasta; d=sumaDias(d,1)){
+      if(propia){ const x = rsmsCiclo(t, d, cfg);
+        if(Array.isArray(x)){ dias.push([d, x[0], x[1], x[2]]); cuenta[x[0]] = (cuenta[x[0]]||0) + 1; } else por[x.no] = (por[x.no]||0) + 1;
+        continue; }
+      const k = rsmsClave(t, d, cfg);
       if(k){ dias.push([d, k]); cuenta[k] = (cuenta[k]||0) + 1; continue; }
       /* por qué no se sube ese día (para explicar «Nada que subir») */
       const c = diaDe(t, d), m = c==null ? 'sinRot' : c==='T' ? 'T' : c==='INA' ? (codigoDia(t, d)==null ? 'sinRot' : 'noSube') : c==='B' ? 'B' : c==='?' ? '?' : (RSMS_ALIAS[c]||c) in cfg.eq ? 'noSube' : 'otro';
       por[m] = (por[m]||0) + 1; }
     const est = !num ? 'sinNum' : veces[num] > 1 ? 'repe' : !conRot ? 'sinRot' : !dias.length ? 'nada' : 'ok';
-    return { t, num, dias, cuenta, por, est, festIna: festInactivos(t, r.desde, r.hasta), motivo: dias.length ? '' : rsmsMotivo(por, nd), va: est==='ok' && !fuera.has(t.id) };
+    return { t, num, dias, cuenta, por, est, propia, sinHora: (por.sinHora||0) + (por.sinMarcar||0), festIna: festInactivos(t, r.desde, r.hasta), motivo: dias.length ? '' : rsmsMotivo(por, nd), va: est==='ok' && !fuera.has(t.id) };
   });
   return { cfg, dep, r, nd, largo, ps, deptoTxt: cfg.dep[dep] || '' };
 }
 /* explica en palabras por qué alguien con rotación no tiene nada que subir */
-const RSMS_POR = { INA:['inactivo (fijo discontinuo)','Inactivo todo el periodo'], B:['de baja','De baja todo el periodo'], T:['de trabajo','Solo días de trabajo'], '?':['sin dato en la rotación','Rotación sin datos en estas fechas'], sinRot:['sin rotación de ese año','Sin rotación de ese año'], noSube:['de un tipo que está en «No se sube»','Sus días libres están en «No se sube»'], otro:['con un código que la app no conoce','Códigos que la app no conoce'] };
+const RSMS_POR = { INA:['inactivo (fijo discontinuo)','Inactivo todo el periodo'], B:['de baja','De baja todo el periodo'], T:['de trabajo','Solo días de trabajo'], '?':['sin dato en la rotación','Rotación sin datos en estas fechas'], sinRot:['sin rotación de ese año','Sin rotación de ese año'], noSube:['de un tipo que está en «No se sube»','Sus días libres están en «No se sube»'], otro:['con un código que la app no conoce','Códigos que la app no conoce'], sinHora:['de trabajo sin horario en su rotación propia','Su rotación propia no tiene horario'], sinMarcar:['sin marcar en su rotación propia','Su rotación propia tiene días sin marcar'] };
 function rsmsMotivo(por, nd){
   const es = Object.entries(por).filter(([,n])=>n).sort((a,b)=>b[1]-a[1]);
   if(!es.length) return '';
@@ -4833,8 +4856,8 @@ function rsmsMotivo(por, nd){
 }
 function rsmsLineas(D = rsmsDatos()){
   const out = [];
-  D.ps.filter(p=>p.va).forEach(p=>p.dias.forEach(([d, k])=>{ const e = D.cfg.eq[k];
-    out.push([p.num, e.tipo, `${rsmsFechaTxt(d)} ${e.ini}`, e.fin, String(e.cod||'').replace(/[,\r\n]/g,' ').trim(), '', '', '', D.deptoTxt].join(',')); }));
+  D.ps.filter(p=>p.va).forEach(p=>p.dias.forEach(([d, k, hi, hf])=>{ const e = D.cfg.eq[k];
+    out.push([p.num, e.tipo, `${rsmsFechaTxt(d)} ${hi || e.ini}`, hf || e.fin, String(e.cod||'').replace(/[,\r\n]/g,' ').trim(), '', '', '', D.deptoTxt].join(',')); }));
   return out;
 }
 /* la hora se escribe a mano (10.85.1, petición del usuario: el selector de horas era contraintuitivo): vale 08:00, 8:00, 8, 0800, 8.00 o 8h */
@@ -4891,7 +4914,7 @@ function vRsms(){
   const sinNum = ps.filter(p=>p.est==='sinNum'), repe = ps.filter(p=>p.est==='repe'), sinRot = ps.filter(p=>p.est==='sinRot');
   const cuentaTot = k => van.reduce((a,p)=>a+(p.cuenta[k]||0), 0);
   const cab = `<div class="portada m-rsms anim"><h2><span class="pict">${ICO.subir}</span>Subir a RSMS</h2>
-    <p>Prepara el archivo CSV para «Shifts Import» de RSMS con los descansos, vacaciones y festivos de la rotación de un departamento entero, de todos los productos. La inactividad de los fijos discontinuos va como Furlough en los días que les tocaría trabajar. Los días de trabajo y las bajas no se suben.</p>
+    <p>Prepara el archivo CSV para «Shifts Import» de RSMS con los descansos, vacaciones y festivos de la rotación de un departamento entero, de todos los productos. La inactividad de los fijos discontinuos va como Furlough en los días que les tocaría trabajar. Quien tiene rotación propia sube también sus turnos, con las horas de su ciclo. Los demás días de trabajo y las bajas no se suben.</p>
     <div class="rs-pltodo"><button type="button" class="enlace" onclick="rsmsPlegarTodo(true)">Plegar todo</button><button type="button" class="enlace" onclick="rsmsPlegarTodo(false)">Desplegar todo</button></div></div>`;
   const atajos = [['sig','Mes que viene'],['mes','Este mes'],['resto','Resto del año'],['anio',`Todo ${S.anio}`]];
   const paso1 = rsCaja('p1', 1, 'Departamento y fechas', `${esc(dep)} · del ${fmt(r.desde)} al ${fmt(r.hasta)} · ${nf(D.nd)} día${D.nd===1?'':'s'}${D.largo ? ' · <b class="rs-sm">periodo demasiado largo</b>' : ''}`, `
@@ -4902,23 +4925,23 @@ function vRsms(){
       <div class="rs-atajos">${atajos.map(([k,t])=>`<button type="button" class="btn" onclick="rsmsAtajo('${k}')">${t}</button>`).join('')}</div>
       <span class="muted">${nf(D.nd)} día${D.nd===1?'':'s'}: del ${fmt(r.desde)} al ${fmt(r.hasta)}</span></div>
     ${D.largo ? `<p class="banda rs-banda">Son más de ${RSMS_MAX_DIAS} días: elige un periodo más corto.</p>` : ''}`);
-  const eq = rsCaja('p2', 2, 'Qué se sube y cómo', `${RSMS_COD.filter(([k])=>cfg.eq[k].tipo!=null).map(([k])=>`${k} → ${cfg.eq[k].tipo}${cfg.eq[k].cod?` (${esc(cfg.eq[k].cod)})`:''}${cfg.eq[k].ini!=='00:01' || cfg.eq[k].fin!=='23:59' ? ` ${cfg.eq[k].ini}–${cfg.eq[k].fin}` : ''}`).join(' · ')} · ${esc(dep)} → ${esc(D.deptoTxt||'vacío')}`, `<table class="rs-tab"><thead><tr><th>En la rotación</th><th>Tipo en RSMS (Roster Type)</th><th>Code</th><th>Desde</th><th>Hasta</th><th class="n">Días</th></tr></thead><tbody>
+  const eq = rsCaja('p2', 2, 'Qué se sube y cómo', `${RSMS_COD.filter(([k])=>cfg.eq[k].tipo!=null).map(([k])=>`${k} → ${cfg.eq[k].tipo}${cfg.eq[k].cod?` (${esc(cfg.eq[k].cod)})`:''}${k!=='TUR' && (cfg.eq[k].ini!=='00:01' || cfg.eq[k].fin!=='23:59') ? ` ${cfg.eq[k].ini}–${cfg.eq[k].fin}` : ''}`).join(' · ')} · ${esc(dep)} → ${esc(D.deptoTxt||'vacío')}`, `<table class="rs-tab"><thead><tr><th>En la rotación</th><th>Tipo en RSMS (Roster Type)</th><th>Code</th><th>Desde</th><th>Hasta</th><th class="n">Días</th></tr></thead><tbody>
       ${RSMS_COD.map(([k,n])=>{ const e = cfg.eq[k];
-        return `<tr><td><b class="rs-cod">${k}</b> ${n}${k==='H'?' <span class="muted">(también V y VAC)</span>':k==='R'?' <span class="muted">(también L, D, DESC)</span>':k==='INA'?' <span class="muted">(los días que le tocaría trabajar; sus descansos y festivos van como arriba)</span>':''}</td>
+        return `<tr><td><b class="rs-cod">${k}</b> ${n}${k==='H'?' <span class="muted">(también V y VAC)</span>':k==='R'?' <span class="muted">(también L, D, DESC)</span>':k==='INA'?' <span class="muted">(los días que le tocaría trabajar; sus descansos y festivos van como arriba)</span>':k==='TUR'?' <span class="muted">(sus días de trabajo, con la entrada y salida del ciclo)</span>':''}</td>
           <td><select onchange="rsmsTipo('${k}',this.value)" aria-label="Tipo en RSMS para ${n}"><option value=""${e.tipo==null?' selected':''}>No se sube</option>${RSMS_TIPOS.map(([v,txt])=>`<option value="${v}"${e.tipo===v?' selected':''}>${txt}</option>`).join('')}</select></td>
           <td><input class="rs-in" value="${esc(e.cod||'')}" ${e.tipo==null?'disabled':''} placeholder="vacío" maxlength="12" onchange="rsmsCodigo('${k}',this.value)" aria-label="Code para ${n}"></td>
-          <td><input type="text" class="rs-h" value="${e.ini}" ${e.tipo==null?'disabled':''} inputmode="numeric" maxlength="5" placeholder="hh:mm" autocomplete="off" onfocus="this.select()" onkeydown="if(event.key==='Enter')this.blur()" onchange="rsmsHora('${k}','ini',this.value)" aria-label="Hora de inicio para ${n}"></td>
-          <td><input type="text" class="rs-h" value="${e.fin}" ${e.tipo==null?'disabled':''} inputmode="numeric" maxlength="5" placeholder="hh:mm" autocomplete="off" onfocus="this.select()" onkeydown="if(event.key==='Enter')this.blur()" onchange="rsmsHora('${k}','fin',this.value)" aria-label="Hora de fin para ${n}"></td>
+          ${k==='TUR' ? `<td colspan="2" class="muted rs-delc">las del ciclo</td>` : `<td><input type="text" class="rs-h" value="${e.ini}" ${e.tipo==null?'disabled':''} inputmode="numeric" maxlength="5" placeholder="hh:mm" autocomplete="off" onfocus="this.select()" onkeydown="if(event.key==='Enter')this.blur()" onchange="rsmsHora('${k}','ini',this.value)" aria-label="Hora de inicio para ${n}"></td>
+          <td><input type="text" class="rs-h" value="${e.fin}" ${e.tipo==null?'disabled':''} inputmode="numeric" maxlength="5" placeholder="hh:mm" autocomplete="off" onfocus="this.select()" onkeydown="if(event.key==='Enter')this.blur()" onchange="rsmsHora('${k}','fin',this.value)" aria-label="Hora de fin para ${n}"></td>`}
           <td class="n">${e.tipo==null?'—':nf(cuentaTot(k))}</td></tr>`; }).join('')}</tbody></table>
       <div class="rs-deps"><span class="flab">Custom Department</span>${DEPTOS.map(d=>`<label class="rs-f">${d}<input class="rs-in" value="${esc(cfg.dep[d]||'')}" maxlength="20" placeholder="vacío" onchange="rsmsDepCod('${d}',this.value)"></label>`).join('')}</div>
-      <p class="muted rs-nota">Cada línea va el mismo día, de la hora «Desde» a la hora «Hasta». Los días de trabajo no se suben (RSMS ya tiene los turnos). <button type="button" class="enlace" onclick="rsmsRestablecer()">Volver a las equivalencias de partida</button></p>`);
+      <p class="muted rs-nota">Cada línea va el mismo día, de la hora «Desde» a la hora «Hasta». Los días de trabajo no se suben (RSMS ya tiene los turnos), salvo los de rotación propia, que van como turno con las horas de su ciclo. <button type="button" class="enlace" onclick="rsmsRestablecer()">Volver a las equivalencias de partida</button></p>`);
   const fila = p => { const [c, txt] = RSMS_EST[p.est], t = p.t, puede = p.est==='ok';
-    const otros = Object.entries(p.cuenta).filter(([k])=>!['H','R','F','INA'].includes(k)).reduce((a,[,v])=>a+v, 0);
+    const otros = Object.entries(p.cuenta).filter(([k])=>!['H','R','F','INA','TUR'].includes(k)).reduce((a,[,v])=>a+v, 0);
     return `<tr class="rs-${c}${p.va?'':' rs-fuera'}"><td class="rs-ck"><input type="checkbox" ${p.va?'checked':''} ${puede?'':'disabled'} onchange="rsmsMarca('${t.id}',this.checked)" aria-label="Subir a ${esc(t.nombre)}"></td>
-      <td><span class="nombre">${esc(t.nombre)}</span><span class="sub">${negocioChip(t) || '<span class="muted">sin producto</span>'}${t.grupo?` · ${esc(t.grupo)}`:''}</span></td>
+      <td><span class="nombre">${esc(t.nombre)}</span><span class="sub">${negocioChip(t) || '<span class="muted">sin producto</span>'}${t.grupo?` · ${esc(t.grupo)}`:''}${p.propia ? ' · <b class="rs-prop">rotación propia</b>' : ''}</span></td>
       <td class="rs-num"><input data-id="${t.id}" value="${esc(p.num)}" inputmode="numeric" placeholder="Escríbelo" aria-label="Nº de empleado de ${esc(t.nombre)}" onchange="rsmsPonerNum('${t.id}',this.value)"></td>
-      <td class="n">${p.cuenta.H||''}</td><td class="n">${p.cuenta.R||''}</td><td class="n">${p.cuenta.F||''}</td><td class="n">${p.cuenta.INA||''}</td><td class="n">${otros||''}</td><td class="n"><b>${p.dias.length||''}</b></td>
-      <td><span class="rs-est ${c}">${txt}</span>${p.est==='nada' && p.motivo ? `<span class="rs-por">${esc(p.motivo)}</span>` : ''}${p.festIna.length ? `<button type="button" class="rs-fi" title="En la inactividad no hay festivos. Se suben como Furlough: ${esc(p.festIna.map(fCorto).join(', '))}" onclick="irTrab('${t.id}')">${p.festIna.length} festivo${p.festIna.length===1?'':'s'} en su inactividad</button>` : ''}</td></tr>`; };
+      <td class="n">${p.cuenta.H||''}</td><td class="n">${p.cuenta.R||''}</td><td class="n">${p.cuenta.F||''}</td><td class="n">${p.cuenta.INA||''}</td><td class="n">${p.cuenta.TUR||''}</td><td class="n">${otros||''}</td><td class="n"><b>${p.dias.length||''}</b></td>
+      <td><span class="rs-est ${c}">${txt}</span>${p.est==='nada' && p.motivo ? `<span class="rs-por">${esc(p.motivo)}</span>` : ''}${p.propia && p.dias.length && p.sinHora ? `<span class="rs-fi rs-sh" title="Días de su rotación propia sin horario o sin marcar: no se suben. Complétalos en su ficha.">${p.sinHora} día${p.sinHora===1?'':'s'} sin horario</span>` : ''}${p.festIna.length ? `<button type="button" class="rs-fi" title="En la inactividad no hay festivos. Se suben como Furlough: ${esc(p.festIna.map(fCorto).join(', '))}" onclick="irTrab('${t.id}')">${p.festIna.length} festivo${p.festIna.length===1?'':'s'} en su inactividad</button>` : ''}</td></tr>`; };
   const ord = { sinNum:0, repe:1, ok:2, nada:3, sinRot:4 };
   const lista = ps.slice().sort((a,b)=>ord[a.est]-ord[b.est] || a.t.nombre.localeCompare(b.t.nombre,'es'));
   const avisoNum = sinNum.length || repe.length ? `<div class="rs-alerta"><b>${sinNum.length ? `${sinNum.length} sin nº de empleado` : ''}${sinNum.length && repe.length ? ' y ' : ''}${repe.length ? `${repe.length} con el nº repetido` : ''}</b>
@@ -4932,7 +4955,7 @@ function vRsms(){
     ${ps.length ? `<div class="rs-todos"><button type="button" class="enlace" onclick="rsmsTodos(true)">Marcar todos</button><button type="button" class="enlace" onclick="rsmsTodos(false)">Ninguno</button></div>` : ''}
     ${avisoNum}${avisoFI}
     ${!ps.length ? `<div class="vacio"><h3>No hay nadie en ${esc(dep)}</h3><p>Pon el departamento en la ficha de cada trabajador o impórtalos con su producto y departamento.</p></div>`
-      : `<div class="rs-scroll"><table class="rs-tab rs-pers"><thead><tr><th></th><th>Trabajador</th><th>Nº de empleado</th><th class="n" title="Vacaciones">H</th><th class="n" title="Descansos">R</th><th class="n" title="Festivos">F</th><th class="n" title="Inactividad de fijo discontinuo: días que trabajaría">Inact.</th><th class="n" title="X, AJ, PR, PNR">Otros</th><th class="n">Líneas</th><th>Estado</th></tr></thead><tbody>${lista.map(fila).join('')}</tbody></table></div>
+      : `<div class="rs-scroll"><table class="rs-tab rs-pers"><thead><tr><th></th><th>Trabajador</th><th>Nº de empleado</th><th class="n" title="Vacaciones">H</th><th class="n" title="Descansos">R</th><th class="n" title="Festivos">F</th><th class="n" title="Inactividad de fijo discontinuo: días que trabajaría">Inact.</th><th class="n" title="Turnos de rotación propia">Turnos</th><th class="n" title="X, AJ, PR, PNR">Otros</th><th class="n">Líneas</th><th>Estado</th></tr></thead><tbody>${lista.map(fila).join('')}</tbody></table></div>
       ${sinRot.length ? `<p class="muted rs-nota">${sinRot.length} sin rotación en estas fechas: no tienen nada que subir hasta que se importe su rotación en Vacaciones.</p>` : ''}`}`);
   const muestra = 12;
   const bajar = `<button type="button" class="btn primario rs-bajar" ${ls.length?'':'disabled'} onclick="event.preventDefault();event.stopPropagation();rsmsDescargar()">${ICO.bajar} Descargar CSV</button>`;
