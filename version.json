@@ -1,7 +1,7 @@
 {
-  "version": "10.89.0",
+  "version": "10.90.0",
   "fecha": "2026-12-15",
   "novedades": [
-    "Personal: el calendario de cada trabajador, con su rotación y sus vacaciones, y cambiarlo desde ahí"
+    "Varias bases (aeropuertos), cada una con sus propios datos; la pantalla principal es «Tus bases»"
   ]
 }

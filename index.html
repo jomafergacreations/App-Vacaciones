@@ -333,6 +333,24 @@ table.vgrid{border-collapse:separate;border-spacing:0;font-size:12.5px;font-vari
 .c-nd{background:#FAFBFC}
 .c-otro{background:#F1F3F6;font-weight:600}
 .c-desp{background:#E3F3F8;color:#0B6079}
+.bases{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:6px}
+.base-c{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+.base-c.act{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.base-ir{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:18px 18px 14px;flex:1}
+.base-ir:hover{background:var(--surface-2)} .base-ir:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
+.base-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.base-cod{font-size:30px;font-weight:700;letter-spacing:.02em;line-height:1}
+.base-act{font-size:12px;font-weight:700;color:var(--primary);background:var(--senal-suave);border-radius:999px;padding:3px 10px}
+.base-nom{font-size:16px;font-weight:600}
+.base-n{font-size:13.5px;color:var(--gris)}
+.base-entrar{margin-top:6px;display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--primary);font-size:14px}
+.base-entrar svg{width:16px;height:16px}
+.base-acc{display:flex;gap:16px;padding:10px 18px;border-top:1px solid var(--fino);font-size:13.5px}
+.base-borrar{color:var(--mal)!important}
+.base-nueva{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;min-height:170px;border:2px dashed var(--border-strong);border-radius:12px;color:var(--gris);padding:18px}
+.base-nueva:hover{border-color:var(--primary);color:var(--primary)} .base-nueva:focus-visible{outline:2px solid var(--primary)}
+.base-nueva b{font-size:16px;color:inherit} .base-nueva span{font-size:13.5px}
+.base-nueva .base-mas{font-size:38px;line-height:1;font-weight:300}
 .pl-acc{width:1%;white-space:nowrap;text-align:right}
 .pl-cal{padding:0 8px;min-height:30px} .pl-cal svg{width:17px;height:17px}
 .tm .l4{display:flex;margin-top:6px} .pl-calm{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;color:var(--primary);padding:4px 0}
@@ -1737,9 +1755,9 @@ tr.rs-fuera td:not(.rs-ck):not(.rs-num){opacity:.55}
 </head>
 <body>
 <header class="shell">
-  <button class="marca" onclick="ir('inicio')" aria-label="Ir al resumen">
+  <button class="marca" onclick="ir('bases')" aria-label="Ver tus bases" title="Ver tus bases y cambiar de base">
     <span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(45 12 12)"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></g></svg></span>
-    <h1>Control Planning<small>Menzies AGP</small></h1>
+    <h1>Control Planning<small id="baseTxt">Menzies AGP</small></h1>
   </button>
   <div class="ctx-caja"><button class="ctx-btn" id="ctxBtn" hidden onclick="abrirCtxMenu()" aria-haspopup="true" aria-expanded="false" title="Cambiar de producto o departamento"></button><div class="ctx-menu" id="ctxMenu" hidden></div></div>
   <nav class="nav" id="nav" aria-label="Módulos">
@@ -1770,9 +1788,34 @@ tr.rs-fuera td:not(.rs-ck):not(.rs-num){opacity:.55}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.89.0';
-const CLAVE = 'control-planning-v10';
+const APP_VERSION = '10.90.0';
+/* ---------- bases (aeropuertos): cada una con sus propios datos (10.90, petición del usuario) ----------
+   El registro está en 'control-planning-v10-bases' ({lista:[{id, codigo, nombre, creada}], activa}).
+   AGP sigue con la clave de siempre; las demás guardan en 'control-planning-v10-b-<id>'.
+   Al cambiar de base se recarga la app, así no queda nada de la otra en memoria. */
+const CLAVE_BASES = 'control-planning-v10-bases';
+const BASE_DEF = () => ({ id:'agp', codigo:'AGP', nombre:'Málaga', creada:new Date().toISOString() });
+function claveBase(b){ return b.id==='agp' ? 'control-planning-v10' : 'control-planning-v10-b-' + b.id; }
+let BASES = (()=>{ let r = null; try { r = JSON.parse(localStorage.getItem(CLAVE_BASES)||'null'); } catch(e){}
+  if(!r || typeof r!=='object' || !Array.isArray(r.lista)) r = { lista:[], activa:'agp' };
+  r.lista = r.lista.filter(b=>b && typeof b.id==='string' && b.id && typeof b.codigo==='string' && b.codigo);
+  if(!r.lista.length) r.lista = [BASE_DEF()];
+  if(!r.lista.some(b=>b.id===r.activa)) r.activa = r.lista[0].id;
+  try { localStorage.setItem(CLAVE_BASES, JSON.stringify(r)); } catch(e){}
+  return r; })();
+const BASE = BASES.lista.find(b=>b.id===BASES.activa);
+const CLAVE = claveBase(BASE);
+/* nombre de los archivos de copia: los de AGP como siempre; los de otra base llevan su código */
+const PREF_ARCH = BASE.id==='agp' ? 'control-planning' : 'control-planning-' + BASE.codigo;
 const NOVEDADES = {
+  '10.90.0': [
+    { titulo:'Varias bases, cada una con sus datos', donde:'Pantalla principal',
+      texto:'Al abrir la app sale «Tus bases»: cada base es un aeropuerto con sus propios trabajadores, rotaciones, vacaciones y ajustes. Tus datos de siempre están en la base AGP. Pulsa en una base para entrar en ella.' },
+    { titulo:'Crear nueva base', donde:'Tus bases',
+      texto:'Con «Crear nueva base» pones su código (como SVQ), su nombre y su provincia, y entras en ella vacía para empezar con su plantilla. Desde cada tarjeta puedes cambiarle el nombre o borrarla (pide escribir su código para confirmar).' },
+    { titulo:'Volver a tus bases', donde:'Arriba a la izquierda',
+      texto:'Pulsa el avión o el nombre de la app para volver a «Tus bases» y cambiar de base. Debajo del nombre verás siempre en qué base estás. Las copias, la copia automática y la sincronización van por separado en cada base.' },
+  ],
   '10.89.0': [
     { titulo:'El calendario de cada uno, en Personal', donde:'Personal › Calendario de cada uno',
       texto:'Cada trabajador tiene su calendario del año con su rotación y sus vacaciones. Ábrelo con el botón del calendario al final de su fila en «Mi plantilla», con «Ver su calendario» en su ficha o desde el apartado «Calendario de cada uno», donde eliges a la persona arriba.' },
@@ -2431,7 +2474,7 @@ catch(e){ S = estadoInicial(); const raw = localStorage.getItem(CLAVE);
   if(raw){ FALLO_CARGA = String(e && e.message || e); try { localStorage.setItem(CLAVE + '-rescate', raw); } catch(_){} console.error('No se han podido abrir los datos', e); } }
 /* cada cambio apunta la hora (para comparar con las copias); guardar(false) guarda sin marcar */
 const guardar = (marca=true) => { if(FALLO_CARGA){ toast('No se guarda nada: tus datos no se han podido abrir y están a salvo. Avisa antes de seguir.'); return; } if(marca) S.modificado = new Date().toISOString(); try { localStorage.setItem(CLAVE, JSON.stringify(S)); } catch(e){ toast('No se ha podido guardar en este navegador'); } if(marca){ programarSync(); programarAuto(); } };
-let UI = { vista:'inicio', calDia:null, calVer:'meses', calMes:null, perTab:'plan', perCal:null, buscar:'', filtro:[], filtroJ:[], fAbierto:null, segJ:'semana', fProd:[], fDep:[], vacTab:'res', vacZoom:'mes', vacMes:null, vacTrab:null, vacQ:'', vacCon:[], vacProd:[], vacDep:[], edit:null, fichaJ:null, fjVer:'semana', jorTab:'control', hub:{ personal:true, jornada:true, vacaciones:true, puntos:true } };
+let UI = { vista:'bases', calDia:null, calVer:'meses', calMes:null, perTab:'plan', perCal:null, buscar:'', filtro:[], filtroJ:[], fAbierto:null, segJ:'semana', fProd:[], fDep:[], vacTab:'res', vacZoom:'mes', vacMes:null, vacTrab:null, vacQ:'', vacCon:[], vacProd:[], vacDep:[], edit:null, fichaJ:null, fjVer:'semana', jorTab:'control', hub:{ personal:true, jornada:true, vacaciones:true, puntos:true } };
 try { const u = JSON.parse(sessionStorage.getItem('cp-ui')||'{}'); if(u.vista) UI.vista=u.vista; } catch(e){}
 
 /* =========================================================
@@ -2685,7 +2728,7 @@ function vaciarCapa(){
 const plantilla = () => S.trabajadores;
 
 function pintar(cambio){
-  const V = {inicio:vEleccion, personal:vPersonal, jornada:vJornada, vacaciones:vVacaciones, puntos:vPuntos, calendario:vCalendario, rsms:vRsms};
+  const V = {bases:vBases, inicio:vEleccion, personal:vPersonal, jornada:vJornada, vacaciones:vVacaciones, puntos:vPuntos, calendario:vCalendario, rsms:vRsms};
   if(!V[UI.vista]) UI.vista = 'inicio';
   const m = $('#main'), hv = HUBS[UI.vista];
   m.classList.toggle('en-sub', !!hv && !UI.hub[UI.vista]); m.classList.toggle('cal-fija', UI.vista==='calendario'); if(UI.vista!=='calendario' && $('#calBur')) cerrarBurCal();
@@ -2746,10 +2789,87 @@ function migasSub(v){
   return `<div class="sub-cab ${h.clase} anim"><div class="sub-migas"><button type="button" class="sub-vuelta" onclick="UI.hub.${v}=true;pintar(true);scrollTo(0,0)">${h.titulo}</button><span aria-hidden="true">›</span><h2>${x.t}</h2></div>${otros ? `<div class="sub-otros" aria-label="Otros apartados">${otros}</div>` : ''}</div>`;
 }
 
+/* ---------- bases: la pantalla principal ---------- */
+function datosBase(b){
+  if(b.id===BASE.id) return { n:S.trabajadores.length, mod:S.modificado };
+  try { const d = JSON.parse(localStorage.getItem(claveBase(b))||'null'); return { n: Array.isArray(d?.trabajadores) ? d.trabajadores.length : 0, mod: d?.modificado || null }; }
+  catch(e){ return { n:0, mod:null }; }
+}
+function vBases(){
+  const cards = BASES.lista.map(b=>{ const d = datosBase(b), act = b.id===BASE.id;
+    return `<div class="base-c${act?' act':''}">
+      <button type="button" class="base-ir" onclick="entrarBase('${b.id}')" aria-label="Entrar en ${esc(b.codigo)} · ${esc(b.nombre)}">
+        <span class="base-top"><span class="base-cod">${esc(b.codigo)}</span>${act ? '<span class="base-act">Abierta</span>' : ''}</span>
+        <span class="base-nom">${esc(b.nombre)}</span>
+        <span class="base-n">${d.n ? `${d.n} persona${d.n===1?'':'s'}` : 'Sin datos todavía'}${d.mod ? ` · último cambio ${fechaHora(d.mod)}` : ''}</span>
+        <span class="base-entrar">${act ? 'Seguir aquí' : 'Entrar'} ${FLECHA_D}</span></button>
+      <div class="base-acc"><button type="button" class="enlace" onclick="abrirBase('${b.id}')">Cambiar nombre</button>${!act ? `<button type="button" class="enlace base-borrar" onclick="borrarBase('${b.id}')">Borrar</button>` : ''}</div></div>`; }).join('');
+  return `<div class="ini-cab anim"><div><div><h2>Tus bases</h2><p>Cada base es un aeropuerto con sus propios trabajadores, rotaciones, vacaciones y ajustes. Elige con cuál quieres trabajar.</p></div></div></div>
+    <div class="bases anim" style="--i:1">${cards}
+      <button type="button" class="base-c base-nueva" onclick="abrirBase()"><span class="base-mas" aria-hidden="true">+</span><b>Crear nueva base</b><span>Otro aeropuerto, con sus datos aparte</span></button></div>
+    <p class="muted anim" style="--i:2;margin-top:14px;font-size:13.5px">Los datos de cada base se guardan aparte en este dispositivo: lo que hagas en una no toca a las demás. La sincronización y las copias también van por base.</p>`;
+}
+function abrirBase(id){
+  const b = id ? BASES.lista.find(x=>x.id===id) : null;
+  const prov = (()=>{ try { return localStorage.getItem((b ? claveBase(b) : '') + '-prov') || ''; } catch(e){ return ''; } })();
+  $('#capa').innerHTML = `<div class="fondo" onclick="if(event.target===this)vaciarCapa()"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="baseTit" style="width:min(520px,100%)">
+    <div class="dlg-cab"><h2 id="baseTit">${b ? `Base ${esc(b.codigo)}` : 'Crear nueva base'}</h2><button class="cerrar" onclick="vaciarCapa()" aria-label="Cerrar">×</button></div>
+    <div class="dlg-cuerpo">
+      ${b ? '' : '<p style="margin:0">La base nueva empieza vacía: luego añades su plantilla, sus rotaciones y lo demás como en cualquier otra.</p>'}
+      <label>Código del aeropuerto<input id="baseCod" maxlength="4" autocomplete="off" placeholder="Por ejemplo SVQ" value="${b ? esc(b.codigo) : ''}" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')"></label>
+      <label>Nombre<input id="baseNom" maxlength="40" autocomplete="off" placeholder="Por ejemplo Sevilla" value="${b ? esc(b.nombre) : ''}"></label>
+      ${b ? '' : `<label>Provincia (para los festivos del calendario)<select id="baseProv"><option value="">Elígela luego</option>${PROVINCIAS.map(p=>`<option${p[0]===prov?' selected':''}>${esc(p[0])}</option>`).join('')}</select></label>`}
+    </div>
+    <div class="dlg-pie"><button class="btn" onclick="vaciarCapa()">Cancelar</button><button class="btn primario" onclick="guardarBase(${b ? `'${b.id}'` : 'null'})">${b ? 'Guardar' : 'Crear y entrar'}</button></div></div></div>`;
+  setTimeout(()=>$('#baseCod')?.focus(), 50);
+}
+function guardarBase(id, entrar=true){
+  const cod = ($('#baseCod')?.value || '').trim().toUpperCase(), nom = ($('#baseNom')?.value || '').trim().replace(/\s+/g,' ');
+  if(!/^[A-Z0-9]{3,4}$/.test(cod)){ toast('El código tiene que tener 3 o 4 letras, como AGP'); $('#baseCod')?.focus(); return; }
+  if(!nom){ toast('Escribe el nombre de la base'); $('#baseNom')?.focus(); return; }
+  if(BASES.lista.some(b=>b.codigo===cod && b.id!==id)){ toast(`Ya tienes una base ${cod}`); $('#baseCod')?.focus(); return; }
+  let b;
+  if(id){ b = BASES.lista.find(x=>x.id===id); if(!b) return; b.codigo = cod; b.nombre = nom; }
+  else { b = { id: cod.toLowerCase() + '-' + Date.now().toString(36), codigo:cod, nombre:nom, creada:new Date().toISOString() }; BASES.lista.push(b);
+    const prov = $('#baseProv')?.value; if(prov) try { localStorage.setItem(claveBase(b) + '-prov', prov); } catch(e){} }
+  try { localStorage.setItem(CLAVE_BASES, JSON.stringify(BASES)); } catch(e){ toast('No se ha podido guardar la base'); return; }
+  vaciarCapa();
+  if(b.id===BASE.id){ BASE.codigo = b.codigo; BASE.nombre = b.nombre; const bt = document.getElementById('baseTxt'); if(bt) bt.textContent = `Menzies ${b.codigo}`; }
+  if(!id && entrar) return entrarBase(b.id);
+  toast(id ? 'Base guardada' : `Base ${cod} creada`); pintar();
+}
+/* entrar en otra base: antes se sube o copia lo que quede pendiente de esta, y se recarga */
+async function entrarBase(id){
+  if(id===BASE.id) return ir('inicio');
+  const b = BASES.lista.find(x=>x.id===id); if(!b) return;
+  toast(`Abriendo ${b.codigo}…`);
+  try {
+    if(programarSync._t){ clearTimeout(programarSync._t); programarSync._t = null; await Promise.race([sincronizar(), new Promise(r=>setTimeout(r, 8000))]); }
+    if(programarAuto._t){ clearTimeout(programarAuto._t); programarAuto._t = null; await Promise.race([copiaAuto(), new Promise(r=>setTimeout(r, 8000))]); }
+  } catch(e){}
+  BASES.activa = id;
+  try { localStorage.setItem(CLAVE_BASES, JSON.stringify(BASES)); sessionStorage.setItem('cp-ui', JSON.stringify({ vista:'inicio' })); } catch(e){}
+  location.reload();
+}
+function borrarBase(id){
+  const b = BASES.lista.find(x=>x.id===id); if(!b || b.id===BASE.id) return;
+  const n = datosBase(b).n;
+  const r = prompt(`Vas a borrar la base ${b.codigo} (${b.nombre})${n ? ` con sus ${n} trabajadores` : ''} y todos sus datos de este dispositivo. No se puede deshacer.\n\nEscribe ${b.codigo} para confirmarlo:`);
+  if((r||'').trim().toUpperCase()!==b.codigo) return toast('No se ha borrado nada');
+  borrarBaseYa(id); toast(`Base ${b.codigo} borrada`); pintar();
+}
+function borrarBaseYa(id){
+  const b = BASES.lista.find(x=>x.id===id); if(!b || b.id===BASE.id) return;
+  const k = claveBase(b);
+  ['', '-ctx', '-prov', '-sync', '-rescate', '-antes-de-cargar', '-auto-ultima'].forEach(x=>{ try { localStorage.removeItem(k + x); } catch(e){} });
+  BASES.lista = BASES.lista.filter(x=>x.id!==id);
+  try { localStorage.setItem(CLAVE_BASES, JSON.stringify(BASES)); } catch(e){}
+}
+
 /* ---------- producto y departamento con los que se trabaja ----------
    El Resumen empieza eligiendo producto y luego departamento; lo elegido se recuerda en este dispositivo
    y deja los filtros de Personal, Control de jornada y Vacaciones puestos en ese departamento. */
-const CLAVE_CTX = 'control-planning-v10-ctx';
+const CLAVE_CTX = CLAVE + '-ctx';
 let CTX = (()=>{ try { const c = JSON.parse(localStorage.getItem(CLAVE_CTX)||'null'); return c && typeof c==='object' ? { negocio: NEGOCIOS[c.negocio] ? c.negocio : '', depto: DEPTOS.includes(c.depto) ? c.depto : '' } : { negocio:'', depto:'' }; } catch(e){ return { negocio:'', depto:'' }; } })();
 const enCtx = t => (!CTX.negocio || t.negocio===CTX.negocio) && (!CTX.depto || t.depto===CTX.depto);
 function ponerCtx(negocio, depto){
@@ -4668,8 +4788,8 @@ const PROVINCIAS = [['Álava','pv'],['Albacete','clm'],['Alicante','val'],['Alme
   ['Navarra','nav'],['Ourense','gal'],['Palencia','cyl'],['Las Palmas','can',['09-08','Nuestra Señora del Pino (Gran Canaria)']],['Pontevedra','gal'],['La Rioja','rio'],['Salamanca','cyl'],
   ['Santa Cruz de Tenerife','can',['02-02','La Candelaria (Tenerife)']],['Segovia','cyl'],['Sevilla','and'],['Soria','cyl'],['Tarragona','cat'],['Teruel','ara'],['Toledo','clm'],['Valencia','val'],
   ['Valladolid','cyl'],['Bizkaia','pv'],['Zamora','cyl'],['Zaragoza','ara']];
-const provCal = () => { try { const v = localStorage.getItem('control-planning-v10-prov'); if(PROVINCIAS.some(p=>p[0]===v)) return v; } catch(e){} return 'Málaga'; };
-function ponerProv(v){ UI.calMes = null; try { localStorage.setItem('control-planning-v10-prov', v); } catch(e){} UI.calDia = null; pintar(); }
+const provCal = () => { try { const v = localStorage.getItem(CLAVE + '-prov'); if(PROVINCIAS.some(p=>p[0]===v)) return v; } catch(e){} return 'Málaga'; };
+function ponerProv(v){ UI.calMes = null; try { localStorage.setItem(CLAVE + '-prov', v); } catch(e){} UI.calDia = null; pintar(); }
 const esMalaga = () => provCal()==='Málaga';
 /* festivos de la provincia elegida: {d, n, k: fest | loc | isla} y si son previsión */
 function festProv(y){
@@ -5896,9 +6016,9 @@ async function guardarCopia(){
   apuntarRegistro('guardada', iso);
   S.ultimaCopia = { el: iso, disp: dispositivo() };
   guardar(false);
-  const datos = { app:'Control Planning', version: APP_VERSION, guardada: iso, dispositivo: dispositivo(), datos: S };
+  const datos = { app:'Control Planning', base:{ codigo:BASE.codigo, nombre:BASE.nombre }, version: APP_VERSION, guardada: iso, dispositivo: dispositivo(), datos: S };
   const p = n => String(n).padStart(2,'0');
-  const nombre = `control-planning_${ahora.getFullYear()}-${p(ahora.getMonth()+1)}-${p(ahora.getDate())}_${p(ahora.getHours())}-${p(ahora.getMinutes())}.json`;
+  const nombre = `${PREF_ARCH}_${ahora.getFullYear()}-${p(ahora.getMonth()+1)}-${p(ahora.getDate())}_${p(ahora.getHours())}-${p(ahora.getMinutes())}.json`;
   const archivo = new File([JSON.stringify(datos)], nombre, { type:'application/json' });
   /* en el móvil se abre el menú de compartir (guardar en Archivos, enviarlo…); en el ordenador se descarga */
   if(matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files:[archivo] })){
@@ -5944,7 +6064,8 @@ async function leerCopia(f){
   if(!d) return toast('Ese archivo no es una copia de Control Planning');
   const cuando = j.guardada || d.ultimaCopia?.el || null, r = resumenDatos(d), ahora = resumenDatos(S);
   const nueva = j.version && masNueva(j.version, APP_VERSION);
-  CARGA = { d, cuando, disp: j.dispositivo || d.ultimaCopia?.disp || '', version: j.version || '' };
+  const deBase = j.base?.codigo || 'AGP', otraBase = deBase !== BASE.codigo;
+  CARGA = { d, cuando, disp: j.dispositivo || d.ultimaCopia?.disp || '', version: j.version || '', otraBase, deBase };
   const comp = !cuando || !S.modificado ? '' : S.modificado > cuando
     ? `<p class="aviso" style="margin:0">Ojo: los datos de este dispositivo tienen cambios del ${fechaHora(S.modificado)}, <b>posteriores a la copia</b>. Si cargas, esos cambios se pierden (puedes volver atrás después).</p>`
     : `<p class="cop-ok">La copia es más nueva que los datos de este dispositivo (último cambio: ${fechaHora(S.modificado)}).</p>`;
@@ -5953,6 +6074,7 @@ async function leerCopia(f){
     <div class="cop-num"><span><b>${r.n}</b> trabajadores</span><span><b>${r.rot}</b> con rotación</span><span><b>${r.sem}</b> semanas de horas</span></div>
     <p class="muted" style="margin:0;font-size:13.5px">Ahora tienes ${ahora.n} trabajadores, ${ahora.rot} con rotación y ${ahora.sem} semanas de horas.</p>
     ${comp}
+    ${otraBase ? `<p class="aviso" style="margin:0">Ojo: esta copia es de la base <b>${esc(deBase)}</b> y ahora tienes abierta <b>${esc(BASE.codigo)}</b>. Si la cargas, los datos de ${esc(BASE.codigo)} se sustituyen por los de ${esc(deBase)}.</p>` : ''}
     ${nueva ? `<p class="aviso" style="margin:0">La copia es de una versión más nueva (${esc(j.version)}). Actualiza la app antes de cargarla.</p>` : ''}
     <div class="fila" style="justify-content:flex-end"><button class="btn" onclick="CARGA=null;$('#cargaPrev').innerHTML=''">Cancelar</button><button class="btn primario" ${nueva?'disabled':''} onclick="cargarCopia()">Cargar esta copia</button></div>
   </div>`;
@@ -5960,6 +6082,7 @@ async function leerCopia(f){
 }
 function cargarCopia(){
   if(!CARGA) return;
+  if(CARGA.otraBase && !confirm(`Esta copia es de ${CARGA.deBase} y tienes abierta ${BASE.codigo}. ¿Cargarla de todas formas en ${BASE.codigo}?`)) return;
   try { localStorage.setItem(CLAVE_ANTES, JSON.stringify(S)); } catch(e){}
   const vista = S.versionVista, registro = S.registro || [], miCopia = S.ultimaCopia || null;
   const nuevo = normalizar(JSON.parse(JSON.stringify(CARGA.d)));
@@ -6730,11 +6853,12 @@ const idb = (()=>{ let p;
   return { get: k => op('readonly', st=>st.get(k)), set: (k, v) => op('readwrite', st=>st.put(v, k)), del: k => op('readwrite', st=>st.delete(k)) };
 })();
 /* estado: no (el navegador no deja), off (sin carpeta), ok, permiso (hay que volver a permitir), error */
+const CARPETA_IDB = BASE.id==='agp' ? 'carpeta' : 'carpeta-' + BASE.id;
 var AUTO = { handle:null, estado: FS_OK ? 'off' : 'no', ultima: localStorage.getItem(CLAVE + '-auto-ultima'), error:'' };
 async function iniciarAuto(){
   if(!FS_OK) return;
   try {
-    const h = await idb.get('carpeta'); if(!h){ AUTO.estado = 'off'; return pintarAuto(); }
+    const h = await idb.get(CARPETA_IDB); if(!h){ AUTO.estado = 'off'; return pintarAuto(); }
     AUTO.handle = h;
     const per = await h.queryPermission({ mode:'readwrite' });
     AUTO.estado = per==='granted' ? 'ok' : 'permiso';
@@ -6747,7 +6871,7 @@ async function elegirCarpeta(){
   try { h = await window.showDirectoryPicker({ id:'control-planning', mode:'readwrite', startIn:'desktop' }); }
   catch(e){ if(e.name!=='AbortError') toast('No se ha podido usar esa carpeta'); return; }
   AUTO.handle = h; AUTO.estado = 'ok';
-  try { await idb.set('carpeta', h); } catch(e){}
+  try { await idb.set(CARPETA_IDB, h); } catch(e){}
   await copiaAuto(true);
 }
 async function permitirAuto(){
@@ -6757,7 +6881,7 @@ async function permitirAuto(){
   toast('Sin permiso no se pueden guardar las copias en la carpeta'); pintarAuto();
 }
 async function quitarAuto(){
-  try { await idb.del('carpeta'); } catch(e){}
+  try { await idb.del(CARPETA_IDB); } catch(e){}
   AUTO = { handle:null, estado:'off', ultima: AUTO.ultima, error:'' }; toast('Copia automática desactivada. Los archivos de la carpeta no se tocan'); pintarAuto();
 }
 function programarAuto(){
@@ -6773,11 +6897,11 @@ async function copiaAuto(aviso){
   const txt = JSON.stringify({ app:'Control Planning', version: APP_VERSION, guardada: iso, dispositivo: dispositivo(), auto: true, datos: S });
   const escribir = async (dir, nombre) => { const f = await dir.getFileHandle(nombre, { create:true }); const w = await f.createWritable(); await w.write(txt); await w.close(); };
   try {
-    await escribir(AUTO.handle, 'control-planning.json');
+    await escribir(AUTO.handle, `${PREF_ARCH}.json`);
     const dia = await AUTO.handle.getDirectoryHandle('copias-diarias', { create:true });
-    await escribir(dia, `control-planning_${hoy}.json`);
+    await escribir(dia, `${PREF_ARCH}_${hoy}.json`);
     const nombres = [];
-    for await (const [n, h] of dia.entries()) if(h.kind==='file' && /^control-planning_\d{4}-\d{2}-\d{2}\.json$/.test(n)) nombres.push(n);
+    for await (const [n, h] of dia.entries()) if(h.kind==='file' && n.startsWith(PREF_ARCH + '_') && /^_\d{4}-\d{2}-\d{2}\.json$/.test(n.slice(PREF_ARCH.length))) nombres.push(n);
     for(const n of nombres.sort().slice(0, -AUTO_DIAS)) await dia.removeEntry(n).catch(()=>{});
     AUTO.ultima = iso; AUTO.estado = 'ok'; AUTO.error = '';
     try { localStorage.setItem(CLAVE + '-auto-ultima', iso); } catch(e){}
@@ -6799,7 +6923,7 @@ function autoHTML(){
     error:['mal', 'No se ha podido guardar', a.error || 'Vuelve a elegir la carpeta'] }[a.estado];
   return `<div class="auto-caja"><h3>Copia automática en una carpeta</h3>
     <div class="sync-estado"><i class="${est[0]}"></i><span><b>${est[1]}</b><small>${est[2]}</small></span></div>
-    ${a.estado==='ok' ? `<p class="muted auto-que">A los pocos segundos de cada cambio se guarda <b>control-planning.json</b> (siempre el mismo, sobrescrito) y, dentro de <b>copias-diarias</b>, una copia por día; se conservan las de los últimos ${AUTO_DIAS} días.</p>` : ''}
+    ${a.estado==='ok' ? `<p class="muted auto-que">A los pocos segundos de cada cambio se guarda <b>${PREF_ARCH}.json</b> (siempre el mismo, sobrescrito) y, dentro de <b>copias-diarias</b>, una copia por día; se conservan las de los últimos ${AUTO_DIAS} días.</p>` : ''}
     <div class="fila">${a.estado==='off' ? `<button class="btn primario" onclick="elegirCarpeta()">Elegir carpeta</button>`
       : a.estado==='permiso' ? `<button class="btn primario" onclick="permitirAuto()">Permitir de nuevo</button><button class="btn" onclick="elegirCarpeta()">Elegir otra carpeta</button>`
       : a.estado==='error' ? `<button class="btn primario" onclick="elegirCarpeta()">Elegir la carpeta</button>`
@@ -6818,7 +6942,8 @@ function pintarAuto(){
    ========================================================= */
 var SYNC = (()=>{ try { return JSON.parse(localStorage.getItem(CLAVE + '-sync')) || {}; } catch(e){ return {}; } })();
 SYNC.repo = SYNC.repo || 'jomafergacreations/control-planning-datos';
-SYNC.ruta = SYNC.ruta || 'datos.json';
+const RUTA_SYNC = BASE.id==='agp' ? 'datos.json' : `datos-${BASE.codigo.toLowerCase()}.json`;
+SYNC.ruta = SYNC.ruta || RUTA_SYNC;
 let SYNC_ESTADO = { tipo: SYNC.token ? 'va' : 'off', txt: SYNC.token ? 'Conectando…' : 'Sin configurar', el:null };
 const guardarSyncCfg = () => { try { localStorage.setItem(CLAVE + '-sync', JSON.stringify(SYNC)); } catch(e){} };
 /* lo que es de cada dispositivo no viaja */
@@ -6845,7 +6970,7 @@ async function traerNube(){
   return { sha: j.sha, datos: c.datos || c, cuando: c.guardada || c.datos?.modificado, disp: c.dispositivo || '' };
 }
 async function subirNube(){
-  const copia = { app:'control-planning', version: APP_VERSION, guardada: new Date().toISOString(), dispositivo: dispositivo(), datos: datosParaSubir() };
+  const copia = { app:'control-planning', base:{ codigo:BASE.codigo, nombre:BASE.nombre }, version: APP_VERSION, guardada: new Date().toISOString(), dispositivo: dispositivo(), datos: datosParaSubir() };
   const cuerpo = { message: `Datos desde ${dispositivo()} (${fechaCorta(copia.guardada)})`, content: a64(JSON.stringify(copia)) };
   if(SYNC.sha) cuerpo.sha = SYNC.sha;
   const j = await gh('PUT', cuerpo);
@@ -6932,7 +7057,7 @@ function cerrarSync(){ vaciarCapa(); }
 async function conectarSync(){
   const tok = $('#syncTok').value.trim(), repo = $('#syncRepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,'').replace(/\/$/,'');
   if(!tok || !/^[\w.-]+\/[\w.-]+$/.test(repo)){ toast('Pon el repositorio (usuario/nombre) y el token'); return; }
-  SYNC = { repo, ruta: SYNC.ruta || 'datos.json', token: tok }; guardarSyncCfg();
+  SYNC = { repo, ruta: SYNC.ruta || RUTA_SYNC, token: tok }; guardarSyncCfg();
   estadoSync('va', 'Conectando…'); abrirSync();
   try {
     const n = await traerNube();
@@ -6965,7 +7090,7 @@ document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState=
 
 
 /* ---------- modo claro / oscuro (de este dispositivo; no viaja en copias ni sincronización) ---------- */
-const CLAVE_TEMA = CLAVE + '-tema';
+const CLAVE_TEMA = 'control-planning-v10-tema';   // el tema es del dispositivo, no de la base
 const MQ_OSCURO = matchMedia('(prefers-color-scheme: dark)');
 const temaElegido = () => { try { return localStorage.getItem(CLAVE_TEMA) || 'auto'; } catch(e){ return 'auto'; } };
 function aplicarTema(){
@@ -7000,6 +7125,7 @@ if(FALLO_CARGA){ const d = document.createElement('div'); d.className = 'fallo-c
   document.body.prepend(d); }
 if(!FALLO_CARGA) iniciarAuto(); aplicarTema();
 if(CTX.negocio){ UI.fProd = UI.vacProd = [CTX.negocio]; if(CTX.depto) UI.fDep = UI.vacDep = [CTX.depto]; } pintarCtx();
+{ const bt = document.getElementById('baseTxt'); if(bt) bt.textContent = `Menzies ${BASE.codigo}`; document.title = `Control Planning · ${BASE.codigo}`; }
 
 if(/[?&]v=/.test(location.search)) history.replaceState(null, '', location.pathname);
 </script>
