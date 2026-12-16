@@ -945,7 +945,7 @@ main.cal-fija{padding-bottom:0!important;min-height:0!important}
 .fina-n b{display:block;font-size:14px} .fina-n small{color:var(--gris);font-size:12px}
 .fina-d{display:flex;flex-wrap:wrap;gap:4px} .fina-d i{font-style:normal;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--mal-suave);color:var(--mal)}
 .fina-c{font-weight:700;color:var(--mal);white-space:nowrap} .fina-ir{color:var(--primary);font-weight:600;white-space:nowrap}
-@media (max-width:640px){ .fina-p{grid-template-columns:1fr auto} .fina-d{grid-column:1/-1;order:3} .fina-ir{display:none} }
+@media (max-width:640px){ .rcods{grid-template-columns:1fr} .rcod{grid-template-columns:auto minmax(0,1fr)} .rcod select{grid-column:1/-1} .fina-p{grid-template-columns:1fr auto} .fina-d{grid-column:1/-1;order:3} .fina-ir{display:none} }
 .banda.j-ciclo{display:block;background:var(--senal-suave);border-color:transparent;border-left:3px solid var(--primary);font-size:13.5px;line-height:1.45}
 .mcic-h{margin-top:10px;padding-top:10px;border-top:1px solid var(--fino)} .mcic-h>b{display:block;font-size:13px;margin-bottom:6px}
 .mcic-cp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--fino)} .mcic-cp .btn{justify-content:center;gap:6px;font-size:13px} .mcic-cp kbd{font:inherit;font-size:11px;color:var(--gris);border:1px solid var(--border-strong);border-radius:4px;padding:0 4px} .mcic-pv{font-weight:700;font-variant-numeric:tabular-nums}
@@ -981,6 +981,14 @@ html.oscuro .vexc-f{border-color:rgba(236,97,88,.35);border-left-color:var(--dan
   .vres-tabla{max-height:none} .vres-cab .seg{overflow-x:auto;max-width:100%;flex-wrap:nowrap} .vres-cab .seg button{white-space:nowrap}
 }
 /* importar rotación y vacaciones */
+.rot-codm{padding:12px 14px;border-radius:var(--radius);background:var(--surface-2)}
+.rcods{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:6px}
+.rcod{display:grid;grid-template-columns:auto minmax(0,1fr) 200px;gap:10px;align-items:center;padding:6px 8px;border-radius:8px;background:var(--surface);border:1px solid var(--border)}
+.rcod.raro{border-color:var(--aviso);background:var(--aviso-suave)} .rcod.cambia{border-color:var(--primary)}
+.rcod-c{min-width:38px;padding:3px 8px;border-radius:6px;background:var(--surface-2);font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.rcod-c.t{background:var(--ok-suave);color:var(--ok)}
+.rcod-t small{display:block;color:var(--gris);font-size:12px;line-height:1.35} .rcod-t b{color:var(--asfalto);font-size:13px} .rcod.cambia .rcod-t small{color:var(--primary);font-weight:600}
+.rcod select{width:100%;font:inherit;font-size:13px;padding:5px 6px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface);color:inherit}
 .rot-colores{padding:12px 14px;border-radius:var(--radius);background:var(--surface-2)}
 .rcol{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(200px,280px);align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--fino)}
 .rcol>i{width:28px;height:22px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
@@ -1919,7 +1927,7 @@ html.oscuro .btn.primario{background:linear-gradient(135deg,#3F63DB,#6247C9)}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.95.0';
+const APP_VERSION = '10.96.0';
 /* ---------- bases (aeropuertos): cada una con sus propios datos (10.90, petición del usuario) ----------
    El registro está en 'control-planning-v10-bases' ({lista:[{id, codigo, nombre, creada}], activa}).
    AGP sigue con la clave de siempre; las demás guardan en 'control-planning-v10-b-<id>'.
@@ -1939,8 +1947,8 @@ const CLAVE = claveBase(BASE);
 /* nombre de los archivos de copia: los de AGP como siempre; los de otra base llevan su código */
 const PREF_ARCH = BASE.id==='agp' ? 'control-planning' : 'control-planning-' + BASE.codigo;
 const NOVEDADES = {
-  '10.95.0': [
-    { titulo: 'Festivos en la inactividad: lista y días resaltados', donde: 'Inicio › Tareas pendientes', texto: '«Ver quiénes» abre la lista de los fijos discontinuos con festivos en su inactividad, con sus días y cuántos son. Al pinchar en uno se abre su calendario con esos días marcados en rojo, latiendo y con la letra del fallo (F o X) en la esquina. Arriba salen los días a revisar: pulsa uno y el calendario va hasta él.' },
+  '10.96.0': [
+    { titulo: 'Dile a la app qué significa cada código del archivo', donde: 'Importar rotación (y vacaciones)', texto: 'Al revisar un archivo sale «Qué pone el archivo»: cada código con cuántas casillas trae y un desplegable para decir qué es. Si en el archivo pone L donde va R, o V donde va H, elige «Descanso (R)» o «Vacaciones (H)» y se pinta bien. Los códigos que la app no conoce salen en ámbar. También puedes decir que un código es inactividad de un fijo discontinuo. La app lo recuerda para los siguientes archivos.' },
   ],
   '10.93.0': [
     { titulo:'Rotaciones con los meses arriba', donde:'Importar rotación y vacaciones',
@@ -6639,14 +6647,35 @@ function prepararRot(hojas, archivo){
 const SIG_COLOR = [['','No significa nada'],['INA','Inactividad (cese de FD)'],['H','Vacaciones'],['B','Baja'],['R','Descanso'],['F','Festivo'],['X','Festivo de empresa']];
 const sigColor = hex => S.ajustes.coloresRot?.[hex] || '';
 function ponerSigColor(hex, v){ S.ajustes.coloresRot = { ...(S.ajustes.coloresRot||{}) }; if(v) S.ajustes.coloresRot[hex] = v; else delete S.ajustes.coloresRot[hex]; guardar(); pintarRot(); }
-/* los días de la fila con lo que digan los colores: el código escrito manda; el color rellena las casillas vacías */
-const diasFila = f => f.dias.map((c,i)=>{ const sg = f.col?.[i] ? sigColor(f.col[i]) : ''; return sg && sg!=='INA' && (c==='' || c==='?') ? sg : c; });
-const inaFila = f => (f.col||[]).reduce((n,h)=>n + (h && sigColor(h)==='INA' ? 1 : 0), 0);
-/* tramos seguidos de inactividad marcados por color */
-function tramosIna(f, y){ const out = []; let ini = null;
-  (f.col||[]).forEach((h,i)=>{ const si = h && sigColor(h)==='INA';
-    if(si && ini==null) ini = i; if((!si || i===f.col.length-1) && ini!=null){ const fin = si ? i : i-1; out.push({ desde:sumaDias(`${y}-01-01`, ini), hasta:sumaDias(`${y}-01-01`, fin) }); ini = null; } });
+/* qué significa cada código escrito en los archivos (10.96, petición del usuario: «si pone L en lugar de R, dile que esas L son R»):
+   S.ajustes.codRot = {'L':'R', 'V':'H', 'M':'T', …}; 'T' = día de trabajo, 'INA' = inactividad de FD; se recuerda para los siguientes archivos */
+const SIG_COD = [['','Lo que pone (sin cambiar)'],['T','Día de trabajo'],['R','Descanso (R)'],['H','Vacaciones (H)'],['F','Festivo (F)'],['X','Festivo de empresa (X)'],
+  ['AJ','Ajuste de jornada (AJ)'],['PR','Permiso retribuido (PR)'],['PNR','Permiso no retribuido (PNR)'],['B','Baja (B)'],['INA','Inactividad (cese de FD)'],['?','Sin dato (no cuenta)']];
+const sigCod = c => S.ajustes.codRot?.[c] || '';
+function mapCod(c){ const m = sigCod(c); return !m ? c : m==='T' ? '' : m; }
+function ponerSigCod(c, v){ S.ajustes.codRot = { ...(S.ajustes.codRot||{}) }; if(v) S.ajustes.codRot[c] = v; else delete S.ajustes.codRot[c]; guardar(); pintarRot(); }
+/* los días de la fila: primero lo que significa cada código; luego el color rellena las casillas vacías */
+const diasFila = f => f.dias.map((c0,i)=>{ const c1 = mapCod(c0), c = c1==='INA' ? '?' : c1; const sg = f.col?.[i] ? sigColor(f.col[i]) : ''; return sg && sg!=='INA' && (c==='' || c==='?') ? sg : c; });
+const esInaDia = (f, i) => (f.col?.[i] && sigColor(f.col[i])==='INA') || mapCod(f.dias[i])==='INA';
+const inaFila = f => f.dias.reduce((n,_,i)=>n + (esInaDia(f, i) ? 1 : 0), 0);
+/* tramos seguidos de inactividad marcados por color o por código */
+function tramosIna(f, y){ const out = []; let ini = null, n = f.dias.length;
+  for(let i=0; i<n; i++){ const si = esInaDia(f, i);
+    if(si && ini==null) ini = i; if((!si || i===n-1) && ini!=null){ const fin = si ? i : i-1; out.push({ desde:sumaDias(`${y}-01-01`, ini), hasta:sumaDias(`${y}-01-01`, fin) }); ini = null; } }
   return out; }
+/* los códigos del archivo, cada uno con lo que significa y un desplegable para decirlo */
+function codsRotHTML(){
+  const conoce = c => c in COD_NOMBRE || NO_TRABAJO.has(c);
+  const fila = ([c, n]) => { const m = sigCod(c), fin = mapCod(c), trab = fin!=='INA' && !NO_TRABAJO.has(fin), raro = !m && !conoce(c);
+    const que = m ? (SIG_COD.find(x=>x[0]===m)?.[1] || m) : c==='' ? 'Día de trabajo' : COD_NOMBRE[c] ? COD_NOMBRE[c][0].toUpperCase()+COD_NOMBRE[c].slice(1) : 'No la conozco: cuenta como trabajo';
+    return `<div class="rcod${raro?' raro':''}${m?' cambia':''}"><span class="rcod-c ${trab?'t':''}">${c===''?'vacías':esc(c)}</span><span class="rcod-t"><small>${m?'Se lee como: ':''}<b>${esc(que)}</b></small><small>${n} casilla${n===1?'':'s'}</small></span>
+      <select aria-label="Qué significa ${c===''?'una casilla vacía':esc(c)}" onchange="ponerSigCod('${esc(c).replace(/'/g,"\\'")}', this.value)">${SIG_COD.map(([k,t])=>`<option value="${k}" ${m===k?'selected':''}>${k==='' ? (c!=='' && !conoce(c) ? 'Sin decir' : 'Sin cambiar') : t}</option>`).join('')}</select></div>`; };
+  const ls = Object.entries(ROT.codigos).sort((a,b)=>b[1]-a[1]), raros = ls.filter(([c])=>!sigCod(c) && !(c in COD_NOMBRE || NO_TRABAJO.has(c))).length;
+  return `<div class="rot-codm"><p style="margin:0 0 4px;font-size:14px;font-weight:700">Qué pone el archivo <span class="muted" style="font-weight:500">· si un código significa otra cosa (una L que es R, una V que es H…), díselo aquí; la app lo recuerda para los siguientes archivos</span></p>
+    ${raros ? `<p class="aviso-suave" style="margin:4px 0 8px">${raros} código${raros===1?'':'s'} que la app no conoce: ahora cuenta${raros===1?'':'n'} como día de trabajo. Dile qué significa${raros===1?'':'n'}.</p>` : ''}
+    <div class="rcods">${ls.map(fila).join('')}</div>
+    <p class="muted" style="margin:6px 0 0;font-size:12.5px">En verde, los que cuentan como día de trabajo. Con «Inactividad», esos días se apuntan como periodo de cese y la persona como fijo discontinuo.</p></div>`;
+}
 function pintarRot(primera){
   const d0 = $('#capa .dlg'), sc = d0 ? d0.scrollTop : 0, y = ROT.y;
   const opciones = S.trabajadores.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(t=>`<option value="${t.id}">${esc(t.nombre)}</option>`).join('');
@@ -6655,7 +6684,6 @@ function pintarRot(primera){
   const ok = ROT.filas.filter(f=>f.id && f.id!=='nuevo' && ESTADOS[f.como]?.[0]==='ok').length, duda = ROT.filas.filter(f=>f.id && (f.como==='posible' || f.como==='otro')).length,
         no = ROT.filas.filter(f=>!f.id).length, nuevos = ROT.filas.filter(f=>f.id==='nuevo').length, repes = Object.values(usados).filter(n=>n>1).length;
   const ya = ROT.filas.filter(f=>f.id && f.id!=='nuevo' && S.trabajadores.find(t=>t.id===f.id)?.rot?.[y]).length;
-  const cods = Object.entries(ROT.codigos).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`<span class="${NO_TRABAJO.has(c)?'':'t'}">${c===''?'Vacías':esc(c)}${COD_NOMBRE[c]&&c!==''?` (${COD_NOMBRE[c]})`:''}: ${n}</span>`).join('');
   /* vacaciones que tiene ahora frente a las del archivo */
   const antes = f => { const t = f.id && f.id!=='nuevo' ? S.trabajadores.find(x=>x.id===f.id) : null; return t && tieneRot(t, y) ? vacEnRot(t, y) : null; };
   const difDias = f => { const t = f.id && f.id!=='nuevo' ? S.trabajadores.find(x=>x.id===f.id) : null, a = t?.rot?.[y]?.split(','); return a ? diasFila(f).reduce((n,c,i)=>n + (COD_VAC.has(c)!==COD_VAC.has(a[i]||'') ? 1 : 0), 0) : 0; };
@@ -6670,7 +6698,7 @@ function pintarRot(primera){
     <div class="dlg-cab"><h2 id="rTit">Revisa la rotación y las vacaciones de ${y}</h2><button class="cerrar" onclick="cerrarRot()" aria-label="Cerrar">×</button></div>
     <div class="dlg-cuerpo">
       <p class="muted" style="margin:0;font-size:14px">${esc(ROT.archivo)} · ${ROT.filas.length} trabajadores${ROT.completo?' · el año entero':' · <b>no trae el año entero</b>: los días que faltan no cuentan como trabajo'}</p>
-      <div><p style="margin:0 0 6px;font-size:14px;font-weight:700">Códigos del archivo <span class="muted" style="font-weight:600">· en verde, los que cuentan como día de trabajo</span></p><div class="rot-cods">${cods}</div></div>
+      ${codsRotHTML()}
       ${Object.keys(ROT.paleta||{}).length ? `<div class="rot-colores"><p style="margin:0 0 4px;font-size:14px;font-weight:700">Colores de las casillas <span class="muted" style="font-weight:500">· di qué significa cada uno; la app lo recuerda para los siguientes archivos</span></p>
         ${Object.entries(ROT.paleta).sort((a,b)=>b[1].n-a[1].n).map(([hx,p])=>{ const top = Object.entries(p.cods).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([c,n])=>`${c===''?'vacías':esc(c)} ${n}`).join(' · ');
           return `<div class="rcol"><i style="background:${hx}"></i><span class="rcol-t"><b>${p.n} casillas</b><small>${top}</small></span>

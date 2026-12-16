@@ -1,5 +1,5 @@
 {
-  "version": "10.95.0",
+  "version": "10.96.0",
   "fecha": "2026-12-16",
-  "novedades": "Festivos en la inactividad: lista de quiénes y días resaltados en su calendario."
+  "novedades": "Al importar, dile qué significa cada código del archivo (una L que es R, una V que es H…)."
 }
