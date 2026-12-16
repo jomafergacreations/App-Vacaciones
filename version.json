@@ -1,7 +1,7 @@
 {
-  "version": "10.92.1",
-  "fecha": "2026-12-15",
+  "version": "10.93.0",
+  "fecha": "2026-12-16",
   "novedades": [
-    "Las portadas de las bases son fotos reales de un monumento de cada ciudad"
+    "Importa rotaciones con los meses arriba y guarda más de un nº de empleado por persona"
   ]
 }
