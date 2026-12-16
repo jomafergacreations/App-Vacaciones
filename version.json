@@ -1,5 +1,5 @@
 {
-  "version": "10.98.1",
+  "version": "10.99.0",
   "fecha": "2026-12-16",
-  "novedades": "Aprovecha toda la pantalla en monitores grandes."
+  "novedades": "Al importar, la app pregunta qué es cada letra del archivo."
 }
