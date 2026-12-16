@@ -929,6 +929,23 @@ main.cal-fija{padding-bottom:0!important;min-height:0!important}
 @media (max-width:760px){ .cal-portada{display:none} .cal-tarjeta{padding:10px} .cal-res,.cal-barra .btn,.cal-prov span{display:none} .cal-barra{flex-wrap:nowrap}
   .cal-nota{font-size:11.5px;margin-top:4px} .cal-ley{font-size:11.5px;gap:3px 10px;margin:6px 0} .cal-li{width:11px;height:11px}
   .cal-prov{flex:1;min-width:0} .cal-prov select{width:100%} .cal-det-c b{font-size:14px} }
+.vd.fallo{position:relative;z-index:2;outline:3px solid var(--mal);outline-offset:1px;border-radius:6px;animation:falloLatido 1.4s ease-in-out infinite}
+.vd.fallo::after{content:attr(data-cod);position:absolute;top:-9px;right:-9px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--mal);color:#fff;font-size:10.5px;font-weight:700;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--surface)}
+.vd.fallo.salta{animation:falloSalta .5s var(--ease) 2, falloLatido 1.4s ease-in-out .9s infinite}
+@keyframes falloLatido{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb, var(--mal) 55%, transparent)}50%{box-shadow:0 0 0 7px color-mix(in srgb, var(--mal) 0%, transparent)}}
+@keyframes falloSalta{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+@media (prefers-reduced-motion: reduce){ .vd.fallo,.vd.fallo.salta{animation:none} }
+.fallo-banda{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px;padding:10px 14px;border-radius:10px;background:var(--mal-suave);border-left:4px solid var(--mal);font-size:13.5px}
+.fallo-banda .fb-txt{flex:1 1 320px} .fallo-banda b{color:var(--mal)}
+.fb-dias{display:flex;flex-wrap:wrap;gap:6px} .fb-dias button{font:inherit;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid var(--mal);background:var(--surface);color:var(--mal);cursor:pointer}
+.fb-dias button:hover{background:var(--mal);color:#fff}
+.dlg.fina{max-width:720px} .fina-l{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.fina-p{width:100%;display:grid;grid-template-columns:minmax(160px,1.2fr) 2fr auto auto;gap:6px 14px;align-items:center;text-align:left;font:inherit;color:inherit;padding:10px 14px;border:1px solid var(--border);border-left:4px solid var(--mal);border-radius:10px;background:var(--surface);cursor:pointer;transition:background var(--duration),box-shadow var(--duration)}
+.fina-p:hover{background:var(--mal-suave);box-shadow:var(--shadow-lg)}
+.fina-n b{display:block;font-size:14px} .fina-n small{color:var(--gris);font-size:12px}
+.fina-d{display:flex;flex-wrap:wrap;gap:4px} .fina-d i{font-style:normal;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--mal-suave);color:var(--mal)}
+.fina-c{font-weight:700;color:var(--mal);white-space:nowrap} .fina-ir{color:var(--primary);font-weight:600;white-space:nowrap}
+@media (max-width:640px){ .fina-p{grid-template-columns:1fr auto} .fina-d{grid-column:1/-1;order:3} .fina-ir{display:none} }
 .banda.j-ciclo{display:block;background:var(--senal-suave);border-color:transparent;border-left:3px solid var(--primary);font-size:13.5px;line-height:1.45}
 .mcic-h{margin-top:10px;padding-top:10px;border-top:1px solid var(--fino)} .mcic-h>b{display:block;font-size:13px;margin-bottom:6px}
 .mcic-cp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--fino)} .mcic-cp .btn{justify-content:center;gap:6px;font-size:13px} .mcic-cp kbd{font:inherit;font-size:11px;color:var(--gris);border:1px solid var(--border-strong);border-radius:4px;padding:0 4px} .mcic-pv{font-weight:700;font-variant-numeric:tabular-nums}
@@ -1902,7 +1919,7 @@ html.oscuro .btn.primario{background:linear-gradient(135deg,#3F63DB,#6247C9)}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.94.1';
+const APP_VERSION = '10.95.0';
 /* ---------- bases (aeropuertos): cada una con sus propios datos (10.90, petición del usuario) ----------
    El registro está en 'control-planning-v10-bases' ({lista:[{id, codigo, nombre, creada}], activa}).
    AGP sigue con la clave de siempre; las demás guardan en 'control-planning-v10-b-<id>'.
@@ -1922,8 +1939,8 @@ const CLAVE = claveBase(BASE);
 /* nombre de los archivos de copia: los de AGP como siempre; los de otra base llevan su código */
 const PREF_ARCH = BASE.id==='agp' ? 'control-planning' : 'control-planning-' + BASE.codigo;
 const NOVEDADES = {
-  '10.94.1': [
-    { titulo: '«Revisar» ya te lleva a la persona', donde: 'Pendiente', texto: 'Los botones de Pendiente que abren a una persona (por ejemplo «Revisar el primero» en los fijos discontinuos con festivos en su inactividad) no llevaban a ningún sitio. Ahora abren su calendario en Vacaciones › Por trabajador.' },
+  '10.95.0': [
+    { titulo: 'Festivos en la inactividad: lista y días resaltados', donde: 'Inicio › Tareas pendientes', texto: '«Ver quiénes» abre la lista de los fijos discontinuos con festivos en su inactividad, con sus días y cuántos son. Al pinchar en uno se abre su calendario con esos días marcados en rojo, latiendo y con la letra del fallo (F o X) en la esquina. Arriba salen los días a revisar: pulsa uno y el calendario va hasta él.' },
   ],
   '10.93.0': [
     { titulo:'Rotaciones con los meses arriba', donde:'Importar rotación y vacaciones',
@@ -3234,7 +3251,7 @@ function vInicio(){
   if(k0 && conRot.length && !hayCupos(k0)) T.push(['info','Vacaciones', `Cupos de ${S.anio} sin configurar`, aniosCupo(k0).length ? `Cada año lleva sus cupos y ${S.anio} aún no tiene. Puedes copiar los de ${aniosCupo(k0).filter(x=>x<S.anio).pop() || aniosCupo(k0)[0]} y cambiar lo que sea distinto.` : 'Di cuántos pueden estar de vacaciones a la vez para que la app avise.', 'Configurar cupos', 'abrirCupos()']);
   if(sinGrupo.length && k0 && hayCupos(k0)) T.push(['info','Vacaciones', `${sinGrupo.length} sin grupo de rotación`, `No cuentan en el cupo de ningún grupo · ${quien(sinGrupo)}`, 'Ponerles grupo', 'abrirCupos()']);
   if(inc.length) T.push(['aviso','Personal', `${inc.length} ficha${inc.length===1?'':'s'} sin jornada completa`, quien(inc), inc.length===1 ? 'Abrir la ficha' : 'Ver cuáles', 'abrirIncompletas()']);
-  if(fdFest.length) T.push(['aviso','Vacaciones', `${fdFest.length} fijo${fdFest.length===1?'':'s'} discontinuo${fdFest.length===1?'':'s'} con festivos en su inactividad`, `En la inactividad no se generan festivos: revisa su rotación. ${quien(fdFest)}.`, fdFest.length===1 ? 'Revisar' : 'Revisar el primero', `irTrab('${fdFest[0].id}')`]);
+  if(fdFest.length) T.push(['aviso','Vacaciones', `${fdFest.length} fijo${fdFest.length===1?'':'s'} discontinuo${fdFest.length===1?'':'s'} con festivos en su inactividad`, `En la inactividad no se generan festivos: revisa su rotación. ${quien(fdFest)}.`, fdFest.length===1 ? 'Revisar' : 'Ver quiénes', fdFest.length===1 ? `revisarFestIna('${fdFest[0].id}')` : 'abrirFestIna()']);
   if(fdCorto.length) T.push(['aviso','Personal', `${fdCorto.length} fijo${fdCorto.length===1?'':'s'} discontinuo${fdCorto.length===1?'':'s'} con menos de ${MIN_INACTIVO} días de inactividad`, quien(fdCorto), 'Ver quiénes', "UI.perTab='plan';UI.filtro=['discontinuo'];ir('personal','plan')"]);
   if(abiertas.length) T.push(['info','Personal', `${abiertas.length} baja${abiertas.length===1?'':'s'} sin fecha de alta`, `Siguen contando hasta hoy · ${quien(abiertas)}`, 'Ver bajas', "ir('personal','bajas')"]);
   if(juntos.length) T.push(['info','Personal', `${juntos.length} con el nombre y los apellidos juntos`, 'Sepáralos para que se ordenen y se encuentren bien.', 'Separarlos', 'abrirSeparar()']);
@@ -4329,7 +4346,7 @@ function ajustesHTML(ts, y){
   const filas = con.map(({t, a})=>{
     const [cl] = est[a.est];
     const pill = a.est==='ok' ? `<span class="aj-p ok">Puestos</span>` : `<span class="aj-p ${cl}">${a.est==='falta' ? `Faltan ${nh(Math.round(-a.dif*10)/10)}` : `${nh(Math.round(a.dif*10)/10)} de más`}</span>`;
-    return `<tr onclick="ir('vacaciones','trab');irTrab('${t.id}')" title="Abrir su calendario para poner los AJ">
+    return `<tr onclick="irTrab('${t.id}')" title="Abrir su calendario para poner los AJ">
       <th>${esc(t.nombre)}${t.reducido?' <span class="chip reducida">Reducida</span>':''}${a.propia?'<div class="sub">Rotación propia: horas de su ciclo</div>':''}${a.vacPend?`<div class="sub">≈ le faltan ${a.vacPend} días de vacaciones por poner: ya están descontados</div>`:''}${a.sinDato?`<div class="sub">${a.sinDato} días sin dato en la rotación</div>`:''}</th>
       <td class="num m-oc">${a.propia?'≈ ':''}${nh(Math.round(a.hd*100)/100)} h</td><td class="num m-oc">${a.vacPend?'≈ ':''}${a.dias}</td><td class="num m-oc">${nh(Math.round(a.horas))} h</td><td class="num m-oc">${nh(Math.round(a.comp))} h</td>
       <td class="num m-oc">${a.sobra>0 ? nh(Math.round(a.sobra*10)/10)+' h' : '—'}</td><td class="num aj-toca"><b>${nh(Math.round(a.tocan*10)/10)}</b><div class="sub">${ajTxt(a)}</div></td><td class="num">${a.aj}</td><td>${pill}</td></tr>`;
@@ -5369,6 +5386,28 @@ function festInactivos(t, ini, fin){
     for(let d=a; d<=b; d=sumaDias(d,1)){ const c = codigoDia(t, d); if(c==='F' || c==='X') out.push(d); } });
   return [...new Set(out)].sort();
 }
+/* 10.95 (petición del usuario): lista de los FD con festivos en su inactividad y, al elegir uno, su calendario con esos días resaltados */
+function festInaLista(y=S.anio){
+  return S.trabajadores.filter(enCtx).map(t=>({ t, dias: festInactivos(t, `${y}-01-01`, `${y}-12-31`) })).filter(x=>x.dias.length)
+    .sort((a,b)=>a.t.nombre.localeCompare(b.t.nombre, 'es'));
+}
+function abrirFestIna(y=S.anio){
+  const l = festInaLista(y);
+  $('#capa').innerHTML = `<div class="fondo" onclick="if(event.target===this)vaciarCapa()"><div class="dlg fina" role="dialog" aria-modal="true" aria-label="Festivos en la inactividad">
+    <div class="dlg-cab"><div><h2>Festivos en la inactividad · ${y}</h2><span class="muted">${l.length} fijo${l.length===1?'':'s'} discontinuo${l.length===1?'':'s'}. En la inactividad no se generan festivos: esos días hay que revisarlos en su rotación.</span></div><button class="cerrar" onclick="vaciarCapa()" aria-label="Cerrar">×</button></div>
+    <div class="dlg-cuerpo">${l.length ? `<ul class="fina-l">${l.map(({t, dias})=>`<li><button type="button" class="fina-p" onclick="vaciarCapa();revisarFestIna('${t.id}')">
+        <span class="fina-n"><b>${esc(t.nombre)}</b><small>${esc(orgTxt(t))}${t.grupo?` · ${esc(t.grupo)}`:''}</small></span>
+        <span class="fina-d">${dias.slice(0,6).map(d=>`<i>${fCorto(d)} · ${esc(codigoDia(t, d))}</i>`).join('')}${dias.length>6?`<i>y ${dias.length-6} más</i>`:''}</span>
+        <span class="fina-c">${dias.length} día${dias.length===1?'':'s'}</span><span class="fina-ir">Ver ›</span></button></li>`).join('')}</ul>`
+      : '<p class="muted" style="margin:0">Ninguno: todo en orden.</p>'}</div></div></div>`;
+}
+function revisarFestIna(id, y=S.anio){
+  const t = S.trabajadores.find(x=>x.id===id); if(!t) return;
+  UI.marca = { id, y, dias: festInactivos(t, `${y}-01-01`, `${y}-12-31`) };
+  irTrab(id);
+  setTimeout(()=>document.querySelector('.vd.fallo')?.scrollIntoView({ block:'center', behavior:'smooth' }), 450);
+}
+function irFallo(d){ const el = document.querySelector(`.vd.fallo[data-d="${d}"]`); if(!el) return; el.scrollIntoView({ block:'center', behavior:'smooth' }); el.classList.remove('salta'); void el.offsetWidth; el.classList.add('salta'); }
 function rsmsClave(t, d, cfg){
   let k;
   if(enCese(t, d)){
@@ -5502,7 +5541,7 @@ function vRsms(){
       <td><span class="nombre">${esc(t.nombre)}</span><span class="sub">${negocioChip(t) || '<span class="muted">sin producto</span>'}${t.grupo?` · ${esc(t.grupo)}`:''}${p.propia ? ' · <b class="rs-prop">rotación propia</b>' : ''}</span></td>
       <td class="rs-num"><input data-id="${t.id}" value="${esc(p.num)}" inputmode="numeric" placeholder="Escríbelo" aria-label="Nº de empleado de ${esc(t.nombre)}" onchange="rsmsPonerNum('${t.id}',this.value)"></td>
       <td class="n">${p.cuenta.H||''}</td><td class="n">${p.cuenta.R||''}</td><td class="n">${p.cuenta.F||''}</td><td class="n">${p.cuenta.INA||''}</td><td class="n">${p.cuenta.TUR||''}</td><td class="n">${otros||''}</td><td class="n"><b>${p.dias.length||''}</b></td>
-      <td><span class="rs-est ${c}">${txt}</span>${p.est==='nada' && p.motivo ? `<span class="rs-por">${esc(p.motivo)}</span>` : ''}${p.propia && p.dias.length && p.sinHora ? `<span class="rs-fi rs-sh" title="Días de su rotación propia sin horario o sin marcar: no se suben. Complétalos en su ficha.">${p.sinHora} día${p.sinHora===1?'':'s'} sin horario</span>` : ''}${p.festIna.length ? `<button type="button" class="rs-fi" title="En la inactividad no hay festivos. Se suben como Furlough: ${esc(p.festIna.map(fCorto).join(', '))}" onclick="irTrab('${t.id}')">${p.festIna.length} festivo${p.festIna.length===1?'':'s'} en su inactividad</button>` : ''}</td></tr>`; };
+      <td><span class="rs-est ${c}">${txt}</span>${p.est==='nada' && p.motivo ? `<span class="rs-por">${esc(p.motivo)}</span>` : ''}${p.propia && p.dias.length && p.sinHora ? `<span class="rs-fi rs-sh" title="Días de su rotación propia sin horario o sin marcar: no se suben. Complétalos en su ficha.">${p.sinHora} día${p.sinHora===1?'':'s'} sin horario</span>` : ''}${p.festIna.length ? `<button type="button" class="rs-fi" title="En la inactividad no hay festivos. Se suben como Furlough: ${esc(p.festIna.map(fCorto).join(', '))}" onclick="revisarFestIna('${t.id}')">${p.festIna.length} festivo${p.festIna.length===1?'':'s'} en su inactividad</button>` : ''}</td></tr>`; };
   const ord = { sinNum:0, repe:1, ok:2, nada:3, sinRot:4 };
   const lista = ps.slice().sort((a,b)=>ord[a.est]-ord[b.est] || a.t.nombre.localeCompare(b.t.nombre,'es'));
   const avisoNum = sinNum.length || repe.length ? `<div class="rs-alerta"><b>${sinNum.length ? `${sinNum.length} sin nº de empleado` : ''}${sinNum.length && repe.length ? ' y ' : ''}${repe.length ? `${repe.length} con el nº repetido` : ''}</b>
@@ -5510,7 +5549,7 @@ function vRsms(){
   const conFI = ps.filter(p=>p.festIna.length);
   const avisoFI = conFI.length ? `<div class="rs-alerta rs-aviso"><b>${conFI.length} fijo${conFI.length===1?'':'s'} discontinuo${conFI.length===1?'':'s'} con festivos en su inactividad</b>
       <span>En la inactividad no se generan festivos: es un error de la rotación. Esos días se suben como Furlough, pero revísalos:</span>
-      <ul>${conFI.map(p=>`<li><button type="button" class="enlace" onclick="irTrab('${p.t.id}')">${esc(p.t.nombre)}</button>: ${p.festIna.map(fCorto).join(', ')}</li>`).join('')}</ul></div>` : '';
+      <ul>${conFI.map(p=>`<li><button type="button" class="enlace" onclick="revisarFestIna('${p.t.id}')">${esc(p.t.nombre)}</button>: ${p.festIna.map(fCorto).join(', ')}</li>`).join('')}</ul></div>` : '';
   const res3 = [`${ps.length} persona${ps.length===1?'':'s'}`, `${van.length} se suben`, sinNum.length ? `<b class="rs-sm">${sinNum.length} sin nº de empleado</b>` : '', repe.length ? `<b class="rs-sm">${repe.length} con el nº repetido</b>` : '', conFI.length ? `<b class="rs-sa">${conFI.length} con festivos en su inactividad</b>` : ''].filter(Boolean).join(' · ');
   const paso3 = rsCaja('p3', 3, `Personas de ${esc(dep)}`, res3, `
     ${ps.length ? `<div class="rs-todos"><button type="button" class="enlace" onclick="rsmsTodos(true)">Marcar todos</button><button type="button" class="enlace" onclick="rsmsTodos(false)">Ninguno</button></div>` : ''}
@@ -5988,6 +6027,11 @@ function vacTrabajador(lista, t, y, filtros='', campo='vacTrab'){
   const i = lista.indexOf(t), hoy = hoyIso();
   const n = cuentasDe(t, y), h = (n.H||0)+(n.V||0)+(n.VAC||0), r = rangoDe(t, y);
   const vacs = periodosVac(t, y), inas = t.contrato==='discontinuo' ? tramosDe(t, y, ['INA']) : [], cuposT = hayCupos(orgClave(t), y);
+  /* días que hay que revisar (10.95): solo si se llegó desde «Revisar» para esta persona y año */
+  const marcaT = UI.marca && UI.marca.id===t.id && UI.marca.y===y ? new Set(UI.marca.dias) : null;
+  const bandaFallo = marcaT && marcaT.size ? `<div class="fallo-banda" role="alert"><div class="fb-txt"><b>${marcaT.size} día${marcaT.size===1?'':'s'} a revisar:</b> festivo${marcaT.size===1?'':'s'} dentro de su inactividad. En la inactividad no hay festivos: cámbialo${marcaT.size===1?'':'s'} en su rotación.</div>
+    <div class="fb-dias">${[...marcaT].map(d=>`<button type="button" onclick="irFallo('${d}')">${fCorto(d)}</button>`).join('')}</div>
+    <button type="button" class="btn" onclick="UI.marca=null;pintar()">Quitar resaltado</button></div>` : '';
   const dato = (k, v, sub, extra='') => `<div class="vdato ${extra}"><small>${k}</small><b>${v}</b>${sub?`<span>${sub}</span>`:''}</div>`;
   const mes = m => { const p = `${y}-${String(m+1).padStart(2,'0')}-01`, ult = sumaDias(m===11?`${y+1}-01-01`:`${y}-${String(m+2).padStart(2,'0')}-01`, -1);
     const ds = diasDelAnio(y).filter(d=>d>=p && d<=ult), hm = ds.filter(d=>COD_VAC.has(diaDe(t, d)||'')).length;
@@ -5996,7 +6040,8 @@ function vacTrabajador(lista, t, y, filtros='', campo='vacTrab'){
       ${ds.map(d=>{ const c = diaDe(t, d), e = c==null ? DIA_EST['?'] : estDia(c);
         const mv = movidoA(t, d), mc = c && (COD_VAC.has(c) || c==='T') && cuposT ? motivosCupo(t, d) : [], ll = mc.length;
         const sem = cuposT && c==='T' && !enCese(t, d) ? (ll ? ' cupo-no' : ' cupo-si') : '';
-        return `<span class="vd ${clsVac(t, d, c, e)}${e.txt?'':' sin'}${diaSem(d)>=5?' fin':''}${d===hoy?' hoy':''}${mv?' mov':''}${ll && c!=='T'?' lleno':''}${sem}" data-t="${t.id}" data-d="${d}" title="${fCorto(d)}: ${e.nombre}${t.ciclo && c==='T' && horarioCiclo(t, d) ? ' · '+horarioCiclo(t, d) : ''}${mv?` (desprogramado del ${fCorto(mv.de)})`:''}${notaVac(t, d, c)}${ll?` · ${COD_VAC.has(c)?'incumple el cupo':'no cabe en el cupo'}: ${mc.join('; ')}`:''}"><i>${Number(d.slice(8))}</i>${e.txt}</span>`; }).join('')}</div></div>`; };
+        const fallo = marcaT && marcaT.has(d);
+        return `<span class="vd ${clsVac(t, d, c, e)}${e.txt?'':' sin'}${diaSem(d)>=5?' fin':''}${d===hoy?' hoy':''}${mv?' mov':''}${ll && c!=='T'?' lleno':''}${sem}${fallo?' fallo':''}" data-t="${t.id}" data-d="${d}"${fallo?` data-cod="${esc(codigoDia(t, d))}"`:''} title="${fallo?`A REVISAR: ${codigoDia(t, d)==='X'?'festivo de empresa':'festivo'} dentro de su inactividad · `:''}${fCorto(d)}: ${e.nombre}${t.ciclo && c==='T' && horarioCiclo(t, d) ? ' · '+horarioCiclo(t, d) : ''}${mv?` (desprogramado del ${fCorto(mv.de)})`:''}${notaVac(t, d, c)}${ll?` · ${COD_VAC.has(c)?'incumple el cupo':'no cabe en el cupo'}: ${mc.join('; ')}`:''}"><i>${Number(d.slice(8))}</i>${e.txt}</span>`; }).join('')}</div></div>`; };
   return `<div class="vtrab"><aside class="vlado">${filtros}
     <div class="vbarra vcab">
       <div class="vsel"><button class="btn" onclick="UI.${campo}='${lista[(i-1+lista.length)%lista.length].id}';pintar()" aria-label="Anterior" title="Anterior">‹</button>
@@ -6042,7 +6087,7 @@ function vacTrabajador(lista, t, y, filtros='', campo='vacTrab'){
       ${n.B ? dato('Baja', `${n.B} días`, '') : ''}
     </div></details>
     ${tieneRot(t, y) ? '' : `<p class="aviso-suave" style="margin:0 0 12px">No tiene rotación de ${y}${t.contrato==='discontinuo'?': solo se ve su inactividad':''}. Impórtala con «Importar rotaciones» para ver sus días y sus vacaciones.</p>`}
-    </aside><div class="vder"><div class="vmeses">${MESES_L.map((_,m)=>mes(m)).join('')}</div>
+    </aside><div class="vder">${bandaFallo}<div class="vmeses">${MESES_L.map((_,m)=>mes(m)).join('')}</div>
     <p class="muted nota">Los días libres están sujetos a modificaciones por necesidades de la operativa.</p></div></div>`;
 }
 
