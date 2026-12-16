@@ -1,7 +1,7 @@
 {
-  "version": "10.93.0",
+  "version": "10.94.0",
   "fecha": "2026-12-16",
   "novedades": [
-    "Importa rotaciones con los meses arriba y guarda más de un nº de empleado por persona"
+    "Una persona puede estar en varios departamentos, cada uno con su nº de empleado, su rotación y sus vacaciones"
   ]
 }

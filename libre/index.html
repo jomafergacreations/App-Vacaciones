@@ -1571,6 +1571,16 @@ header.shell{background:linear-gradient(180deg,#14233F 0%,#192C52 60%,#1D2F5A 10
 .tp{transition:transform .2s var(--ease)} .tp:hover{transform:translateX(3px)}
 @media (max-width:640px){ .hero-base{height:96px;border-radius:14px;margin-bottom:14px} .hero-base.grande{height:130px} .hero-txt b{font-size:30px!important} .hero-txt{left:16px} .hero-cambiar{display:none} .portada{padding:14px 16px;border-radius:14px} .bases-cab h2{font-size:23px} }
 
+.deps .dep-f{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 0;border-top:1px solid var(--fino)}
+.deps .dep-f:first-of-type{border-top:0}
+.deps .dep-org{font-weight:650;min-width:190px}
+.deps .dep-n{display:flex;flex-direction:row;align-items:center;gap:6px;margin:0;font-weight:600}
+.deps .dep-n input{width:130px}
+.deps .dep-x{color:var(--mal)}
+.deps .dep-sin .dep-org{color:var(--aviso)}
+.deps .dep-nuevo select{width:auto;min-width:150px}
+.deps > .btn{margin-top:8px}
+.tb-en{color:var(--primary);font-weight:600}
 /* ---------- movimiento ---------- */
 @keyframes subir{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes subirc{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
@@ -1890,7 +1900,7 @@ html.oscuro .btn.primario{background:linear-gradient(135deg,#3F63DB,#6247C9)}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.93.0';
+const APP_VERSION = '10.94.0';
 /* ---------- bases (aeropuertos): cada una con sus propios datos (10.90, petición del usuario) ----------
    El registro está en 'planning-libre-v10-bases' ({lista:[{id, codigo, nombre, creada}], activa}).
    AGP sigue con la clave de siempre; las demás guardan en 'planning-libre-v10-b-<id>'.
@@ -1910,6 +1920,12 @@ const CLAVE = claveBase(BASE);
 /* nombre de los archivos de copia: los de AGP como siempre; los de otra base llevan su código */
 const PREF_ARCH = BASE.id==='agp' ? 'control-planning' : 'control-planning-' + BASE.codigo;
 const NOVEDADES = {
+  '10.94.0': [
+    { titulo:'Una persona en varios departamentos', donde:'Ficha del trabajador › Otros departamentos',
+      texto:'Si alguien trabaja en más de un departamento, en su ficha pulsa «Añadir otro departamento» y pon el producto, el departamento y su nº de empleado allí. En cada departamento tiene su propio nº, su rotación y sus vacaciones: al elegir un departamento sale con los de ese, y al cambiar de departamento, con los del nuevo. El nombre y las bajas son los mismos en todos. En la plantilla verás «También en …».' },
+    { titulo:'Al importar la rotación de otro departamento', donde:'Importar rotación y vacaciones',
+      texto:'Si en el archivo sale alguien que ya tienes en otro departamento, la app ya no le pisa la rotación de allí: le añade este departamento con el nº del archivo, su rotación y sus vacaciones.' },
+  ],
   '10.93.0': [
     { titulo:'Rotaciones con los meses arriba', donde:'Importar rotación y vacaciones',
       texto:'Ahora se leen también los Excel que no traen una fila de fechas sino los meses arriba (ENERO, FEBRERO…), la letra del día de la semana y los números del 1 al 31, como los de Sevilla. El año lo saca solo de los días de la semana.' },
@@ -2526,7 +2542,7 @@ function separarNombre(s){
   return { ape:w.slice(0,k).join(' '), nom:w.slice(k).join(' ') };
 }
 const numPos = v => { const n = typeof v==='number' ? v : num(v); return n!=null && n>=0 ? n : null; };
-const nuevoTrabajador = (o={}) => ({ id:null, ciclo:null, nombre:'', nom:'', ape:'', num:'', nums:[], vac:null, meses:null, rot:{}, desprog:{}, grupo:'', negocio:'', depto:'', contrato:'completo', garantizada:true, modo:'semana', valor:null, actividad:[], cese:[], reducido:false, red:{modo:'semana', valor:null}, concretado:false, horario:{turno:'', desde:'', hasta:''}, bajas:[], horas:{}, ...o });
+const nuevoTrabajador = (o={}) => ({ id:null, ciclo:null, nombre:'', nom:'', ape:'', num:'', nums:[], persona:'', vac:null, meses:null, rot:{}, desprog:{}, grupo:'', negocio:'', depto:'', contrato:'completo', garantizada:true, modo:'semana', valor:null, actividad:[], cese:[], reducido:false, red:{modo:'semana', valor:null}, concretado:false, horario:{turno:'', desde:'', hasta:''}, bajas:[], horas:{}, ...o });
 function normalizar(d){
   const b = estadoInicial();
   d = Object.assign(b, d || {});
@@ -2539,7 +2555,7 @@ function normalizar(d){
     nom: t.nom, ape: t.ape, garantizada: t.garantizada !== false,
     negocio: NEGOCIOS[t.negocio] ? t.negocio : '', depto: normDepto(t.depto),
     cese: Array.isArray(t.cese) && t.cese.length ? t.cese : inactividadDe(t.actividad),
-    nums: normNums(t.nums, t.num), vac: numPos(t.vac), meses: numPos(t.meses), grupo: String(t.grupo||'').trim(), rol: t.rol==='sup' ? 'sup' : '', ciclo: normCiclo(t.ciclo),
+    nums: normNums(t.nums, t.num), persona: String(t.persona || ''), vac: numPos(t.vac), meses: numPos(t.meses), grupo: String(t.grupo||'').trim(), rol: t.rol==='sup' ? 'sup' : '', ciclo: normCiclo(t.ciclo),
     ajq: Object.fromEntries(Object.entries(t.ajq && typeof t.ajq==='object' ? t.ajq : {}).filter(([d,v])=>/^\d{4}-\d{2}-\d{2}$/.test(d) && (v==='tr' || v==='em'))),
     desprog: Object.fromEntries(Object.entries(t.desprog && typeof t.desprog==='object' ? t.desprog : {}).filter(([y,v])=>/^\d{4}$/.test(y) && Array.isArray(v)).map(([y,v])=>[y, v.filter(m=>m && m.de && m.a)])),
     rot: Object.fromEntries(Object.entries(t.rot && typeof t.rot==='object' ? t.rot : {}).filter(([y,v])=>/^\d{4}$/.test(y) && typeof v==='string')),
@@ -3315,7 +3331,7 @@ function vPersonal(){
   const grupoTd = t => `${t.grupo ? esc(t.grupo) : '<span class="muted">Sin grupo</span>'}${esSup(t)?' <span class="sup-p">Sup.</span>':''}`;
   const filas = ts.map(t=>{ const c = CONTRATOS[t.contrato];
     return `<tr onclick="abrirFicha('${t.id}')">
-      <td><div class="pl-quien"><span class="pl-av" style="--cc:${c.color}">${esc(ini(t).toUpperCase())}</span><span><span class="nombre">${esc(t.nombre)}</span>${t.num||varias?`<span class="sub">${t.num?`Nº ${esc(numsDe(t).join(' · '))}`:''}${varias?`${t.num?' · ':''}${negocioChip(t)}${t.depto?` ${esc(t.depto)}`:''}`:''}</span>`:''}</span></div></td>
+      <td><div class="pl-quien"><span class="pl-av" style="--cc:${c.color}">${esc(ini(t).toUpperCase())}</span><span><span class="nombre">${esc(t.nombre)}</span>${t.num||varias?`<span class="sub">${t.num?`Nº ${esc(numsDe(t).join(' · '))}`:''}${varias?`${t.num?' · ':''}${negocioChip(t)}${t.depto?` ${esc(t.depto)}`:''}`:''}${vinculados(t).length?` · <span class="tb-en">También en ${esc(vinculados(t).map(orgCorto).join(', '))}</span>`:''}</span>`:''}</span></div></td>
       <td><span class="chip ${t.contrato}">${c.nombre}</span>${sinGarantia(t)?' <span class="chip singar">Sin garantía</span>':''}${t.reducido?' <span class="chip reducida">Reducida</span>':''}${t.ciclo?' <span class="chip concretada">Rotación propia</span>':''}</td>
       <td>${avisos(t) || `${jorTxt(t)}${t.reducido&&semanaDe(t)!=null?`<div class="sub">de ${nh(semanaDe(t))} h</div>`:''}${t.contrato==='discontinuo'?`<div class="sub">${ceseTxt(t)}</div>${avisoFD(t)}`:''}`}</td>
       <td>${grupoTd(t)}</td>
@@ -3516,8 +3532,8 @@ function pintarFicha(primera){
     <div class="dlg-cuerpo ficha-cuerpo"><div class="col">
       <div class="fila"><label style="flex:2 1 170px">Nombre<input id="fNombre" value="${esc(e.nom)}" oninput="UI.edit.nom=this.value" autocomplete="off"></label>
         <label style="flex:3 1 240px">Apellidos<input id="fApe" value="${esc(e.ape)}" oninput="UI.edit.ape=this.value" autocomplete="off"></label>
-        <label style="flex:1 1 120px">Nº de empleado<input value="${esc(e.num)}" oninput="UI.edit.num=this.value" autocomplete="off"></label></div>
-      <label>Otros nº de empleado <small class="muted">(si está en otro departamento con otro nº; por ejemplo «TCO 30134861»)</small><input id="fNums" value="${esc(numsTxt(e))}" oninput="UI.edit.nums=numsCelda(this.value)" autocomplete="off" placeholder="Ninguno"></label>
+        <label style="flex:1 1 120px">Nº de empleado${e.id && vinculados(e).length ? ` <small class="muted">en ${esc(orgCorto(e))}</small>` : ''}<input value="${esc(e.num)}" oninput="UI.edit.num=this.value" autocomplete="off"></label></div>
+
       ${e._junto ? `<p class="aviso-suave">Venía junto como «${esc(e._junto)}» y lo he separado yo. Revisa que el nombre y los apellidos estén bien antes de guardar.</p>` : ''}
       <div class="bloque"><h3>Producto y departamento</h3>
         <div class="fila" style="align-items:center;gap:14px 22px">
@@ -3525,6 +3541,7 @@ function pintarFicha(primera){
           ${deptoBtns(e.depto, 'UI.edit.depto', 'pintarFicha')}
           <label style="flex:0 1 170px">Grupo de rotación<input value="${esc(e.grupo||'')}" placeholder="Por ejemplo, Grupo 1" oninput="UI.edit.grupo=this.value" autocomplete="off"></label>
           <div><span class="flab" style="display:block;margin-bottom:6px">Puesto</span><div class="seg" role="group" aria-label="Puesto"><button type="button" class="${e.rol==='sup'?'':'on'}" onclick="UI.edit.rol='';pintarFicha()">Agente</button><button type="button" class="${e.rol==='sup'?'on':''}" onclick="UI.edit.rol='sup';pintarFicha()">Supervisor</button></div></div></div></div>
+      ${depsFichaHTML(e)}
       <div class="bloque"><h3>Contrato</h3><div class="contratos">${Object.keys(CONTRATOS).map(contratoBtn).join('')}</div></div>
       ${e.contrato==='parcial' ? `<div class="bloque"><h3>¿Tiene jornada garantizada?</h3>${siNo('garantizada', '')}</div>` : ''}
       ${conBanda(e) ? `<div class="bloque"><h3>Jornada</h3><div class="banda-j">Entre <b id="bjMin">${nh(bandaBase(e).min)} h</b> y <b id="bjMax">${nh(bandaBase(e).max)} h</b> al año
@@ -3662,8 +3679,17 @@ function guardarFicha(){
   if(!e.ape){ toast('Escribe los apellidos'); $('#fApe')?.focus(); return; }
   e.nombre = nombreCompleto(e); delete e._junto;
   e.num = String(e.num ?? '').trim(); e.nums = normNums(e.nums, e.num);
-  { const otro = S.trabajadores.find(t=>t.id!==e.id && numsDe(e).some(n=>numsDe(t).includes(n)));
-    if(otro){ toast(`El nº ${numsDe(e).find(n=>numsDe(otro).includes(n))} ya lo tiene ${otro.nombre}`); $('#fNums')?.focus(); return; } }
+  const vnum = Object.fromEntries(Object.entries(e._vnum || {}).map(([k, v])=>[k, String(v ?? '').trim()]));
+  const nuevos = (e._nuevos || []).map(x=>({ negocio: x.negocio || '', depto: x.depto || '', num: String(x.num ?? '').trim() })).filter(x=>x.depto || x.num);
+  { /* los nº de todas sus fichas, y que no los tenga nadie más */
+    const vs = e.id ? vinculados(e) : [], ids = new Set([e.id, ...vs.map(v=>v.id)]);
+    if(nuevos.some(x=>!x.depto)){ toast('Elige el departamento del nº que has añadido'); return; }
+    const orgs = [`${e.negocio}|${e.depto}`, ...vs.map(v=>`${v.negocio}|${v.depto}`)];
+    for(const x of nuevos){ const k = `${x.negocio}|${x.depto}`; if(orgs.includes(k)){ toast(`Ya tiene ficha en ${[NEGOCIOS[x.negocio]?.nombre, x.depto].filter(Boolean).join(' · ')}`); return; } orgs.push(k); }
+    const mios = [...numsDe(e), ...vs.map(v=>vnum[v.id] ?? String(v.num ?? '').trim()), ...nuevos.map(x=>x.num)].filter(Boolean);
+    const rep = mios.find((n, i)=>mios.indexOf(n)!==i); if(rep){ toast(`El nº ${rep} está puesto dos veces`); return; }
+    const otro = S.trabajadores.find(t=>!ids.has(t.id) && numsDe(t).some(n=>mios.includes(n)));
+    if(otro){ toast(`El nº ${mios.find(n=>numsDe(otro).includes(n))} ya lo tiene ${otro.nombre}`); return; } }
   const p = pctDe(e);
   if(e.contrato!=='completo' && p!=null && (p<=0 || p>100)){ toast('La jornada tiene que estar entre 0 y un tiempo completo'); return; }
   if(e.concretado && !e.horario.turno){ toast('Elige su turno, o marca «No» en horario concretado'); return; }
@@ -3695,8 +3721,14 @@ function guardarFicha(){
   e.ciclo = normCiclo(e.ciclo);
   if(!e.reducido) e.red = {modo:'semana', valor:null};
   else if(e.red.modo==='pct') e.red.valor = Math.round(pctDeSuJornada(e)*100)/100; else e.red.valor = Math.round(semanaEf(e)*100)/100;
+  delete e._vnum; delete e._nuevos;
+  if(nuevos.length && !e.persona) e.persona = uid();
   if(e.id){ const i = S.trabajadores.findIndex(x=>x.id===e.id); S.trabajadores[i] = e; toast('Cambios guardados'); }
   else { e.id = uid(); S.trabajadores.push(e); toast('Trabajador añadido'); }
+  vinculados(e).forEach(v=>{ if(vnum[v.id]!=null) v.num = vnum[v.id]; });
+  nuevos.forEach(x=>S.trabajadores.push(fichaOtroDep(e, x)));
+  copiarAVinculados(e);
+  if(nuevos.length) toast(`Añadido${nuevos.length===1?'':'s'} ${nuevos.map(x=>x.depto).join(' y ')}: importa su rotación de ese departamento o ponla en su calendario`);
   guardar(); cerrarFicha(); pintar();
 }
 /* en qué semana del ciclo cae el 1 de enero del año que se mira: de ahí sale dónde empieza el ciclo */
@@ -3908,6 +3940,55 @@ function leerPegadoPlantilla(){
 }
 /* «APELLIDOS NOMBRE 30087473» (o el nº delante): separa el nombre del nº de empleado; null si no lo trae */
 
+
+/* ---------- una persona en varios departamentos (10.94, petición del usuario) ----------
+   Cada departamento en el que está una persona es una ficha propia (con su nº de empleado, su rotación,
+   sus vacaciones, su grupo…), y las fichas de la misma persona comparten `persona`. Así, al mirar un
+   departamento sale con el nº, la rotación y las vacaciones de ese departamento, y todo lo demás
+   (cupos, RSMS, puntos) sigue funcionando por departamento. El nombre y las bajas son de la persona:
+   se copian a sus otras fichas al guardar. */
+/* la ficha de la persona en otro departamento: mismo nombre, contrato y jornada; rotación y vacaciones, vacías */
+function fichaOtroDep(base, x){
+  if(!base.persona) base.persona = uid();
+  const j = JSON.parse(JSON.stringify(base));
+  return Object.assign(nuevoTrabajador(), { id: uid(), persona: base.persona, nom: base.nom, ape: base.ape, nombre: base.nombre, num: x.num || '',
+    negocio: x.negocio || '', depto: x.depto || '', contrato: j.contrato, modo: j.modo, valor: j.valor, garantizada: j.garantizada, meses: j.meses, vac: j.vac,
+    cese: j.cese || [], bajas: j.bajas || [], reducido: j.reducido, red: j.red });
+}
+function vinculados(t){ return t && t.persona ? S.trabajadores.filter(x=>x.id!==t.id && x.persona===t.persona) : []; }
+function mismaPersona(a, b){ return a.id===b.id || (!!a.persona && a.persona===b.persona); }
+function unaPersona(l){ return l.length>0 && l.every(x=>mismaPersona(x, l[0])); }
+function copiarAVinculados(t){ vinculados(t).forEach(v=>{ v.nom = t.nom; v.ape = t.ape; v.nombre = t.nombre; v.bajas = JSON.parse(JSON.stringify(t.bajas || [])); }); }
+function orgCorto(t){ return [NEGOCIOS[t.negocio]?.nombre, t.depto].filter(Boolean).join(' · ') || 'Sin departamento'; }
+function quitarVinculado(id){
+  const v = S.trabajadores.find(x=>x.id===id); if(!v) return;
+  if(!confirm(`Se borra su ficha de ${orgCorto(v)}${v.num?` (nº ${v.num})`:''}, con su rotación y sus vacaciones de ese departamento. ¿Seguir?`)) return;
+  S.trabajadores = S.trabajadores.filter(x=>x.id!==id); guardar(); toast(`Quitado de ${orgCorto(v)}`); pintarFicha();
+}
+function abrirVinculado(id){
+  if(UI.edit && UI.editIni && JSON.stringify(UI.edit)!==UI.editIni && !confirm('Tienes cambios sin guardar en esta ficha. Si sigues, no se guardan. ¿Abrir la del otro departamento?')) return;
+  abrirFicha(id);
+}
+function nuevoDepFicha(){ const e = UI.edit; (e._nuevos = e._nuevos || []).push({ negocio: e.negocio || '', depto: '', num: '' }); pintarFicha(); }
+/* un nº de la 10.93 que no sabía su departamento: se le da uno y pasa a ser una ficha más */
+function numADep(i){ const e = UI.edit, x = e.nums.splice(i, 1)[0]; (e._nuevos = e._nuevos || []).push({ negocio: e.negocio || '', depto: '', num: x.num }); pintarFicha(); }
+function depsFichaHTML(e){
+  const vs = e.id ? vinculados(e) : [], nv = e._nuevos || [], vn = e._vnum || {};
+  const ops = (o, v) => o.map(([k, t])=>`<option value="${esc(k)}" ${k===v?'selected':''}>${esc(t)}</option>`).join('');
+  const OPN = [['', 'Producto…'], ...Object.entries(NEGOCIOS).map(([k, n])=>[k, n.nombre])], OPD = [['', 'Departamento…'], ...DEPTOS.map(d=>[d, d])];
+  return `<div class="bloque deps"><h3>Otros departamentos</h3>
+    <p class="muted" style="margin:0 0 8px;font-size:13px">Si también trabaja en otro departamento con otro nº de empleado, añádelo. En cada departamento tiene su nº, su rotación y sus vacaciones; al cambiar de departamento sale con los de ese. El nombre y las bajas son los mismos en todos.</p>
+    ${vs.map(v=>`<div class="dep-f"><span class="dep-org">${esc(orgCorto(v))}</span>
+      <label class="dep-n">Nº<input value="${esc(vn[v.id] ?? v.num ?? '')}" oninput="(UI.edit._vnum=UI.edit._vnum||{})['${v.id}']=this.value" autocomplete="off"></label>
+      <button type="button" class="enlace" onclick="abrirVinculado('${v.id}')">Abrir su ficha</button><button type="button" class="enlace dep-x" onclick="quitarVinculado('${v.id}')">Quitar</button></div>`).join('')}
+    ${(e.nums || []).map((x, i)=>`<div class="dep-f dep-sin"><span class="dep-org">${x.etq ? esc(x.etq) + ' · ' : ''}sin departamento</span><span class="dep-n">Nº ${esc(x.num)}</span>
+      <button type="button" class="enlace" onclick="numADep(${i})">Darle un departamento</button><button type="button" class="enlace dep-x" onclick="UI.edit.nums.splice(${i},1);pintarFicha()">Quitar</button></div>`).join('')}
+    ${nv.map((x, i)=>`<div class="dep-f dep-nuevo"><select aria-label="Producto" onchange="UI.edit._nuevos[${i}].negocio=this.value">${ops(OPN, x.negocio)}</select>
+      <select aria-label="Departamento" onchange="UI.edit._nuevos[${i}].depto=this.value">${ops(OPD, x.depto)}</select>
+      <label class="dep-n">Nº<input value="${esc(x.num)}" oninput="UI.edit._nuevos[${i}].num=this.value" autocomplete="off" placeholder="Nº de empleado"></label>
+      <button type="button" class="enlace dep-x" onclick="UI.edit._nuevos.splice(${i},1);pintarFicha()">Quitar</button></div>`).join('')}
+    <button type="button" class="btn" onclick="nuevoDepFicha()">+ Añadir otro departamento</button></div>`;
+}
 /* ---------- varios nº de empleado (10.93) ----------
    Hay quien está en dos departamentos a la vez y tiene un nº en cada uno (en el Excel de SVQ: «ID PAX: 30134853 / ID TCO: 30134861»).
    `t.num` es el principal y `t.nums` = [{num, etq}] los demás, con la etiqueta del departamento si la traen.
@@ -6496,7 +6577,8 @@ function prepararRot(hojas, archivo){
       dias[idxDia(fechas[c])] = cod; codigos[cod] = (codigos[cod]||0) + 1;
       if(fc[c]){ col[idxDia(fechas[c])] = fc[c]; const p = paleta[fc[c]] || (paleta[fc[c]] = { n:0, cods:{} }); p.n++; p.cods[cod] = (p.cods[cod]||0) + 1; } });
     const m = emparejarOrg(nombre, nums.map(x=>x.num));
-    return { nombre, num, nums, grupo: grupoDe.get(f) || '', dias, col, trab: dias.filter(c=>!NO_TRABAJO.has(c)).length, vac: dias.filter(c=>COD_VAC.has(c)).length, id:m.id, como:m.como, manual:false };
+    if(m.como==='otro'){ m.base = m.id; m.id = 'v:' + m.id; }
+    return { nombre, num, nums, base: m.base || '', grupo: grupoDe.get(f) || '', dias, col, trab: dias.filter(c=>!NO_TRABAJO.has(c)).length, vac: dias.filter(c=>COD_VAC.has(c)).length, id:m.id, como:m.como, manual:false };
   }) };
   ROT.codigos = codigos; ROT.paleta = paleta; ROT.modo = 'todo';
   pintarRot(true);
@@ -6516,7 +6598,7 @@ function tramosIna(f, y){ const out = []; let ini = null;
 function pintarRot(primera){
   const d0 = $('#capa .dlg'), sc = d0 ? d0.scrollTop : 0, y = ROT.y;
   const opciones = S.trabajadores.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(t=>`<option value="${t.id}">${esc(t.nombre)}</option>`).join('');
-  const usados = {}; ROT.filas.forEach(f=>{ if(f.id && f.id!=='nuevo') usados[f.id] = (usados[f.id]||0) + 1; });
+  const usados = {}; ROT.filas.forEach(f=>{ if(f.id && f.id!=='nuevo' && !String(f.id).startsWith('v:')) usados[f.id] = (usados[f.id]||0) + 1; });
   ROT.filas.forEach(f=>{ const dd = diasFila(f); f.vac = dd.filter(c=>COD_VAC.has(c)).length; f.trab = dd.filter(c=>!NO_TRABAJO.has(c)).length; f.ina = inaFila(f); });
   const ok = ROT.filas.filter(f=>f.id && f.id!=='nuevo' && ESTADOS[f.como]?.[0]==='ok').length, duda = ROT.filas.filter(f=>f.id && (f.como==='posible' || f.como==='otro')).length,
         no = ROT.filas.filter(f=>!f.id).length, nuevos = ROT.filas.filter(f=>f.id==='nuevo').length, repes = Object.values(usados).filter(n=>n>1).length;
@@ -6526,10 +6608,10 @@ function pintarRot(primera){
   const antes = f => { const t = f.id && f.id!=='nuevo' ? S.trabajadores.find(x=>x.id===f.id) : null; return t && tieneRot(t, y) ? vacEnRot(t, y) : null; };
   const difDias = f => { const t = f.id && f.id!=='nuevo' ? S.trabajadores.find(x=>x.id===f.id) : null, a = t?.rot?.[y]?.split(','); return a ? diasFila(f).reduce((n,c,i)=>n + (COD_VAC.has(c)!==COD_VAC.has(a[i]||'') ? 1 : 0), 0) : 0; };
   const cambianVac = ROT.filas.filter(f=>difDias(f)).length;
-  const filasHTML = ROT.filas.map((f,i)=>{ const est = f.id==='nuevo' ? 'nuevo' : !f.id ? 'nada' : f.como; const [cls, txt] = ESTADOS[est], a = antes(f);
+  const filasHTML = ROT.filas.map((f,i)=>{ const est = f.id==='nuevo' ? 'nuevo' : String(f.id).startsWith('v:') ? 'vinc' : !f.id ? 'nada' : f.como; const [cls, txt] = ESTADOS[est], a = antes(f);
     return `<div class="imp-fila ${f.id?'':'ign'}"><span class="nf">${esc(f.nombre)}<span class="sub" style="display:block;font-weight:600">${f.grupo?`${esc(f.grupo)} · `:''}${f.nums?.length?`Nº ${esc(f.nums.map(x=>(x.etq?x.etq+' ':'')+x.num).join(' / '))} · `:''}${ROT.modo==='vac'?'':`${f.trab} días de trabajo · `}<span class="${difDias(f)?'rot-cambia':''}">${f.vac} de vacaciones${a!=null ? (difDias(f) ? ` · ahora tiene ${a}, cambian ${difDias(f)} día${difDias(f)===1?'':'s'}` : ' · igual que ahora') : ''}</span>${f.ina ? ` · <span class="rot-fd">Fijo discontinuo · ${tramosIna(f, y).map(p=>p.desde===p.hasta?fCorto(p.desde):`${fCorto(p.desde)} – ${fCorto(p.hasta)}`).join(', ')} (${f.ina} días de cese)${(()=>{ const t = f.id && f.id!=='nuevo' ? S.trabajadores.find(x=>x.id===f.id) : null; return t && t.contrato!=='discontinuo' ? ` · <b>ahora es ${esc(CONTRATOS[t.contrato]?.nombre || t.contrato).toLowerCase()}: pasará a fijo discontinuo</b>` : ''; })()}${f.ina<MIN_INACTIVO?` · <b>menos de ${MIN_INACTIVO} días</b>`:''}</span>` : ''}</span></span><span></span>
       <select aria-label="Trabajador para ${esc(f.nombre)}" onchange="ROT.filas[${i}].id=this.value;ROT.filas[${i}].como='manual';pintarRot()">
-        <option value="">No apuntar</option><option value="nuevo">Añadir como trabajador nuevo</option>${opciones}</select>
+        <option value="">No apuntar</option><option value="nuevo">Añadir como trabajador nuevo</option>${f.base ? `<option value="v:${f.base}">Es ${esc(S.trabajadores.find(t=>t.id===f.base)?.nombre || '')}: añadirle este departamento</option>` : ''}${opciones}</select>
       <span class="est ${cls}">${f.id && f.id!=='nuevo' && usados[f.id]>1 ? 'Repetido: elige otro' : txt}</span></div>`; }).join('');
   const nAp = ROT.filas.filter(f=>f.id).length;
   $('#capa').innerHTML = `<div class="fondo${primera?'':' quieto'}" onclick="if(event.target===this)cerrarRot()"><div class="dlg ancho" role="dialog" aria-modal="true" aria-labelledby="rTit">
@@ -6562,18 +6644,21 @@ function pintarRot(primera){
 /* un nº de empleado que sale dos veces en el archivo o que ya tiene otro trabajador no se apunta */
 const numRepe = (n, id) => ROT.filas.filter(f=>(f.nums || []).some(x=>x.num===n)).length>1 || S.trabajadores.some(t=>t.id!==id && numsDe(t).includes(n));
 function guardarRot(){
-  const y = ROT.y; let n = 0, nums = 0, cambian = 0, ceses = 0, pasanFD = 0;
+  const y = ROT.y; let n = 0, nums = 0, cambian = 0, ceses = 0, pasanFD = 0, n2v = 0;
   ROT.filas.filter(f=>f.id).forEach(f=>{
     let t;
     const fn = f.nums || [], prin = numPrin(fn, ROT.depto);
     if(f.id==='nuevo'){ t = nuevoTrabajador({ id:uid(), nombre:f.nombre, num: prin && !numRepe(prin) ? prin : '', ...(f.nombre.includes(',') ? separarNombre(f.nombre) : {}) }); t.nombre = nombreCompleto(t); S.trabajadores.push(t); }
+    else if(String(f.id).startsWith('v:')){ const base = S.trabajadores.find(x=>x.id===f.id.slice(2)); if(!base) return;
+      S.alias[normNombre(f.nombre)] = base.id;
+      t = fichaOtroDep(base, { negocio:'', depto:'', num: prin && !numRepe(prin) ? prin : '' }); S.trabajadores.push(t); n2v++; }
     else { t = S.trabajadores.find(x=>x.id===f.id); if(!t) return;
       if(f.como==='posible' || f.como==='otro' || f.como==='manual') S.alias[normNombre(f.nombre)] = t.id;
       if(ROT.ponerNum && prin && !t.num && !numRepe(prin, t.id)){ t.num = prin; nums++; } }
     /* los demás nº de la celda (otro departamento) van a «Otros nº de empleado» */
-    if(ROT.ponerNum || f.id==='nuevo') fn.forEach(x=>{ if(numsDe(t).includes(x.num) || numRepe(x.num, t.id)) return;
+    if(ROT.ponerNum || f.id==='nuevo' || String(f.id).startsWith('v:')) fn.forEach(x=>{ if(numsDe(t).includes(x.num) || numRepe(x.num, t.id)) return;
       if(!t.num) t.num = x.num; else t.nums = [...(t.nums || []), { num: x.num, etq: x.etq }];
-      if(f.id!=='nuevo') nums++; });
+      if(f.id==='nuevo' || String(f.id).startsWith('v:')) return; nums++; });
     t.rot = t.rot || {};
     const prev = t.rot[y] ? t.rot[y].split(',') : null, hs = a => a.map((c,i)=>COD_VAC.has(c)?i:'').join(), antesH = prev ? hs(prev) : null;
     if(ROT.modo==='vac' && prev){
@@ -6591,12 +6676,12 @@ function guardarRot(){
     if(desprogDe(t, y).length){ const a = t.rot[y].split(','); t.desprog[y] = desprogDe(t, y).filter(m=>COD_VAC.has(a[idxDia(m.a)])); }
     if(f.grupo) t.grupo = f.grupo;
     /* a quien ya era de otro producto o departamento no se le cambia: se ve en la revisión */
-    if(f.como!=='otro'){ if(ROT.negocio) t.negocio = ROT.negocio; if(ROT.depto) t.depto = ROT.depto; } n++;
+    if(f.como!=='otro' || String(f.id).startsWith('v:')){ if(ROT.negocio) t.negocio = ROT.negocio; if(ROT.depto) t.depto = ROT.depto; } n++;
   });
   const dup = [...new Set(ROT.filas.filter(f=>f.num && ROT.filas.filter(g=>g.num===f.num).length>1).map(f=>f.num))];
   const ROT_MODO = ROT.modo; S.anio = y; guardar(); cerrarRot(); pintar();
   if(UI.vista==='vacaciones') UI.vacTab = 'res';
-  toast(`${ROT_MODO==='vac'?'Vacaciones':'Rotación y vacaciones'} de ${y} apuntadas a ${n} trabajador${n===1?'':'es'}${cambian?` · a ${cambian} le${cambian===1?'':'s'} cambian las vacaciones`:''}${ceses?` · periodo de cese apuntado a ${ceses} fijo${ceses===1?'':'s'} discontinuo${ceses===1?'':'s'}`:''}${pasanFD?` (${pasanFD} pasa${pasanFD===1?'':'n'} a ser fijo${pasanFD===1?'':'s'} discontinuo${pasanFD===1?'':'s'})`:''}${nums?` · ${nums} nº de empleado nuevos`:''}${dup.length?` · el nº ${dup.join(', ')} sale repetido en el archivo: ponlo a mano`:''}`);
+  toast(`${ROT_MODO==='vac'?'Vacaciones':'Rotación y vacaciones'} de ${y} apuntadas a ${n} trabajador${n===1?'':'es'}${n2v?` (a ${n2v} se le${n2v===1?'':'s'} añade este departamento)`:''}${cambian?` · a ${cambian} le${cambian===1?'':'s'} cambian las vacaciones`:''}${ceses?` · periodo de cese apuntado a ${ceses} fijo${ceses===1?'':'s'} discontinuo${ceses===1?'':'s'}`:''}${pasanFD?` (${pasanFD} pasa${pasanFD===1?'':'n'} a ser fijo${pasanFD===1?'':'s'} discontinuo${pasanFD===1?'':'s'})`:''}${nums?` · ${nums} nº de empleado nuevos`:''}${dup.length?` · el nº ${dup.join(', ')} sale repetido en el archivo: ponlo a mano`:''}`);
 }
 
 /* =========================================================
@@ -6847,10 +6932,10 @@ function emparejar(nombre, fila, filtro){
   const ts = filtro ? S.trabajadores.filter(filtro) : S.trabajadores, k = normNombre(nombre);
   const al = S.alias[k]; if(al && S.trabajadores.some(t=>t.id===al)) return {id:al, como:'guardado'};
   const celdas = new Set(fila.map(v=>String(v).trim()).filter(Boolean));
-  const pn = ts.filter(t=>numsDe(t).some(n=>celdas.has(n))); if(pn.length===1) return {id:pn[0].id, como:'numero'};
-  const ex = ts.filter(t=>normNombre(t.nombre)===k); if(ex.length===1) return {id:ex[0].id, como:'exacto'};
+  const pn = ts.filter(t=>numsDe(t).some(n=>celdas.has(n))); if(unaPersona(pn)) return {id:pn[0].id, como:'numero'};
+  const ex = ts.filter(t=>normNombre(t.nombre)===k); if(unaPersona(ex)) return {id:ex[0].id, como:'exacto'};
   const fa = fichasDe(nombre), clave = [...fa].sort().join(' ');
-  const or = ts.filter(t=>[...fichasDe(t.nombre)].sort().join(' ')===clave); if(or.length===1) return {id:or[0].id, como:'orden'};
+  const or = ts.filter(t=>[...fichasDe(t.nombre)].sort().join(' ')===clave); if(unaPersona(or)) return {id:or[0].id, como:'orden'};
   const A = new Set(fa);
   /* palabras que coinciden; con faltas pequeñas también («BEZRUKAVY» y «BEZRUKAVYY») */
   const notas = ts.map(t=>{ const B = new Set(fichasDe(t.nombre)), usadas = new Set(); let com = 0;
@@ -6858,9 +6943,9 @@ function emparejar(nombre, fila, filtro){
       const y = [...B].find(w=>!usadas.has(w) && !A.has(w) && casiIgual(x, w)); if(y){ usadas.add(y); com++; } });
     const sub = com>=2 && (com===A.size || com===B.size);
     return {t, j: com / (A.size + B.size - com || 1), sub}; });
-  const subs = notas.filter(x=>x.sub); if(subs.length===1) return {id:subs[0].t.id, como:'posible'};
+  const subs = notas.filter(x=>x.sub); if(unaPersona(subs.map(x=>x.t))) return {id:subs[0].t.id, como:'posible'};
   const mej = notas.filter(x=>x.j>=0.6).sort((a,b)=>b.j-a.j);
-  if(mej.length && (mej.length===1 || mej[0].j>mej[1].j)) return {id:mej[0].t.id, como:'posible'};
+  if(mej.length && (mej.length===1 || mej[0].j>mej[1].j || mismaPersona(mej[0].t, mej[1].t))) return {id:mej[0].t.id, como:'posible'};
   return {id:'', como:'nada'};
 }
 function construirFilas(){
@@ -6878,7 +6963,7 @@ function construirFilas(){
 
 /* ---------- pantalla de revisión ---------- */
 const ESTADOS = { exacto:['ok','Mismo nombre'], orden:['ok','Mismo nombre, en otro orden'], numero:['ok','Por nº de empleado'], guardado:['ok','Emparejado otras veces'],
-  manual:['ok','Elegido a mano'], posible:['duda','¿Es esta persona? Revísalo'], otro:['duda','Está en otro producto o departamento: revísalo'], nada:['no','Sin emparejar: no se apunta'], nuevo:['nuevo','Se añade como trabajador nuevo'] };
+  manual:['ok','Elegido a mano'], vinc:['nuevo','Está en otro departamento: se le añade este, con su nº, su rotación y sus vacaciones'], posible:['duda','¿Es esta persona? Revísalo'], otro:['duda','Está en otro producto o departamento: revísalo'], nada:['no','Sin emparejar: no se apunta'], nuevo:['nuevo','Se añade como trabajador nuevo'] };
 function pintarImport(primera){
   const dlgPrev = document.querySelector('#capa .dlg'), sc = dlgPrev ? dlgPrev.scrollTop : 0;
   const filas = IMP.hojas[IMP.hoja].filas, n = filas[0]?.length || 0;
@@ -7083,7 +7168,7 @@ function guardarBajas(){
       if(p.anulada){ if(i>=0){ t.bajas.splice(i,1); quitadas++; toca = true; } return; }
       if(i<0){ t.bajas.push({ desde:p.desde, hasta:p.hasta }); nuevas++; toca = true; }
       else if(p.hasta && t.bajas[i].hasta!==p.hasta){ t.bajas[i].hasta = p.hasta; cambian++; toca = true; } });
-    if(toca){ t.bajas = juntarBajas(t.bajas); personas++; }
+    if(toca){ t.bajas = juntarBajas(t.bajas); copiarAVinculados(t); personas++; }
   });
   BAJ = null;   // lo del archivo deja de existir: solo queda lo apuntado en cada ficha
   guardar(); vaciarCapa(); pintar();
