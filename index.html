@@ -939,6 +939,11 @@ main.cal-fija{padding-bottom:0!important;min-height:0!important}
 .fallo-banda .fb-txt{flex:1 1 320px} .fallo-banda b{color:var(--mal)}
 .fb-dias{display:flex;flex-wrap:wrap;gap:6px} .fb-dias button{font:inherit;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid var(--mal);background:var(--surface);color:var(--mal);cursor:pointer}
 .fb-dias button:hover{background:var(--mal);color:#fff}
+.fbur{width:330px} .fb-que{margin:8px 0 10px;font-size:13px;line-height:1.45} .fb-que b{color:var(--mal)}
+.fb-acc{display:grid;gap:6px} .fb-b{display:block;width:100%;text-align:left;font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface);color:inherit;cursor:pointer;transition:background var(--duration),border-color var(--duration)}
+.fb-b b{display:block;font-size:13.5px} .fb-b small{color:var(--gris);font-size:12px} .fb-b:hover{border-color:var(--primary);background:var(--senal-suave)}
+.fb-b.prim{border-color:var(--mal);background:var(--mal-suave)} .fb-b.prim b{color:var(--mal)} .fb-b.ok b{color:var(--ok)} .fb-b.ok:hover{border-color:var(--ok);background:var(--ok-suave)}
+.fb-pie{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid var(--fino);font-size:12.5px}
 .dlg.fina{max-width:720px} .fina-l{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .fina-p{width:100%;display:grid;grid-template-columns:minmax(160px,1.2fr) 2fr auto auto;gap:6px 14px;align-items:center;text-align:left;font:inherit;color:inherit;padding:10px 14px;border:1px solid var(--border);border-left:4px solid var(--mal);border-radius:10px;background:var(--surface);cursor:pointer;transition:background var(--duration),box-shadow var(--duration)}
 .fina-p:hover{background:var(--mal-suave);box-shadow:var(--shadow-lg)}
@@ -1927,7 +1932,7 @@ html.oscuro .btn.primario{background:linear-gradient(135deg,#3F63DB,#6247C9)}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.96.0';
+const APP_VERSION = '10.97.0';
 /* ---------- bases (aeropuertos): cada una con sus propios datos (10.90, petición del usuario) ----------
    El registro está en 'control-planning-v10-bases' ({lista:[{id, codigo, nombre, creada}], activa}).
    AGP sigue con la clave de siempre; las demás guardan en 'control-planning-v10-b-<id>'.
@@ -1947,8 +1952,8 @@ const CLAVE = claveBase(BASE);
 /* nombre de los archivos de copia: los de AGP como siempre; los de otra base llevan su código */
 const PREF_ARCH = BASE.id==='agp' ? 'control-planning' : 'control-planning-' + BASE.codigo;
 const NOVEDADES = {
-  '10.96.0': [
-    { titulo: 'Dile a la app qué significa cada código del archivo', donde: 'Importar rotación (y vacaciones)', texto: 'Al revisar un archivo sale «Qué pone el archivo»: cada código con cuántas casillas trae y un desplegable para decir qué es. Si en el archivo pone L donde va R, o V donde va H, elige «Descanso (R)» o «Vacaciones (H)» y se pinta bien. Los códigos que la app no conoce salen en ámbar. También puedes decir que un código es inactividad de un fijo discontinuo. La app lo recuerda para los siguientes archivos.' },
+  '10.97.0': [
+    { titulo: 'Qué hacer con cada fallo, en una burbuja', donde: 'Vacaciones › Por trabajador (días marcados en rojo)', texto: 'Al pinchar un festivo marcado en la inactividad de un fijo discontinuo sale una burbuja junto al día: «Quitar el festivo» (queda como inactividad), «Poner descanso (R)», «Validar: está bien así» (deja de avisar y en RSMS va como festivo) o «Modificar su inactividad» en su ficha. Con varios, puedes quitarlos todos de una vez o ir al siguiente; al arreglar uno, la burbuja salta sola al siguiente. Ctrl+Z deshace.' },
   ],
   '10.93.0': [
     { titulo:'Rotaciones con los meses arriba', donde:'Importar rotación y vacaciones',
@@ -5387,11 +5392,13 @@ function rsmsCiclo(t, d, cfg){
   return { no: v ? 'sinHora' : 'sinMarcar' };
 }
 /* en la inactividad de un fijo discontinuo no se generan festivos (regla del usuario, 10.81): un F o X ahí es un error que hay que avisar */
+/* un festivo de la inactividad que el usuario ha dado por bueno (10.97): deja de avisarse y en RSMS va como festivo */
+function festValido(t, d){ return (t.festOk || []).includes(d); }
 function festInactivos(t, ini, fin){
   if(t.contrato!=='discontinuo' || !(t.cese||[]).length) return [];
   const out = [];
   (t.cese||[]).forEach(p=>{ if(!p || !p.desde || !p.hasta) return; const a = p.desde < ini ? ini : p.desde, b = p.hasta > fin ? fin : p.hasta;
-    for(let d=a; d<=b; d=sumaDias(d,1)){ const c = codigoDia(t, d); if(c==='F' || c==='X') out.push(d); } });
+    for(let d=a; d<=b; d=sumaDias(d,1)){ const c = codigoDia(t, d); if((c==='F' || c==='X') && !festValido(t, d)) out.push(d); } });
   return [...new Set(out)].sort();
 }
 /* 10.95 (petición del usuario): lista de los FD con festivos en su inactividad y, al elegir uno, su calendario con esos días resaltados */
@@ -5415,12 +5422,75 @@ function revisarFestIna(id, y=S.anio){
   irTrab(id);
   setTimeout(()=>document.querySelector('.vd.fallo')?.scrollIntoView({ block:'center', behavior:'smooth' }), 450);
 }
-function irFallo(d){ const el = document.querySelector(`.vd.fallo[data-d="${d}"]`); if(!el) return; el.scrollIntoView({ block:'center', behavior:'smooth' }); el.classList.remove('salta'); void el.offsetWidth; el.classList.add('salta'); }
+/* burbuja de acciones al pinchar un día con fallo (10.97, petición del usuario: «Validar, Modificar…») */
+let BURF = null;   /* {id, d} */
+function abrirBurFallo(el){
+  const t = S.trabajadores.find(x=>x.id===el.dataset.t), d = el.dataset.d; if(!t) return;
+  BURF = { id:t.id, d };
+  const y = Number(d.slice(0,4)), c = codigoDia(t, d), p = (t.cese||[]).find(x=>x.desde<=d && d<=x.hasta), resto = (UI.marca?.dias || []).filter(x=>x!==d && festInactivos(t, x, x).length);
+  const sig = resto.find(x=>x>d) || resto[0];
+  const b = $('#falloBur') || Object.assign(document.createElement('div'), { id:'falloBur', className:'cal-bur fbur' });
+  b.setAttribute('role','dialog'); b.setAttribute('aria-label', 'Qué hacer con este día');
+  b.innerHTML = `<div class="cal-det"><div class="cal-det-c"><b>${fLargo2(d)}</b><span>${esc(t.nombre)}</span></div>
+    <p class="fb-que">Pone <b>${esc(c)}</b> (${c==='X'?'festivo de empresa':'festivo'}) dentro de su inactividad${p?` (del ${fCorto(p.desde)} al ${fmt(p.hasta)})`:''}. En la inactividad no hay festivos.</p>
+    <div class="fb-acc">
+      <button type="button" class="fb-b prim" onclick="arreglarFallo('')"><b>Quitar el festivo</b><small>Queda como día de inactividad</small></button>
+      <button type="button" class="fb-b" onclick="arreglarFallo('R')"><b>Poner descanso (R)</b><small>Si ese día libra</small></button>
+      <button type="button" class="fb-b ok" onclick="validarFallo()"><b>Validar: está bien así</b><small>Deja de avisar y en RSMS va como festivo</small></button>
+      <button type="button" class="fb-b" onclick="cerrarBurFallo();abrirFicha('${t.id}')"><b>Modificar su inactividad</b><small>Abre su ficha para cambiar las fechas</small></button>
+    </div>
+    ${resto.length ? `<div class="fb-pie"><button type="button" class="enlace" onclick="arreglarFallo('', true)">Quitar los ${resto.length+1} festivos de su inactividad</button><button type="button" class="btn" onclick="irFallo('${sig}', true)">Siguiente ›</button></div>` : ''}
+    <button class="cerrar" onclick="cerrarBurFallo()" aria-label="Cerrar">×</button></div>`;
+  if(!b.parentNode) document.body.appendChild(b);
+  colocarBurFallo();
+}
+function colocarBurFallo(){
+  const b = $('#falloBur'), el = BURF && document.querySelector(`.vd[data-t="${BURF.id}"][data-d="${BURF.d}"]`); if(!b || !el) return;
+  const r = el.getBoundingClientRect(), w = b.offsetWidth, h = b.offsetHeight, vw = innerWidth, vh = innerHeight;
+  let x = r.right + 12, y = r.top + r.height/2 - h/2, lado = 'izq';
+  if(x + w > vw - 8){ x = r.left - w - 12; lado = 'der'; }
+  if(x < 8){ x = Math.min(Math.max(8, r.left + r.width/2 - w/2), vw - w - 8); y = r.bottom + 12; lado = 'arr'; if(y + h > vh - 8){ y = r.top - h - 12; lado = 'aba'; } }
+  y = Math.min(Math.max(8, y), vh - h - 8);
+  b.style.left = x + 'px'; b.style.top = y + 'px'; b.dataset.lado = lado;
+  b.style.setProperty('--fy', Math.min(Math.max(14, r.top + r.height/2 - y), h - 14) + 'px');
+  b.style.setProperty('--fx', Math.min(Math.max(14, r.left + r.width/2 - x), w - 14) + 'px');
+}
+function cerrarBurFallo(){ $('#falloBur')?.remove(); BURF = null; }
+/* tras arreglar uno, la burbuja pasa sola al siguiente fallo que quede */
+function seguirFallos(t){
+  if(UI.marca && UI.marca.id===t.id) UI.marca.dias = UI.marca.dias.filter(x=>festInactivos(t, x, x).length);
+  guardar(); pintar();
+  const q = UI.marca?.id===t.id ? UI.marca.dias : [];
+  cerrarBurFallo();
+  if(q.length) setTimeout(()=>{ if(UI.marca?.id===t.id && UI.marca.dias.includes(q[0])) irFallo(q[0], true); }, 60); else toast('Ya no le quedan festivos en su inactividad');
+}
+function arreglarFallo(cod, todos){
+  const t = S.trabajadores.find(x=>x.id===BURF?.id); if(!t) return;
+  const y = Number(BURF.d.slice(0,4)), a = (t.rot?.[y] || '').split(',');
+  DESHACER.push({ id:t.id, y, antes: t.rot?.[y] ?? null });
+  const ds = todos ? festInactivos(t, `${y}-01-01`, `${y}-12-31`) : [BURF.d];
+  ds.forEach(d=>{ a[idxDia(d)] = cod; });
+  t.rot[y] = a.join(',');
+  toast(`${ds.length===1 ? fCorto(ds[0]) : ds.length+' días'}: ${cod==='R' ? 'descanso' : 'quitado el festivo'} · Ctrl+Z para deshacer`);
+  seguirFallos(t);
+}
+function validarFallo(){
+  const t = S.trabajadores.find(x=>x.id===BURF?.id); if(!t) return;
+  t.festOk = [...new Set([...(t.festOk || []), BURF.d])].sort();
+  toast(`${fCorto(BURF.d)} validado: se queda como festivo`);
+  seguirFallos(t);
+}
+document.addEventListener('pointerdown', e=>{ if($('#falloBur') && !e.target.closest('#falloBur, .vd.fallo, .fallo-banda')) cerrarBurFallo(); }, true);
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && $('#falloBur')){ e.stopPropagation(); cerrarBurFallo(); } }, true);
+addEventListener('scroll', ()=>{ if($('#falloBur')) colocarBurFallo(); }, true);
+addEventListener('resize', ()=>{ if($('#falloBur')) colocarBurFallo(); });
+function irFallo(d, abrir){ const el = document.querySelector(`.vd.fallo[data-d="${d}"]`); if(!el) return; el.scrollIntoView({ block:'center', behavior:'smooth' }); el.classList.remove('salta'); void el.offsetWidth; el.classList.add('salta');
+  if(abrir !== false) setTimeout(()=>{ const e2 = document.querySelector(`.vd.fallo[data-d="${d}"]`); if(e2 && UI.marca) abrirBurFallo(e2); }, 380); }
 function rsmsClave(t, d, cfg){
   let k;
   if(enCese(t, d)){
     const c = codigoDia(t, d); if(c==null) return null;
-    k = (c==='' || c==='?' || c==='F' || c==='X' || COD_VAC.has(c) || !NO_TRABAJO.has(c)) ? 'INA' : (RSMS_ALIAS[c] || c);
+    k = (c==='F' || c==='X') && festValido(t, d) ? c : (c==='' || c==='?' || c==='F' || c==='X' || COD_VAC.has(c) || !NO_TRABAJO.has(c)) ? 'INA' : (RSMS_ALIAS[c] || c);
   } else {
     const c = diaDe(t, d);
     if(c==null || c==='T' || c==='B' || c==='?') return null;
@@ -6126,6 +6196,7 @@ function cerrarMenuDia(){ $('#menuDia')?.remove(); SEL = null; marcarSel(); }
 document.addEventListener('pointerdown', e=>{
   if(MOVER){ const c = celdaDia(e.target); if(c && calEditable()){ e.preventDefault(); terminarDesprog(c); } return; }
   if(e.target.closest('#menuDia')) return;
+  const fl = e.target.closest('.vd.fallo'); if(fl && e.button===0){ e.preventDefault(); cerrarMenuDia(); abrirBurFallo(fl); return; }
   const c = celdaDia(e.target);
   if(!c || e.button>0 || !calEditable()){ if($('#menuDia') && !c) cerrarMenuDia(); return; }
   /* con el menú abierto, otro día de la misma persona (o Mayús + clic) alarga el periodo */

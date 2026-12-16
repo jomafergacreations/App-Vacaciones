@@ -1,5 +1,5 @@
 {
-  "version": "10.96.0",
+  "version": "10.97.0",
   "fecha": "2026-12-16",
-  "novedades": "Al importar, dile qué significa cada código del archivo (una L que es R, una V que es H…)."
+  "novedades": "Al pinchar un fallo marcado sale una burbuja: quitar, descanso, validar o modificar."
 }
