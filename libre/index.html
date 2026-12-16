@@ -122,7 +122,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--senal);b
 /* ---------- cabecera de cada pantalla ---------- */
 .portada{margin-bottom:22px;display:flex;flex-direction:column;gap:4px}
 /* submódulos (10.67) */
-.hub{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;max-width:1200px}
+.hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
 .hub-c{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px 20px 16px;cursor:pointer;min-height:200px;transition:border-color var(--duration) var(--ease),box-shadow var(--duration) var(--ease),transform var(--duration) var(--ease)}
 .hub-c:hover{border-color:var(--mc,var(--primary));box-shadow:var(--shadow-lg);transform:translateY(-2px)} .hub-c:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 .hub-ico{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--mc,var(--primary)) 12%,transparent);color:var(--mc,var(--primary))} .hub-ico svg{width:24px;height:24px}
@@ -319,6 +319,7 @@ table.vgrid{border-collapse:separate;border-spacing:0;font-size:12.5px;font-vari
 .c-h{background:#1A7F4D;color:#fff;font-weight:600}
 /* vacaciones desprogramadas (llegadas a ese día) y vacaciones de más (pasan de las que le tocan) */
 .c-hd{background:#0E7490;color:#fff;font-weight:600}
+.c-ha{background:repeating-linear-gradient(135deg,#4338CA 0 5px,#5248D8 5px 10px);color:#fff;font-weight:700}
 .c-hx{background:#C62828;color:#fff;font-weight:700}
 .c-f{background:#DFE8FB;color:#1E50C8;font-weight:600}
 .c-x{background:#ECE3F8;color:#6B3FA0;font-weight:600}
@@ -928,6 +929,28 @@ main.cal-fija{padding-bottom:0!important;min-height:0!important}
 @media (max-width:760px){ .cal-portada{display:none} .cal-tarjeta{padding:10px} .cal-res,.cal-barra .btn,.cal-prov span{display:none} .cal-barra{flex-wrap:nowrap}
   .cal-nota{font-size:11.5px;margin-top:4px} .cal-ley{font-size:11.5px;gap:3px 10px;margin:6px 0} .cal-li{width:11px;height:11px}
   .cal-prov{flex:1;min-width:0} .cal-prov select{width:100%} .cal-det-c b{font-size:14px} }
+.vd.fallo{position:relative;z-index:2;outline:3px solid var(--mal);outline-offset:1px;border-radius:6px;animation:falloLatido 1.4s ease-in-out infinite}
+.vd.fallo::after{content:attr(data-cod);position:absolute;top:-9px;right:-9px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--mal);color:#fff;font-size:10.5px;font-weight:700;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--surface)}
+.vd.fallo.salta{animation:falloSalta .5s var(--ease) 2, falloLatido 1.4s ease-in-out .9s infinite}
+@keyframes falloLatido{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb, var(--mal) 55%, transparent)}50%{box-shadow:0 0 0 7px color-mix(in srgb, var(--mal) 0%, transparent)}}
+@keyframes falloSalta{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+@media (prefers-reduced-motion: reduce){ .vd.fallo,.vd.fallo.salta{animation:none} }
+.fallo-banda{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px;padding:10px 14px;border-radius:10px;background:var(--mal-suave);border-left:4px solid var(--mal);font-size:13.5px}
+.fallo-banda .fb-txt{flex:1 1 320px} .fallo-banda b{color:var(--mal)}
+.fb-dias{display:flex;flex-wrap:wrap;gap:6px} .fb-dias button{font:inherit;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid var(--mal);background:var(--surface);color:var(--mal);cursor:pointer}
+.fb-dias button:hover{background:var(--mal);color:#fff}
+.fbur{width:330px} .fb-que{margin:8px 0 10px;font-size:13px;line-height:1.45} .fb-que b{color:var(--mal)}
+.fb-acc{display:grid;gap:6px} .fb-b{display:block;width:100%;text-align:left;font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface);color:inherit;cursor:pointer;transition:background var(--duration),border-color var(--duration)}
+.fb-b b{display:block;font-size:13.5px} .fb-b small{color:var(--gris);font-size:12px} .fb-b:hover{border-color:var(--primary);background:var(--senal-suave)}
+.fb-b.prim{border-color:var(--mal);background:var(--mal-suave)} .fb-b.prim b{color:var(--mal)} .fb-b.ok b{color:var(--ok)} .fb-b.ok:hover{border-color:var(--ok);background:var(--ok-suave)}
+.fb-pie{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid var(--fino);font-size:12.5px}
+.dlg.fina{max-width:720px} .fina-l{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.fina-p{width:100%;display:grid;grid-template-columns:minmax(160px,1.2fr) 2fr auto auto;gap:6px 14px;align-items:center;text-align:left;font:inherit;color:inherit;padding:10px 14px;border:1px solid var(--border);border-left:4px solid var(--mal);border-radius:10px;background:var(--surface);cursor:pointer;transition:background var(--duration),box-shadow var(--duration)}
+.fina-p:hover{background:var(--mal-suave);box-shadow:var(--shadow-lg)}
+.fina-n b{display:block;font-size:14px} .fina-n small{color:var(--gris);font-size:12px}
+.fina-d{display:flex;flex-wrap:wrap;gap:4px} .fina-d i{font-style:normal;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--mal-suave);color:var(--mal)}
+.fina-c{font-weight:700;color:var(--mal);white-space:nowrap} .fina-ir{color:var(--primary);font-weight:600;white-space:nowrap}
+@media (max-width:640px){ .rcods{grid-template-columns:1fr} .rcod{grid-template-columns:auto minmax(0,1fr)} .rcod select{grid-column:1/-1} .fina-p{grid-template-columns:1fr auto} .fina-d{grid-column:1/-1;order:3} .fina-ir{display:none} }
 .banda.j-ciclo{display:block;background:var(--senal-suave);border-color:transparent;border-left:3px solid var(--primary);font-size:13.5px;line-height:1.45}
 .mcic-h{margin-top:10px;padding-top:10px;border-top:1px solid var(--fino)} .mcic-h>b{display:block;font-size:13px;margin-bottom:6px}
 .mcic-cp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--fino)} .mcic-cp .btn{justify-content:center;gap:6px;font-size:13px} .mcic-cp kbd{font:inherit;font-size:11px;color:var(--gris);border:1px solid var(--border-strong);border-radius:4px;padding:0 4px} .mcic-pv{font-weight:700;font-variant-numeric:tabular-nums}
@@ -963,6 +986,14 @@ html.oscuro .vexc-f{border-color:rgba(236,97,88,.35);border-left-color:var(--dan
   .vres-tabla{max-height:none} .vres-cab .seg{overflow-x:auto;max-width:100%;flex-wrap:nowrap} .vres-cab .seg button{white-space:nowrap}
 }
 /* importar rotación y vacaciones */
+.rot-codm{padding:12px 14px;border-radius:var(--radius);background:var(--surface-2)}
+.rcods{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:6px}
+.rcod{display:grid;grid-template-columns:auto minmax(0,1fr) 200px;gap:10px;align-items:center;padding:6px 8px;border-radius:8px;background:var(--surface);border:1px solid var(--border)}
+.rcod.raro{border-color:var(--aviso);background:var(--aviso-suave)} .rcod.cambia{border-color:var(--primary)}
+.rcod-c{min-width:38px;padding:3px 8px;border-radius:6px;background:var(--surface-2);font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.rcod-c.t{background:var(--ok-suave);color:var(--ok)}
+.rcod-t small{display:block;color:var(--gris);font-size:12px;line-height:1.35} .rcod-t b{color:var(--asfalto);font-size:13px} .rcod.cambia .rcod-t small{color:var(--primary);font-weight:600}
+.rcod select{width:100%;font:inherit;font-size:13px;padding:5px 6px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface);color:inherit}
 .rot-colores{padding:12px 14px;border-radius:var(--radius);background:var(--surface-2)}
 .rcol{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(200px,280px);align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--fino)}
 .rcol>i{width:28px;height:22px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
@@ -1137,14 +1168,14 @@ table.pl-dir td{vertical-align:middle}
 /* Pendiente (10.55): la pantalla de inicio es la lista de tareas del departamento */
 .ini-cab{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .tp-sub{margin:4px 0 14px;color:var(--gris);font-size:14px}
-.tps{display:flex;flex-direction:column;gap:8px;max-width:980px}
+.tps{display:flex;flex-direction:column;gap:8px}
 .tp{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);position:relative;overflow:hidden}
 .tp-g{position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--border-strong)} .tp-mal .tp-g{background:var(--mal)} .tp-aviso .tp-g{background:var(--aviso)} .tp-info .tp-g{background:var(--primary)}
 .tp-mal{background:linear-gradient(90deg,var(--mal-suave),var(--surface) 40%)}
 .tp-t{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0} .tp-t b{font-size:15px} .tp-t>span{font-size:13px;color:var(--gris);overflow:hidden;text-overflow:ellipsis}
 .tp-area{font-size:11.5px;font-weight:600;color:var(--mc,var(--gris))}
 .tp .btn{flex:none}
-.tp-ok{display:flex;flex-direction:column;align-items:center;gap:6px;padding:40px 20px;max-width:980px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);color:var(--ok);text-align:center}
+.tp-ok{display:flex;flex-direction:column;align-items:center;gap:6px;padding:40px 20px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);color:var(--ok);text-align:center}
 .tp-ok svg{width:42px;height:42px} .tp-ok b{font-size:18px;color:var(--text)} .tp-ok span{color:var(--gris);font-size:14px}
 @media (max-width:640px){ .tp{flex-wrap:wrap;padding:12px 14px} .tp .btn{width:100%} }
 .dlg.dispo{width:min(1180px,100%)}
@@ -1176,7 +1207,7 @@ table.pl-dir td{vertical-align:middle}
 @media (max-width:640px){ .dispo-campos{grid-template-columns:1fr 1fr} .dispo-campos label:first-child{grid-column:1/-1} }
 /* elegir producto y departamento */
 .migas{margin:0 0 4px;font-size:13px;color:var(--gris)} .migas .enlace{font-size:13px} .migas b{color:var(--text);font-weight:600}
-.elecs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;max-width:1100px}
+.elecs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
 .elec{display:flex;flex-direction:column;gap:10px;text-align:left;padding:20px 22px;border:1px solid var(--border);border-top:4px solid var(--ec);border-radius:var(--radius-lg);background:var(--surface);color:var(--text);font:inherit;cursor:pointer;box-shadow:var(--shadow);transition:transform var(--duration) var(--ease),box-shadow var(--duration) var(--ease),border-color var(--duration) var(--ease)}
 .elec:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);border-color:var(--border-strong)}
 .elec-cab{display:flex;align-items:center;gap:10px} .elec-cab i{width:12px;height:12px;border-radius:50%;background:var(--ec)} .elec-cab b{font-size:20px;font-weight:700;flex:1} .elec-cab svg{width:20px;height:20px;color:var(--gris)}
@@ -1581,6 +1612,98 @@ header.shell{background:linear-gradient(180deg,#14233F 0%,#192C52 60%,#1D2F5A 10
 .deps .dep-nuevo select{width:auto;min-width:150px}
 .deps > .btn{margin-top:8px}
 .tb-en{color:var(--primary);font-weight:600}
+.vant-i{display:inline-grid;place-items:center;min-width:26px;height:20px;padding:0 4px;border-radius:4px;font-size:11px;font-style:normal;margin-right:4px;vertical-align:1px}
+.vant-n{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:6px;font-size:13.5px;text-align:left} .vant .vprog-cab b{font-size:13.5px;text-align:left} .vant .vprog-est{white-space:nowrap} .vant-n input{width:64px}
+.vant-ayuda{margin:8px 0 0;font-size:12.5px;color:var(--gris)}
+.vant .vtramos{margin:8px 0 0;flex-direction:row;flex-wrap:wrap;gap:6px} .vant .vtramos span{padding:3px 9px;border-radius:99px;background:color-mix(in srgb,#4338CA 12%,var(--surface));font-size:12.5px}
+/* pantallas anchas (10.98.1, petición del usuario: «queda mucho espacio libre»): nada de anchos máximos; el Inicio reparte en columnas */
+@media (min-width:1400px){
+  .tps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .tps>.tp{height:100%;box-sizing:border-box}
+}
+@media (min-width:2100px){ .vder .vmeses{grid-template-columns:repeat(6,minmax(0,1fr))} .bases{grid-template-columns:repeat(auto-fill,minmax(380px,1fr))!important} .tps{grid-template-columns:repeat(3,minmax(0,1fr))} .ini-top{grid-template-columns:minmax(340px,1fr) minmax(420px,2.4fr)} }
+/* ---------- animaciones y temporada (10.98, petición del usuario: «a la app le faltan animaciones»; y que se vistan los días más marcados) ---------- */
+:root{--ease-rebote:cubic-bezier(.34,1.36,.64,1); --tmp-1:#B3122E; --tmp-2:#0E6B43; --tmp-oro:#C99227; --tmp-morado:#5B2A86; --tmp-noche:#1B2344; interpolate-size:allow-keywords}
+@keyframes burEntra{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
+@keyframes flotSale{to{opacity:0;transform:scale(.94)}}
+@keyframes aparece{from{opacity:0;translate:0 -6px}to{opacity:1;translate:0 0}}
+@keyframes toastSale{to{opacity:0;translate:0 10px}}
+@keyframes selDia{0%{transform:scale(1)}45%{transform:scale(1.22)}100%{transform:scale(1)}}
+/* burbujas: nacen desde el día que se pulsó, con un pequeño rebote, y se van con un fundido */
+.cal-bur{animation:burEntra .24s var(--ease-rebote)}
+.cal-bur[data-lado="izq"]{transform-origin:0 var(--fy,50%)} .cal-bur[data-lado="der"]{transform-origin:100% var(--fy,50%)}
+.cal-bur[data-lado="arr"]{transform-origin:var(--fx,50%) 0} .cal-bur[data-lado="aba"]{transform-origin:var(--fx,50%) 100%}
+.flot-sale.flot-sale{animation:flotSale .16s var(--ease-in) both;pointer-events:none}
+.aviso-toast.sale{animation:toastSale .25s var(--ease-in) both}
+.cal-d.sel{animation:selDia .3s var(--ease)}
+/* lo que aparece al repintar (un bloque que se despliega, una fila nueva) entra con un fundido */
+.aparece{animation:aparece .28s var(--ease) both;animation-delay:calc(var(--ai,0) * 35ms)}
+/* los desplegables (<details>) se abren y se cierran deslizando */
+details::details-content{block-size:0;transition:block-size .28s var(--ease),content-visibility .28s allow-discrete}
+details[open]::details-content{block-size:auto}
+details.plegando::details-content{overflow-y:clip}
+/* menús que se muestran y ocultan sin repintar */
+.ctx-menu{animation:none;transition:opacity .16s var(--ease),transform .16s var(--ease),display .16s allow-discrete}
+.ctx-menu[hidden]{display:none;opacity:0;transform:translateY(-6px)}
+@starting-style{.ctx-menu:not([hidden]){opacity:0;transform:translateY(-6px)}}
+.fdesp.abierto .fdesp-panel{animation:none;transition:opacity .16s var(--ease),transform .16s var(--ease)}
+@starting-style{.fdesp.abierto .fdesp-panel{opacity:0;transform:translateY(-6px)}}
+.combo-lista{transform-origin:top center}
+@media (max-width:760px){ .mdia.flot-sale.flot-sale{animation:hojaSale .2s var(--ease-in) both} }
+
+/* días marcados del calendario: un copo en Navidad, una estrella en Nochebuena, Navidad, Nochevieja, Año Nuevo y Reyes, una vela en Semana Santa */
+.cal-d.k-nav,.cal-d.k-ss{position:relative}
+.cal-d.k-nav::after,.cal-d.k-ss::after{content:'';position:absolute;top:2px;right:2px;width:8px;height:8px;background:currentColor;opacity:.75;-webkit-mask:var(--g) center/contain no-repeat;mask:var(--g) center/contain no-repeat;pointer-events:none}
+.cal-d.k-nav{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5'/%3E%3C/svg%3E")}
+.cal-d.k-ss{--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2c2 2.6 2 4.6 0 6.5-2-1.9-2-3.9 0-6.5z'/%3E%3Crect x='9' y='10' width='6' height='12' rx='1.2'/%3E%3C/svg%3E")}
+.cal-d.k-nav:is([data-d$="-12-24"],[data-d$="-12-25"],[data-d$="-12-31"],[data-d$="-01-01"],[data-d$="-01-06"]){--g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2c.7 5 3 7.3 8 8-5 .7-7.3 3-8 8-.7-5-3-7.3-8-8 5-.7 7.3-3 8-8z'/%3E%3C/svg%3E")}
+.cal-d.k-nav:is([data-d$="-12-24"],[data-d$="-12-25"],[data-d$="-12-31"],[data-d$="-01-01"],[data-d$="-01-06"])::after{width:10px;height:10px;top:1px;right:1px;opacity:1;background:var(--tmp-oro)}
+.cal-d.k-fest.k-nav::after,.cal-d.k-fest.k-ss::after{background:#fff}
+.cal-mes[data-m="12"] h4::after,.cal-mes[data-m="1"] h4::after{content:'';display:inline-block;width:12px;height:12px;margin-left:6px;vertical-align:-1px;background:var(--cal-nav-t);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5'/%3E%3C/svg%3E") center/contain no-repeat}
+.cal-bur[data-tema]{overflow:visible}
+.cal-bur[data-tema]::after{content:'';position:absolute;left:14px;right:14px;top:0;height:3px;border-radius:0 0 3px 3px}
+.cal-bur[data-tema="nav"]::after{background:repeating-linear-gradient(90deg,var(--tmp-1) 0 12px,var(--tmp-2) 12px 24px,var(--tmp-oro) 24px 30px)}
+.cal-bur[data-tema="ss"]::after{background:linear-gradient(90deg,var(--tmp-morado),var(--tmp-oro))}
+
+/* temporada: en Navidad (desde el 1 de diciembre), Nochevieja y Año Nuevo, Reyes, Semana Santa y los festivos, la app se viste (html.tmp-on.tmp-<k>; se puede quitar) */
+.tmp-cinta{display:flex;align-items:center;gap:10px;margin:-4px 0 4px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--tc,var(--m-cal)) 9%,var(--surface));color:var(--text)}
+.tmp-cinta .tmp-ico{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:8px;background:var(--tc,var(--m-cal));color:#fff}
+.tmp-cinta .tmp-ico svg{width:18px;height:18px}
+.tmp-cinta .tmp-txt{display:flex;flex-direction:column;min-width:0;flex:1}
+.tmp-cinta b{font-size:14.5px;line-height:1.2} .tmp-cinta small{font-size:12.5px;color:var(--gris)}
+.tmp-off{flex:none;border:0;background:none;color:var(--gris);font:inherit;font-size:12px;cursor:pointer;padding:4px;text-decoration:underline;text-underline-offset:2px}
+.tmp-off:hover{color:var(--text)}
+.tmp-cinta.k-navidad{--tc:var(--tmp-1)} .tmp-cinta.k-anyo{--tc:var(--tmp-noche)} .tmp-cinta.k-reyes{--tc:var(--tmp-oro)} .tmp-cinta.k-ss{--tc:var(--tmp-morado)} .tmp-cinta.k-fiesta{--tc:var(--m-cal)}
+html.tmp-on.tmp-navidad .ini-hoy{border-top-color:var(--tmp-1)}
+html.tmp-on.tmp-anyo .ini-hoy,html.tmp-on.tmp-reyes .ini-hoy{border-top-color:var(--tmp-oro)}
+html.tmp-on.tmp-ss .ini-hoy{border-top-color:var(--tmp-morado)}
+html.tmp-on.tmp-navidad .tmp-cinta .tmp-ico{background:linear-gradient(135deg,var(--tmp-1),#7E0C20)}
+/* guirnalda de luces arriba del lateral (y de la barra en el móvil); franja en Semana Santa y festivos */
+#tmpLuces{position:absolute;left:0;right:0;top:0;pointer-events:none;z-index:2}
+#tmpLuces.tmp-luces{height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='12'%3E%3Cpath d='M0 2Q10 11 20 2' fill='none' stroke='%23ffffff' stroke-opacity='.35'/%3E%3C/svg%3E") repeat-x 0 0/20px 12px}
+#tmpLuces.tmp-luces span{position:absolute;inset:0;background:radial-gradient(circle 2.6px at 10px 8px,var(--c) 96%,transparent) repeat-x var(--p) 0/60px 16px;filter:drop-shadow(0 0 3px var(--c));animation:tmpLuz 2.6s ease-in-out var(--dl) infinite}
+#tmpLuces .l1{--c:#FF5A6E;--p:0px;--dl:0s} #tmpLuces .l2{--c:#5BE08F;--p:20px;--dl:-.9s} #tmpLuces .l3{--c:#FFD36A;--p:40px;--dl:-1.8s}
+html.tmp-anyo #tmpLuces .l1{--c:#FFD36A} html.tmp-anyo #tmpLuces .l2{--c:#E8ECF5} html.tmp-anyo #tmpLuces .l3{--c:#F7B955}
+html.tmp-reyes #tmpLuces .l1,html.tmp-reyes #tmpLuces .l3{--c:#FFD36A} html.tmp-reyes #tmpLuces .l2{--c:#9DB7FF}
+#tmpLuces.tmp-franja{height:3px;background:linear-gradient(90deg,var(--m-cal),#FFB4C2)}
+html.tmp-ss #tmpLuces.tmp-franja{background:linear-gradient(90deg,#7A3FB0,var(--tmp-oro),#7A3FB0)}
+@keyframes tmpLuz{50%{opacity:.3}}
+/* la cabecera del Inicio: nieve, confeti dorado, estrellas de Reyes o la luz de las velas */
+.tmp-capa{position:absolute;inset:0;pointer-events:none;overflow:hidden;container-type:size}
+.tmp-capa i{position:absolute;top:0;left:var(--x);width:var(--s);height:var(--s);opacity:var(--o)}
+.tmp-capa.tmp-navidad i{border-radius:50%;background:#fff;filter:blur(.3px);animation:tmpNieve var(--d) linear var(--r) infinite}
+.tmp-capa.tmp-anyo i,.tmp-capa.tmp-fiesta i{width:calc(var(--s) * .6);height:calc(var(--s) * 1.6);border-radius:1px;background:#FFD36A;animation:tmpConfeti var(--d) linear var(--r) infinite}
+.tmp-capa.tmp-anyo i:nth-child(3n){background:#F1F3F8} .tmp-capa.tmp-anyo i:nth-child(3n+1){background:#F7B955}
+.tmp-capa.tmp-fiesta i:nth-child(3n){background:#fff} .tmp-capa.tmp-fiesta i:nth-child(3n+1){background:#FF8FA3}
+.tmp-capa.tmp-reyes i{top:var(--y);width:calc(var(--s) * 2.4);height:calc(var(--s) * 2.4);background:#FFE39A;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);animation:tmpBrilla calc(var(--d) * .4) ease-in-out var(--r) infinite}
+.tmp-capa.tmp-ss{background:linear-gradient(90deg,rgba(60,22,92,.62),rgba(60,22,92,.15) 70%,transparent)}
+.tmp-capa.tmp-ss i{top:auto;bottom:-6px;border-radius:50%;background:#FFC46B;box-shadow:0 0 8px 2px rgba(255,180,90,.7);animation:tmpSube calc(var(--d) * 1.3) ease-in var(--r) infinite}
+@keyframes tmpNieve{from{transform:translate3d(0,-10px,0)}to{transform:translate3d(var(--dx),calc(100cqh + 10px),0)}}
+@keyframes tmpConfeti{from{transform:translate3d(0,-14px,0) rotate(0)}to{transform:translate3d(var(--dx),calc(100cqh + 14px),0) rotate(540deg)}}
+@keyframes tmpBrilla{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:var(--o);transform:scale(1)}}
+@keyframes tmpSube{0%{opacity:0;transform:translate3d(0,0,0)}20%{opacity:var(--o)}100%{opacity:0;transform:translate3d(var(--dx),calc(-100cqh - 10px),0)}}
+@media (prefers-reduced-motion:reduce){ .tmp-capa{display:none} }
+
 /* ---------- movimiento ---------- */
 @keyframes subir{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes subirc{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
@@ -1733,6 +1856,7 @@ html.oscuro{color-scheme:dark;
   --c-completo:#86A2F6; --c-parcial:#BFA2FF; --c-disc:#F3A762;
 }
 html.oscuro body{background:var(--bg)}
+html.oscuro{--tmp-1:#E5576B; --tmp-2:#4CC28A; --tmp-oro:#E2B85C; --tmp-morado:#B58AE8; --tmp-noche:#8C9BD6}
 html.oscuro{--marino:#162036; --marino-2:#1E2A44; --marino-txt:#B4C0D6; --m-personal:#6F8FF2; --m-jornada:#2DB3A6; --m-vacaciones:#3FB57A; --m-puntos:#A78BFA; --m-cal:#F2708F; --m-rsms:#E8964A; --cal-fest:#C93A50; --cal-loc:#C8632F; --cal-ss:#2E2546; --cal-ss-t:#C4B1FA; --cal-pte:#3A3020; --cal-pte-t:#F0C66B; --cal-nav:#1D3328; --cal-nav-t:#7CD6A5}
 html.oscuro .plantilla th,html.oscuro .segj thead th,html.oscuro .fj-sem thead th,html.oscuro .segj thead tr>:first-child,html.oscuro .vgrid tr.grp th,html.oscuro .vgrid tr.grp td{background:#1E2430;color:var(--gris)}
 html.oscuro .portada .pict{color:#0E1116}
@@ -1768,6 +1892,7 @@ html.oscuro .vgrid td.fin.c-t,html.oscuro .vd.fin.c-t{background:#1E2126}
 html.oscuro .c-r{background:#2D323A;color:#B7BEC9}
 html.oscuro .c-h{background:#1E8A55;color:#fff}
 html.oscuro .c-hd{background:#1690B3;color:#fff}
+html.oscuro .c-ha{background:repeating-linear-gradient(135deg,#5B5BEF 0 5px,#6A6CF4 5px 10px);color:#fff}
 html.oscuro .c-hx{background:#D64545;color:#fff}
 html.oscuro .c-f{background:#22346B;color:#B3C3FF}
 html.oscuro .c-x{background:#3D3158;color:#D0B5FF}
@@ -1832,7 +1957,7 @@ tr.rs-fuera td:not(.rs-ck):not(.rs-num){opacity:.55}
 .rs-pre{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-x:auto;margin:0;white-space:pre}
 @media (max-width:700px){ .rs-fila .flab{min-width:0;width:100%} table.rs-pers th:nth-child(n+4):nth-child(-n+10),table.rs-pers td:nth-child(n+4):nth-child(-n+10){display:none} table.rs-pers td,table.rs-pers th{padding:6px} .rs-num input{width:104px} }
 /* Inicio (10.84): hoy y accesos directos */
-.ini-top{display:grid;grid-template-columns:minmax(280px,1fr) minmax(320px,1.6fr);gap:16px;max-width:980px;margin-bottom:8px}
+.ini-top{display:grid;grid-template-columns:minmax(300px,1fr) minmax(360px,2fr);gap:16px;margin-bottom:8px}
 .ini-top .tarjeta{margin:0}
 .ini-hoy{display:flex;flex-direction:column;gap:6px;border-top:3px solid var(--m-cal)}
 .ih-sem{font-size:12.5px;color:var(--gris);font-weight:500}
@@ -1845,6 +1970,7 @@ tr.rs-fuera td:not(.rs-ck):not(.rs-num){opacity:.55}
 .ih-prov{font-size:12px;margin-top:auto}
 .ini-acc h3{margin:0 0 10px;font-size:15px}
 .ia-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:1400px){ .ia-grid{grid-template-columns:repeat(3,minmax(0,1fr))} }
 .ia-b{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--border);background:var(--surface);border-radius:var(--radius);padding:9px 11px;cursor:pointer;font:inherit;color:var(--text);transition:background var(--duration) var(--ease),border-color var(--duration) var(--ease)}
 .ia-b:hover{background:var(--senal-suave,var(--surface-2));border-color:var(--primary)}
 .ia-b b{display:block;font-size:13.5px;font-weight:600} .ia-b small{display:block;font-size:12px;color:var(--gris)}
@@ -1900,7 +2026,7 @@ html.oscuro .btn.primario{background:linear-gradient(135deg,#3F63DB,#6247C9)}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.94.0';
+const APP_VERSION = '10.98.1';
 /* ---------- bases (aeropuertos): cada una con sus propios datos (10.90, petición del usuario) ----------
    El registro está en 'planning-libre-v10-bases' ({lista:[{id, codigo, nombre, creada}], activa}).
    AGP sigue con la clave de siempre; las demás guardan en 'planning-libre-v10-b-<id>'.
@@ -1920,11 +2046,10 @@ const CLAVE = claveBase(BASE);
 /* nombre de los archivos de copia: los de AGP como siempre; los de otra base llevan su código */
 const PREF_ARCH = BASE.id==='agp' ? 'control-planning' : 'control-planning-' + BASE.codigo;
 const NOVEDADES = {
-  '10.94.0': [
-    { titulo:'Una persona en varios departamentos', donde:'Ficha del trabajador › Otros departamentos',
-      texto:'Si alguien trabaja en más de un departamento, en su ficha pulsa «Añadir otro departamento» y pon el producto, el departamento y su nº de empleado allí. En cada departamento tiene su propio nº, su rotación y sus vacaciones: al elegir un departamento sale con los de ese, y al cambiar de departamento, con los del nuevo. El nombre y las bajas son los mismos en todos. En la plantilla verás «También en …».' },
-    { titulo:'Al importar la rotación de otro departamento', donde:'Importar rotación y vacaciones',
-      texto:'Si en el archivo sale alguien que ya tienes en otro departamento, la app ya no le pisa la rotación de allí: le añade este departamento con el nº del archivo, su rotación y sus vacaciones.' },
+  '10.98.1': [
+    { titulo: 'Toda la pantalla aprovechada', donde: 'Inicio y toda la app', texto: 'En pantallas grandes ya no queda medio monitor vacío. En el Inicio, la tarjeta de hoy y los accesos directos ocupan todo el ancho, con los accesos en 3 columnas, y las tareas pendientes van en 2 columnas (3 en monitores muy anchos). Las tarjetas de cada módulo se reparten a lo ancho, y en un monitor muy ancho el calendario de cada trabajador enseña el año en 2 filas de 6 meses.' },
+    { titulo: 'Vacaciones del año anterior', donde: 'Vacaciones › Por trabajador (menú del día)', texto: 'Para ponerlas, elige «Vacaciones de 2026 (año anterior)» en el menú del día o pulsa Mayús + H. Salen en morado rayado con «HA» y no cuentan en las vacaciones ni en los puntos del año. En su calendario apuntas cuántos días le quedan del año anterior.' },
+    { titulo: 'Más animación y la app vestida en las fechas señaladas', donde: 'Toda la app', texto: 'Las burbujas, los menús y los desplegables se abren y se cierran con transiciones suaves. En Navidad, Nochevieja, Reyes, Semana Santa y los festivos, la app se decora; puedes quitarlo con «Quitar decoración» en la tarjeta de hoy.' },
   ],
   '10.93.0': [
     { titulo:'Rotaciones con los meses arriba', donde:'Importar rotación y vacaciones',
@@ -2441,7 +2566,7 @@ const numSemana = l => Math.round((pd(l) - pd(lunesDe(`${anioSemana(l)}-01-04`))
 const fCorto = s => pd(s).toLocaleDateString('es-ES',{day:'numeric',month:'short',timeZone:'UTC'}).replace('.','');
 const semanaTxt = l => `${fCorto(l)} – ${fCorto(sumaDias(l,6))}${anioSemana(l)!==S.anio?' '+anioSemana(l):''}`;
 const r2 = n => Math.round(n*100)/100;
-function toast(t){ document.querySelectorAll('.aviso-toast').forEach(x=>x.remove()); const d = document.createElement('div'); d.className='aviso-toast'; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(), 2600); }
+function toast(t){ document.querySelectorAll('.aviso-toast').forEach(x=>x.remove()); const d = document.createElement('div'); d.className='aviso-toast'; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.classList.add('sale'), 2350); setTimeout(()=>d.remove(), 2600); }
 const ICO = {
   estrella:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>',
   flecha:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
@@ -2693,8 +2818,11 @@ function diasBaja(t, y=S.anio){
   const a = diasActivos(t, y); let n = 0; b.forEach(d=>{ if(a.has(d)) n++; }); return n;
 }
 /* ---------- rotación anual: un código por día; vacío = día de trabajo ---------- */
-const NO_TRABAJO = new Set(['R','H','F','X','AJ','PR','PNR','V','VAC','B','IT','BAJA','L','LIBRE','D','DESC','?']);
+const NO_TRABAJO = new Set(['R','H','HA','F','X','AJ','PR','PNR','V','VAC','B','IT','BAJA','L','LIBRE','D','DESC','?']);
 const COD_VAC = new Set(['H','V','VAC']);
+/* HA = vacaciones del año anterior (10.98, petición del usuario): no es día de trabajo y la persona no está, pero no cuenta en las vacaciones del año ni en los puntos */
+const COD_FUERA = new Set(['H','V','VAC','HA']);
+const esFuera = c => COD_FUERA.has(c || '');
 const COD_NOMBRE = { '':'casillas vacías', R:'descanso', H:'vacaciones', F:'festivo', X:'festivo de empresa', AJ:'ajuste de jornada', PR:'permiso retribuido', PNR:'permiso no retribuido', V:'vacaciones', VAC:'vacaciones', B:'baja', IT:'baja', '?':'sin dato' };
 const _rot = new Map();
 function rotDe(t, y){ const s = t.rot?.[y]; if(!s) return null; let a = _rot.get(s); if(!a){ a = s.split(','); _rot.set(s, a); } return a; }
@@ -2855,6 +2983,125 @@ function marcarNav(){
 }
 addEventListener('resize', ()=>{ clearTimeout(marcarNav._t); marcarNav._t = setTimeout(marcarNav, 80); });
 document.fonts?.ready.then(()=>marcarNav());
+
+
+/* vacaciones del año anterior (10.98): cuántas le quedan de y-1 (t.vacAnt {'AAAA': n}, a mano) y cuántas tiene puestas (HA) */
+const haDe = (t, y) => diasDelAnio(y).filter(d=>diaDe(t, d)==='HA');
+function vacAntHTML(t, y){
+  const ds = haDe(t, y), n = Number(t.vacAnt?.[y]) || 0, p = ds.length, falta = n - p;
+  const est = !n && !p ? '' : falta===0 ? '<span class="vprog-est ok">Todas puestas</span>' : falta > 0 ? `<span class="vprog-est falta">Le faltan ${falta}</span>` : `<span class="vprog-est pasa">${-falta} de más</span>`;
+  return `<div class="vprog vant"><div class="vprog-cab"><b><i class="c-ha vant-i">HA</i> Vacaciones de ${y-1} (año anterior)</b>${est}</div>
+    <label class="vant-n">Le quedan de ${y-1}: <input type="number" min="0" max="60" inputmode="numeric" value="${n || ''}" placeholder="0" onchange="ponerVacAnt('${t.id}', ${y}, this.value)"> días · <b>${p}</b> puesto${p===1?'':'s'} en ${y}</label>
+    ${p ? `<div class="vtramos">${tramosDias(ds).map(r=>`<span>${tramoTxt(r)}${r.n>1 ? ` <small>(${r.n})</small>` : ''}</span>`).join('')}</div>`
+      : '<p class="vant-ayuda">Elige días de trabajo en su calendario y pulsa «Vacaciones de ' + (y-1) + '» (o Mayús + H). Salen en morado rayado con «HA» y no cuentan en las vacaciones ni en los puntos de ' + y + '.</p>'}</div>`;
+}
+function ponerVacAnt(id, y, v){
+  const t = S.trabajadores.find(x=>x.id===id); if(!t) return;
+  const n = Math.max(0, Math.min(60, Math.round(Number(String(v).replace(',', '.')) || 0)));
+  t.vacAnt = { ...(t.vacAnt || {}) }; if(n) t.vacAnt[y] = n; else delete t.vacAnt[y];
+  if(!Object.keys(t.vacAnt).length) delete t.vacAnt;
+  guardar(); pintar();
+}
+/* ---------- animaciones (10.98) ---------- */
+const SIN_MOV = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* una burbuja o menú flotante se va con un fundido: pierde su id al momento, así la app ya lo da por cerrado */
+function salirFlot(el){
+  if(!el) return;
+  if(SIN_MOV()){ el.remove(); return; }
+  el.removeAttribute('id'); el.setAttribute('aria-hidden','true'); el.classList.add('flot-sale');
+  setTimeout(()=>el.remove(), 220);
+}
+/* al repintar, lo que no estaba antes (un bloque que se despliega, una fila nueva) entra con un fundido.
+   Se compara la «firma» (etiqueta y clases, sin las de estado) de cada elemento con su camino; no se entra en tablas,
+   ni en listas o rejillas de más de 27 elementos (días de los calendarios), y si sale demasiado nuevo no se anima nada */
+const ANI_ESTADO = new Set(['on','act','sel','activo','abierto','hoy','quieto','entrando','anim','pulsado','aparece','saliendo','salta','lleno','sobre','en-sub','cal-fija','plegando']);
+const ANI_BLOQUE = /^(DIV|SECTION|FIELDSET|DETAILS|P|UL|OL|LI|LABEL|FORM|ARTICLE|ASIDE|H2|H3|H4|NAV)$/;
+const firmaAni = el => el.tagName + '.' + [...el.classList].filter(c=>!ANI_ESTADO.has(c)).sort().join('.');
+function recorrerAni(nodos, cam, f, cont){
+  for(const el of nodos){ if(el.nodeType!==1 || ++cont.n > 6000) continue;
+    const c = cam + '>' + firmaAni(el);
+    if(f(c, el)!==false && el.children.length < 28 && !/^(TABLE|SELECT|svg)$/i.test(el.tagName)) recorrerAni(el.children, c, f, cont); }
+}
+function animarNuevos(viejos, nuevos){
+  if(SIN_MOV()) return;
+  const antes = new Map(); recorrerAni(viejos, '', c=>{ antes.set(c, (antes.get(c)||0) + 1); }, {n:0});
+  if(!antes.size) return;
+  const vistos = new Map(), marcar = [];
+  recorrerAni(nuevos, '', (c, el)=>{ const k = vistos.get(c)||0; vistos.set(c, k+1);
+    if(k >= (antes.get(c)||0)){ if(ANI_BLOQUE.test(el.tagName)) marcar.push(el); return false; } }, {n:0});
+  if(!marcar.length || marcar.length > 24) return;
+  marcar.forEach((el, i)=>{ el.style.setProperty('--ai', Math.min(i, 6)); el.classList.add('aparece');
+    el.addEventListener('animationend', ()=>el.classList.remove('aparece'), {once:true}); });
+}
+/* los diálogos se repintan enteros (.quieto): lo nuevo de dentro entra igual */
+new MutationObserver(rs=>{
+  const v = [], n = []; rs.forEach(r=>{ v.push(...r.removedNodes); n.push(...r.addedNodes); });
+  const fv = v.find(x=>x.classList?.contains('fondo')), fn = n.find(x=>x.classList?.contains('fondo'));
+  if(fv && fn && fn.classList.contains('quieto') && fv.querySelector('.dlg')?.classList[1]===fn.querySelector('.dlg')?.classList[1]) animarNuevos([fv], [fn]);
+}).observe(document.getElementById('capa'), {childList:true});
+/* los <details> se despliegan deslizando: mientras dura, se recorta lo que sobresale */
+document.addEventListener('toggle', e=>{ const d = e.target; if(d.tagName!=='DETAILS' || SIN_MOV()) return;
+  d.classList.add('plegando'); clearTimeout(d._pl); d._pl = setTimeout(()=>d.classList.remove('plegando'), 320); }, true);
+
+/* ---------- temporada (10.98): en los días más marcados del calendario la app se viste ----------
+   Navidad (del 1 de diciembre al 4 de enero), Nochevieja y Año Nuevo, Reyes (5 y 6 de enero), Semana Santa y cualquier festivo de la provincia.
+   La decoración se quita o se pone desde el Inicio y se recuerda en este dispositivo. */
+const CLAVE_DECO = 'planning-libre-v10-deco';
+function decoOn(){ try { return localStorage.getItem(CLAVE_DECO)!=='no'; } catch(e){ return true; } }
+function decoracion(on){ try { localStorage.setItem(CLAVE_DECO, on ? 'si' : 'no'); } catch(e){} aplicarTemporada(); pintar(); }
+const SS_DIAS = ['Domingo de Ramos','Lunes Santo','Martes Santo','Miércoles Santo','Jueves Santo','Viernes Santo','Sábado Santo','Domingo de Resurrección'];
+function temporada(d=hoyIso()){
+  const clave = d + '|' + provCal(); if(temporada._k===clave) return temporada._v;
+  const y = Number(d.slice(0,4)), md = d.slice(5), dias = h => Math.round((pd(h) - pd(d)) / 864e5);
+  const quedan = (n, que) => n===1 ? `Mañana es ${que}` : `Faltan ${n} días para ${que}`;
+  let t = null;
+  if(md==='12-31') t = { k:'anyo', t:'Nochevieja', s:`Mañana empieza ${y+1}` };
+  else if(md==='01-01') t = { k:'anyo', t:`¡Feliz ${y}!`, s:'Año Nuevo' };
+  else if(md==='01-05') t = { k:'reyes', t:'Noche de Reyes', s:'Mañana es el día de Reyes' };
+  else if(md==='01-06') t = { k:'reyes', t:'Día de Reyes', s:'Último día de Navidad' };
+  else if(md>='12-01'){ const n = dias(`${y}-12-24`);
+    t = n > 0 ? { k:'navidad', t:'Llega la Navidad', s:quedan(n, 'Nochebuena') }
+      : md==='12-24' ? { k:'navidad', t:'Feliz Nochebuena', s:'Mañana es Navidad' }
+      : { k:'navidad', t:'Feliz Navidad', s:quedan(dias(`${y}-12-31`), 'Nochevieja') }; }
+  else if(md<='01-04') t = { k:'navidad', t:`Feliz ${y}`, s:quedan(dias(`${y}-01-05`), 'la Noche de Reyes') };
+  else { const ss = ssCal(y);
+    if(ss && d>=ss.desde && d<=ss.hasta){ const o = dias(ss.desde) * -1;
+      t = { k:'ss', t:'Semana Santa', s: diaSem(ss.desde)===6 && SS_DIAS[o] ? SS_DIAS[o] : `Del ${fCorto(ss.desde)} al ${fCorto(ss.hasta)}` }; }
+    else { const o = marcasCal(y).get(d); if(o && (o.k.has('fest') || o.k.has('loc'))) t = { k:'fiesta', t:o.n[0] || 'Festivo', s:`Hoy es festivo en ${provCal()}` }; } }
+  temporada._k = clave; temporada._v = t; return t;
+}
+const ICO_TMP = {
+  navidad:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg>',
+  anyo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg>',
+  reyes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>',
+  ss:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c2 2.6 2 4.6 0 6.5-2-1.9-2-3.9 0-6.5z"/><rect x="9" y="10" width="6" height="12" rx="1.2"/></svg>',
+  fiesta:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c.7 5 3 7.3 8 8-5 .7-7.3 3-8 8-.7-5-3-7.3-8-8 5-.7 7.3-3 8-8z"/></svg>',
+};
+function cintaTemporada(){
+  const t = temporada(); if(!t) return '';
+  return `<div class="tmp-cinta k-${t.k}"><span class="tmp-ico">${ICO_TMP[t.k]}</span><span class="tmp-txt"><b>${esc(t.t)}</b><small>${esc(t.s)}</small></span>
+    <button type="button" class="tmp-off" onclick="decoracion(${decoOn() ? 'false' : 'true'})">${decoOn() ? 'Quitar decoración' : 'Decorar la app'}</button></div>`;
+}
+/* partículas de la cabecera: siempre en el mismo sitio (no saltan al repintar), cada una con su ritmo */
+function capaTemporada(){
+  const t = temporada(); if(!t || !decoOn()) return '';
+  const n = { navidad:24, anyo:26, reyes:14, ss:12, fiesta:18 }[t.k] || 0, r = (i, a) => { const x = Math.sin((i + 1) * a) * 10000; return x - Math.floor(x); };
+  let h = '';
+  for(let i=0; i<n; i++) h += `<i style="--x:${(r(i,12.99)*100).toFixed(1)}%;--y:${(r(i,3.7)*85).toFixed(1)}%;--s:${(2+r(i,78.23)*3.5).toFixed(1)}px;--d:${(6+r(i,39.3)*7).toFixed(1)}s;--r:-${(r(i,93.9)*13).toFixed(1)}s;--dx:${Math.round((r(i,4.1)-.5)*70)}px;--o:${(.55+r(i,7.7)*.45).toFixed(2)}"></i>`;
+  return `<div class="tmp-capa tmp-${t.k}" aria-hidden="true">${h}</div>`;
+}
+/* la clase de la página y la guirnalda (o la franja) del lateral */
+function aplicarTemporada(){
+  const t = temporada(), h = document.documentElement, on = !!t && decoOn();
+  const cls = on ? ['tmp-on', 'tmp-' + t.k] : [];
+  [...h.classList].filter(c=>c.startsWith('tmp-') && !cls.includes(c)).forEach(c=>h.classList.remove(c)); cls.forEach(c=>h.classList.add(c));
+  const quiere = !on ? '' : ['navidad','anyo','reyes'].includes(t.k) ? 'tmp-luces' : 'tmp-franja';
+  let g = document.getElementById('tmpLuces');
+  if(!quiere){ g?.remove(); return; }
+  if(g && g.className===quiere) return;
+  if(!g){ g = document.createElement('div'); g.id = 'tmpLuces'; g.setAttribute('aria-hidden','true'); document.querySelector('header.shell')?.prepend(g); }
+  g.className = quiere; g.innerHTML = quiere==='tmp-luces' ? '<span class="l1"></span><span class="l2"></span><span class="l3"></span>' : '';
+}
 /* cerrar un diálogo con su animación de salida, sin esperar: la capa queda libre al momento */
 function vaciarCapa(){
   const capa = $('#capa'), f = capa.querySelector('.fondo');
@@ -2872,7 +3119,10 @@ function pintar(cambio){
   if(!V[UI.vista]) UI.vista = 'inicio';
   const m = $('#main'), hv = HUBS[UI.vista];
   m.classList.toggle('en-sub', !!hv && !UI.hub[UI.vista]); m.classList.toggle('cal-fija', UI.vista==='calendario'); if(UI.vista!=='calendario' && $('#calBur')) cerrarBurCal();
+  const clv = UI.vista + '|' + (hv ? (UI.hub[UI.vista] ? 'hub' : subActual(UI.vista)) : ''), viejos = !cambio && pintar._clv===clv ? [...m.children] : null;
   m.innerHTML = !hv ? V[UI.vista]() : UI.hub[UI.vista] ? vHub(UI.vista) : migasSub(UI.vista) + V[UI.vista]();
+  pintar._clv = clv; if(viejos) animarNuevos(viejos, m.children);
+  aplicarTemporada();
   if(cambio){ m.classList.remove('entrando'); void m.offsetWidth; m.classList.add('entrando'); clearTimeout(pintar._t); pintar._t = setTimeout(()=>m.classList.remove('entrando'), 800);
     if(UI.vista==='inicio') contarCifras(); }
   marcarNav(); bloquearLado(); if(document.querySelector('[data-imgbase]')) cargarImgsBases();
@@ -3015,7 +3265,7 @@ function quitarFotoBase(id){ const b = BASES.lista.find(x=>x.id===id); if(!b) re
 /* cabecera de la base en el Inicio, como la del destino en una app de viajes */
 function heroBase(grande){
   const ahora = new Date(), hora = ahora.getHours(), saludo = hora < 7 ? 'Buenas noches' : hora < 14 ? 'Buenos días' : hora < 21 ? 'Buenas tardes' : 'Buenas noches';
-  return `<div class="hero-base${grande?' grande':''} anim">${coverBase(BASE)}<div class="hero-txt"><small>${saludo} · estás en</small><b>${esc(BASE.codigo)}</b><span>${esc(BASE.nombre)}</span></div>
+  return `<div class="hero-base${grande?' grande':''} anim">${coverBase(BASE)}${capaTemporada()}<div class="hero-txt"><small>${saludo} · estás en</small><b>${esc(BASE.codigo)}</b><span>${esc(BASE.nombre)}</span></div>
     <button type="button" class="hero-cambiar" onclick="cambiarBase()">Cambiar de base</button>${creditoBase(BASE)}</div>`;
 }
 
@@ -3235,7 +3485,7 @@ function vInicio(){
   if(k0 && conRot.length && !hayCupos(k0)) T.push(['info','Vacaciones', `Cupos de ${S.anio} sin configurar`, aniosCupo(k0).length ? `Cada año lleva sus cupos y ${S.anio} aún no tiene. Puedes copiar los de ${aniosCupo(k0).filter(x=>x<S.anio).pop() || aniosCupo(k0)[0]} y cambiar lo que sea distinto.` : 'Di cuántos pueden estar de vacaciones a la vez para que la app avise.', 'Configurar cupos', 'abrirCupos()']);
   if(sinGrupo.length && k0 && hayCupos(k0)) T.push(['info','Vacaciones', `${sinGrupo.length} sin grupo de rotación`, `No cuentan en el cupo de ningún grupo · ${quien(sinGrupo)}`, 'Ponerles grupo', 'abrirCupos()']);
   if(inc.length) T.push(['aviso','Personal', `${inc.length} ficha${inc.length===1?'':'s'} sin jornada completa`, quien(inc), inc.length===1 ? 'Abrir la ficha' : 'Ver cuáles', 'abrirIncompletas()']);
-  if(fdFest.length) T.push(['aviso','Vacaciones', `${fdFest.length} fijo${fdFest.length===1?'':'s'} discontinuo${fdFest.length===1?'':'s'} con festivos en su inactividad`, `En la inactividad no se generan festivos: revisa su rotación. ${quien(fdFest)}.`, fdFest.length===1 ? 'Revisar' : 'Revisar el primero', `irTrab('${fdFest[0].id}')`]);
+  if(fdFest.length) T.push(['aviso','Vacaciones', `${fdFest.length} fijo${fdFest.length===1?'':'s'} discontinuo${fdFest.length===1?'':'s'} con festivos en su inactividad`, `En la inactividad no se generan festivos: revisa su rotación. ${quien(fdFest)}.`, fdFest.length===1 ? 'Revisar' : 'Ver quiénes', fdFest.length===1 ? `revisarFestIna('${fdFest[0].id}')` : 'abrirFestIna()']);
   if(fdCorto.length) T.push(['aviso','Personal', `${fdCorto.length} fijo${fdCorto.length===1?'':'s'} discontinuo${fdCorto.length===1?'':'s'} con menos de ${MIN_INACTIVO} días de inactividad`, quien(fdCorto), 'Ver quiénes', "UI.perTab='plan';UI.filtro=['discontinuo'];ir('personal','plan')"]);
   if(abiertas.length) T.push(['info','Personal', `${abiertas.length} baja${abiertas.length===1?'':'s'} sin fecha de alta`, `Siguen contando hasta hoy · ${quien(abiertas)}`, 'Ver bajas', "ir('personal','bajas')"]);
   if(juntos.length) T.push(['info','Personal', `${juntos.length} con el nombre y los apellidos juntos`, 'Sepáralos para que se ordenen y se encuentren bien.', 'Separarlos', 'abrirSeparar()']);
@@ -3276,8 +3526,8 @@ function iniHoyHTML(ts){
   /* el próximo festivo, este año o el que viene */
   const prox = [...festProv(y).fs, ...festProv(y+1).fs].filter(f=>f.d > hoy).sort((a,b)=>a.d.localeCompare(b.d))[0];
   const falta = prox ? Math.round((pd(prox.d) - pd(hoy)) / 864e5) : null;
-  const vac = ts.filter(t=>COD_VAC.has(diaDe(t, hoy)||'')).length, baja = ts.filter(t=>diaDe(t, hoy)==='B').length, ina = ts.filter(t=>diaDe(t, hoy)==='INA').length;
-  const hoyC = `<div class="tarjeta ini-hoy anim" style="--i:1"><span class="ih-sem">Hoy · semana ${numSemana(lunesDe(hoy))}</span>
+  const vac = ts.filter(t=>esFuera(diaDe(t, hoy))).length, baja = ts.filter(t=>diaDe(t, hoy)==='B').length, ina = ts.filter(t=>diaDe(t, hoy)==='INA').length;
+  const hoyC = `<div class="tarjeta ini-hoy anim" style="--i:1">${cintaTemporada()}<span class="ih-sem">Hoy · semana ${numSemana(lunesDe(hoy))}</span>
       <b class="ih-fecha">${fLargo2(hoy)}</b>${estado}
       ${prox ? `<span class="ih-prox">Próximo festivo: <b>${esc(prox.n)}</b>, ${DIAS_LARGO[diaSem(prox.d)]} ${fCorto(prox.d)} · ${falta===1 ? 'mañana' : `dentro de ${falta} días`}</span>` : ''}
       <span class="ih-gente">${[vac ? `${vac} de vacaciones` : '', baja ? `${baja} de baja` : '', ina ? `${ina} inactivo${ina===1?'':'s'}` : ''].filter(Boolean).join(' · ') || 'Nadie del departamento de vacaciones ni de baja'}</span>
@@ -3327,7 +3577,7 @@ function vPersonal(){
   const jorTxt = t => conBanda(t) ? `${sinGarantia(t)?'Sin garantía':`${nh(mesesFD(t))} meses`} · ${bandaPct()}` : `${semanaEf(t)==null?'—':nh(semanaEf(t))+' h/sem'} · ${pctEf(t)==null?'—':nh(pctEf(t))+' %'}`;
   /* cómo está hoy: de baja, parado (fijo discontinuo), de vacaciones o en activo */
   const hoyDe = t => { const c = diaDe(t, hoy);
-    return c==='B' ? '<span class="pl-hoy baja">De baja</span>' : c==='INA' ? '<span class="pl-hoy ina">Inactivo</span>' : COD_VAC.has(c||'') ? '<span class="pl-hoy vac">De vacaciones</span>' : '<span class="pl-hoy ok">En activo</span>'; };
+    return c==='B' ? '<span class="pl-hoy baja">De baja</span>' : c==='INA' ? '<span class="pl-hoy ina">Inactivo</span>' : esFuera(c) ? '<span class="pl-hoy vac">De vacaciones</span>' : '<span class="pl-hoy ok">En activo</span>'; };
   const grupoTd = t => `${t.grupo ? esc(t.grupo) : '<span class="muted">Sin grupo</span>'}${esSup(t)?' <span class="sup-p">Sup.</span>':''}`;
   const filas = ts.map(t=>{ const c = CONTRATOS[t.contrato];
     return `<tr onclick="abrirFicha('${t.id}')">
@@ -3342,7 +3592,7 @@ function vPersonal(){
       <div class="l2"><span>${avisos(t) || jorTxt(t)}${t.reducido?' · reducida':''}</span>${hoyDe(t)}</div>
       <div class="l3"><span>${grupoTd(t)}</span><span>${vacDe(t)} días de vacaciones</span></div>
       <div class="l4"><span class="pl-calm" role="button" tabindex="0" onclick="event.stopPropagation();verCalendario('${t.id}')" onkeydown="if(event.key==='Enter'){event.stopPropagation();event.preventDefault();verCalendario('${t.id}')}">${ICO.calendario} Ver su calendario</span></div></button>`).join('');
-  const nSup = todos.filter(esSup).length, nBaja = todos.filter(t=>diaDe(t, hoy)==='B').length, nIna = todos.filter(t=>diaDe(t, hoy)==='INA').length, nVac = todos.filter(t=>COD_VAC.has(diaDe(t, hoy)||'')).length, nSinGr = todos.filter(t=>!t.grupo).length;
+  const nSup = todos.filter(esSup).length, nBaja = todos.filter(t=>diaDe(t, hoy)==='B').length, nIna = todos.filter(t=>diaDe(t, hoy)==='INA').length, nVac = todos.filter(t=>esFuera(diaDe(t, hoy))).length, nSinGr = todos.filter(t=>!t.grupo).length;
   const CT = [['completo','Tiempo completo'],['parcial','Tiempo parcial'],['discontinuo','Fijos discontinuos']];
   const resumenPl = `<section class="pl-res anim" style="--i:1"><div class="pl-res-t"><h3>${todos.length} persona${todos.length===1?'':'s'}</h3>
       <div class="vr-barra">${CT.filter(([k])=>cuenta(k)).map(([k])=>`<i style="flex:${cuenta(k)};background:${CONTRATOS[k].color}"></i>`).join('')}</div>
@@ -3783,7 +4033,7 @@ function colocarMenuCiclo(){
     if(y < 8) y = Math.max(8, vh - h - 8); }
   m.style.left = Math.max(8, x) + 'px'; m.style.top = y + 'px';
 }
-function cerrarMenuCiclo(){ $('#menuCiclo')?.remove(); MCIC = null; marcarCic(); }
+function cerrarMenuCiclo(){ salirFlot($('#menuCiclo')); MCIC = null; marcarCic(); }
 function marcarCic(){ document.querySelectorAll('.cic-d').forEach(b=>b.classList.toggle('on', !!MCIC && b.dataset.ci===`${MCIC.i}-${MCIC.j}`)); }
 /* va al día siguiente (o anterior) del ciclo con el menú abierto */
 function siguienteCiclo(n){
@@ -4330,7 +4580,7 @@ function ajustesHTML(ts, y){
   const filas = con.map(({t, a})=>{
     const [cl] = est[a.est];
     const pill = a.est==='ok' ? `<span class="aj-p ok">Puestos</span>` : `<span class="aj-p ${cl}">${a.est==='falta' ? `Faltan ${nh(Math.round(-a.dif*10)/10)}` : `${nh(Math.round(a.dif*10)/10)} de más`}</span>`;
-    return `<tr onclick="ir('vacaciones','trab');irTrab('${t.id}')" title="Abrir su calendario para poner los AJ">
+    return `<tr onclick="irTrab('${t.id}')" title="Abrir su calendario para poner los AJ">
       <th>${esc(t.nombre)}${t.reducido?' <span class="chip reducida">Reducida</span>':''}${a.propia?'<div class="sub">Rotación propia: horas de su ciclo</div>':''}${a.vacPend?`<div class="sub">≈ le faltan ${a.vacPend} días de vacaciones por poner: ya están descontados</div>`:''}${a.sinDato?`<div class="sub">${a.sinDato} días sin dato en la rotación</div>`:''}</th>
       <td class="num m-oc">${a.propia?'≈ ':''}${nh(Math.round(a.hd*100)/100)} h</td><td class="num m-oc">${a.vacPend?'≈ ':''}${a.dias}</td><td class="num m-oc">${nh(Math.round(a.horas))} h</td><td class="num m-oc">${nh(Math.round(a.comp))} h</td>
       <td class="num m-oc">${a.sobra>0 ? nh(Math.round(a.sobra*10)/10)+' h' : '—'}</td><td class="num aj-toca"><b>${nh(Math.round(a.tocan*10)/10)}</b><div class="sub">${ajTxt(a)}</div></td><td class="num">${a.aj}</td><td>${pill}</td></tr>`;
@@ -4582,7 +4832,7 @@ function tablaJ(r, ss, corte){
    discontinuos, su inactividad.
    ========================================================= */
 const DIA_EST = {
-  T:{cls:'c-t', txt:'', nombre:'Trabaja'}, R:{cls:'c-r', txt:'R', nombre:'Descanso'}, H:{cls:'c-h', txt:'H', nombre:'Vacaciones'},
+  T:{cls:'c-t', txt:'', nombre:'Trabaja'}, R:{cls:'c-r', txt:'R', nombre:'Descanso'}, H:{cls:'c-h', txt:'H', nombre:'Vacaciones'}, HA:{cls:'c-ha', txt:'HA', nombre:'Vacaciones del año anterior'},
   V:{cls:'c-h', txt:'V', nombre:'Vacaciones'}, VAC:{cls:'c-h', txt:'V', nombre:'Vacaciones'},
   F:{cls:'c-f', txt:'F', nombre:'Festivo'}, X:{cls:'c-x', txt:'X', nombre:'Festivo de empresa'}, AJ:{cls:'c-aj', txt:'AJ', nombre:'Ajuste de jornada'},
   PR:{cls:'c-p', txt:'PR', nombre:'Permiso retribuido'}, PNR:{cls:'c-p', txt:'PNR', nombre:'Permiso no retribuido'},
@@ -4590,7 +4840,7 @@ const DIA_EST = {
 };
 /* días sueltos → tramos seguidos {desde, hasta, n} */
 function tramosDias(ds){ const out = []; [...ds].sort().forEach(d=>{ const u = out[out.length-1]; if(u && sumaDias(u.hasta, 1)===d){ u.hasta = d; u.n++; } else out.push({ desde:d, hasta:d, n:1 }); }); return out; }
-const LEYENDA_VAC = ['T','R','H','F','X','AJ','PR','INA','B'];
+const LEYENDA_VAC = ['T','R','H','HA','F','X','AJ','PR','INA','B'];
 /* días de vacaciones que pasan de las que le tocan: los últimos del año, a partir del que hace vacDe + 1 */
 let _EXC = { k:null, v:new Map() };
 function excesoVac(t, y){
@@ -4610,7 +4860,7 @@ function ajReparto(t, y){
   return r;
 }
 const clsVac = (t, d, c, e) => c==='AJ' ? (AJ_QUIEN[ajQuien(t, d)]?.cls || e.cls) : !COD_VAC.has(c||'') ? e.cls : excesoVac(t, Number(d.slice(0,4))).has(d) ? 'c-hx' : movidoA(t, d) ? 'c-hd' : e.cls;
-const notaVac = (t, d, c) => c==='AJ' ? ` · ${AJ_QUIEN[ajQuien(t, d)]?.txt || 'sin decir quién lo elige'}` : COD_VAC.has(c||'') && excesoVac(t, Number(d.slice(0,4))).has(d) ? ' · de más: pasa de las que le tocan' : '';
+const notaVac = (t, d, c) => c==='HA' ? ` · son vacaciones de ${Number(d.slice(0,4)) - 1} (año anterior); no cuentan en las de ${d.slice(0,4)}` : c==='AJ' ? ` · ${AJ_QUIEN[ajQuien(t, d)]?.txt || 'sin decir quién lo elige'}` : COD_VAC.has(c||'') && excesoVac(t, Number(d.slice(0,4))).has(d) ? ' · de más: pasa de las que le tocan' : '';
 const DIAS_SEM = ['L','M','X','J','V','S','D'];
 const MESES_L = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 /* qué tiene un trabajador un día: inactividad y baja mandan; si no, su rotación (null si no hay) */
@@ -4698,7 +4948,7 @@ function ocupacion(y){
   const ds = diasDelAnio(y), out = {}, cero = () => new Array(ds.length).fill(0);
   S.trabajadores.forEach(t=>{ if(!tieneRot(t, y)) return; const o = out[orgClave(t)] || (out[orgClave(t)] = { tot:cero(), s:cero(), g:{} });
     const g = o.g[t.grupo||''] || (o.g[t.grupo||''] = { n:cero(), s:cero() });
-    ds.forEach((d,i)=>{ if(COD_VAC.has(diaDe(t, d)||'')){ o.tot[i]++; g.n[i]++; if(esSup(t)){ g.s[i]++; o.s[i]++; } } }); });
+    ds.forEach((d,i)=>{ if(esFuera(diaDe(t, d))){ o.tot[i]++; g.n[i]++; if(esSup(t)){ g.s[i]++; o.s[i]++; } } }); });
   _OCUP = { k, v:out }; return out;
 }
 /* lo que incumple el cupo un día en un departamento */
@@ -4721,10 +4971,10 @@ const llenoOrg = (k, d) => { const o = ocupacion(Number(d.slice(0,4)))[k], md = 
 /* por qué un día no cumple el cupo para t: si ya está de vacaciones, contándole; si no, como si se las pusiera */
 function motivosCupo(t, d){
   const k = orgClave(t), o = ocupacion(Number(d.slice(0,4)))[k], i = idxDia(d), out = [];
-  const mas = COD_VAC.has(diaDe(t, d)||'') ? 0 : 1, md = maxDep(k, d), tot = (o?.tot[i]||0) + mas;
+  const mas = esFuera(diaDe(t, d)) ? 0 : 1, md = maxDep(k, d), tot = (o?.tot[i]||0) + mas;
   const fe = p => p ? ` (del ${fCorto(p.desde)} al ${fCorto(p.hasta)})` : '';
   /* quiénes más están de vacaciones ese día, para que se vea por qué */
-  const otros = filtro => S.trabajadores.filter(x=>x.id!==t.id && orgClave(x)===k && filtro(x) && COD_VAC.has(diaDe(x, d)||'')).map(x=>`${x.nom || x.nombre}${esSup(x)?' (sup.)':''}`);
+  const otros = filtro => S.trabajadores.filter(x=>x.id!==t.id && orgClave(x)===k && filtro(x) && esFuera(diaDe(x, d))).map(x=>`${x.nom || x.nombre}${esSup(x)?' (sup.)':''}`);
   if(md && tot>md.max) out.push(`departamento${fe(md.per)}: máx. ${md.max} a la vez; ya están ${otros(()=>true).join(', ')}`);
   { const pd = puestosDep(k, d), su = esSup(t), lim = su ? pd.sup : pd.ag, ya = su ? (o?.s[i]||0) : (o ? o.tot[i]-o.s[i] : 0);
     if(lim!=null && ya + mas > lim) out.push(`departamento${fe(pd.per)}: ${lim===0 ? `ningún ${su?'supervisor':'agente'}` : `máx. ${lim} ${su ? (lim===1?'supervisor':'supervisores') : (lim===1?'agente':'agentes')}`} a la vez, sea del grupo que sea${lim ? `; ya está${otros(y=>esSup(y)===su).length===1?'':'n'} ${otros(y=>esSup(y)===su).join(', ')}` : ''}`); }
@@ -4913,7 +5163,15 @@ function abrirCupos(k, quieto){
   const d = $('#capa .dlg'); if(d && quieto) d.scrollTop = sc;
 }
 const irDia = d => { UI.vacTab = 'dep'; UI.vacZoom = 'mes'; UI.vacMes = Number(d.slice(5,7))-1; pintar(); };
-const irTrab = id => { ponerSub('vacaciones','trab'); UI.vacTrab = id; pintar(); window.scrollTo({top:0, behavior:'smooth'}); };
+/* abre a una persona en Vacaciones › Por trabajador, se esté donde se esté (10.94.1: desde Pendiente no llevaba a ningún sitio) */
+function irTrab(id){
+  const t = S.trabajadores.find(x=>x.id===id);
+  if(t){ UI.vacQ = ''; if(!fpasa('vacCon', t.contrato)) UI.vacCon = [];
+    if(t.negocio && !fpasa('vacProd', t.negocio)) UI.vacProd = [t.negocio];
+    if(t.depto && !fpasa('vacDep', t.depto)) UI.vacDep = [t.depto]; }
+  if(UI.vista!=='vacaciones'){ ir('vacaciones', 'trab'); UI.vacTrab = id; if(UI.vista==='vacaciones') pintar(true); return; }
+  ponerSub('vacaciones','trab'); UI.vacTrab = id; pintar(); window.scrollTo({top:0, behavior:'smooth'});
+}
 /* barra de vacaciones puestas frente a las que le tocan */
 function barraVac(t, y, grande){
   const h = vacEnRot(t, y), v = vacDe(t); if(h==null) return `<span class="vbar sin"><span class="muted">sin rotación</span></span>`;
@@ -5216,7 +5474,9 @@ function elegirDiaCal(d){
   el.classList.add('sel'); el.setAttribute('aria-pressed','true');
   const b = $('#calBur') || Object.assign(document.createElement('div'), { id:'calBur', className:'cal-bur' });
   b.setAttribute('role','dialog'); b.setAttribute('aria-label', fLargo2(d));
-  b.innerHTML = detalleCal(d, marcasCal(Number(d.slice(0,4))));
+  const mkd = marcasCal(Number(d.slice(0,4))), ok = mkd.get(d)?.k;
+  if(ok?.has('nav')) b.dataset.tema = 'nav'; else if(ok?.has('ss')) b.dataset.tema = 'ss'; else delete b.dataset.tema;
+  b.innerHTML = detalleCal(d, mkd);
   if(!b.parentNode) document.body.appendChild(b);
   colocarBurCal();
 }
@@ -5233,7 +5493,7 @@ function colocarBurCal(){
   b.style.setProperty('--fy', Math.min(Math.max(14, r.top + r.height/2 - y), h - 14) + 'px');
   b.style.setProperty('--fx', Math.min(Math.max(14, r.left + r.width/2 - x), w - 14) + 'px');
 }
-function cerrarBurCal(){ $('#calBur')?.remove(); UI.calDia = null; document.querySelectorAll('.cal-d.sel').forEach(b=>{ b.classList.remove('sel'); b.setAttribute('aria-pressed','false'); }); }
+function cerrarBurCal(){ salirFlot($('#calBur')); UI.calDia = null; document.querySelectorAll('.cal-d.sel').forEach(b=>{ b.classList.remove('sel'); b.setAttribute('aria-pressed','false'); }); }
 document.addEventListener('pointerdown', e=>{ if($('#calBur') && !e.target.closest('#calBur, .cal-d, .cal-f')) cerrarBurCal(); }, true);
 document.addEventListener('keydown', e=>{ if(e.key==='Escape' && $('#calBur')) cerrarBurCal(); });
 addEventListener('scroll', ()=>{ if($('#calBur')) colocarBurCal(); }, true);
@@ -5243,7 +5503,7 @@ function detalleCal(d, mk){
   const hoy = hoyIso(), o = mk.get(d), dif = Math.round((pd(d) - pd(hoy)) / 864e5);
   const cuando = dif===0 ? 'Hoy' : dif===1 ? 'Mañana' : dif===-1 ? 'Ayer' : dif>0 ? `Dentro de ${dif} días` : `Hace ${-dif} días`;
   const tags = o ? [...o.k].map(k=>`<span class="cal-tag k-${k}">${tipoCal(k)}</span>`).join('') : '';
-  const vac = S.trabajadores.filter(enCtx).filter(t=>tieneRot(t, Number(d.slice(0,4))) && COD_VAC.has(diaDe(t, d)||'')).map(t=>t.nombre);
+  const vac = S.trabajadores.filter(enCtx).filter(t=>tieneRot(t, Number(d.slice(0,4))) && esFuera(diaDe(t, d))).map(t=>t.nombre);
   return `<div class="cal-det"><div class="cal-det-c"><b>${fLargo2(d)}</b><span>${cuando} · semana ${numSemana(lunesDe(d))}${diaSem(d)>=5 ? ' · fin de semana' : ''}</span></div>
     ${o ? `<p class="cal-det-n">${o.n.map(esc).join(' · ')}</p><div class="cal-det-t">${tags}</div>` : `<p class="cal-det-n muted">${diaSem(d)>=5 ? 'Fin de semana' : 'Día laborable'}</p>`}
     <p class="cal-det-v">${vac.length ? `De vacaciones: <b>${vac.length}</b> · ${vac.slice(0,4).map(esc).join(', ')}${vac.length>4?'…':''}` : 'Nadie del departamento de vacaciones'}</p>
@@ -5261,7 +5521,7 @@ function vCalendario(){
       const cls = ['cal-d', diaSem(d)>=5 ? 'fin' : '', ...ks.map(k=>'k-'+k), d===hoy ? 'hoy' : '', d===sel ? 'sel' : ''].filter(Boolean).join(' ');
       const tit = `${fLargo2(d)}${o ? ': ' + o.n.join(' · ') : ''}`;
       c += `<button type="button" class="${cls}" title="${esc(tit)}" aria-label="${esc(tit)}" data-d="${d}" aria-pressed="${d===sel}" onclick="elegirDiaCal('${d}')">${dd}</button>`; }
-    return `<div class="cal-mes${mi===mesM ? ' act' : ''}"><h4>${MESES_L[mi]}</h4><div class="cal-sem">${['L','M','X','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cal-dias">${c}</div></div>`; };
+    return `<div class="cal-mes${mi===mesM ? ' act' : ''}" data-m="${mi+1}"><h4>${MESES_L[mi]}</h4><div class="cal-sem">${['L','M','X','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cal-dias">${c}</div></div>`; };
   const fila = x => { const un = x.desde===x.hasta, falta = x.desde > hoy ? Math.round((pd(x.desde) - pd(hoy)) / 864e5) : null;
     return `<li><button type="button" class="cal-f k-${x.k}${x.hasta < hoy ? ' pasado' : ''}${sel && sel>=x.desde && sel<=x.hasta ? ' on' : ''}" onclick="elegirDiaCal('${x.desde}')"><i></i><div><b>${esc(x.n)}</b><span>${un ? `${DIAS_LARGO[diaSem(x.desde)]}, ${fmt(x.desde)}` : `${fCorto(x.desde)} – ${fmt(x.hasta)}`}</span></div>
       <small>${tipoCal(x.k)}${falta!=null ? `<br>${falta===1 ? 'mañana' : `en ${falta} días`}` : x.desde<=hoy && hoy<=x.hasta ? '<br>ahora' : ''}</small></button></li>`; };
@@ -5302,7 +5562,7 @@ const RSMS_TIPOS = [[0,'0 · Turno'],[1,'1 · Overtime'],[2,'2'],[3,'3 · Sick']
 const RSMS_COD = [['H','Vacaciones'],['R','Descanso'],['F','Festivo'],['X','Festivo de empresa'],['AJ','Ajuste de jornada'],['PR','Permiso retribuido'],['PNR','Permiso no retribuido'],['INA','Inactividad (fijo discontinuo)'],['TUR','Turno de rotación propia']];
 const RSMS_DEF = { eq:{ H:{tipo:5,cod:'',ini:'00:01',fin:'23:59'}, R:{tipo:10,cod:'',ini:'14:00',fin:'14:01'}, F:{tipo:6,cod:'F',ini:'00:01',fin:'23:59'}, X:{tipo:6,cod:'X',ini:'08:00',fin:'16:00'}, AJ:{tipo:6,cod:'AJ',ini:'00:01',fin:'23:59'}, PR:{tipo:6,cod:'PR',ini:'00:01',fin:'23:59'}, PNR:{tipo:6,cod:'PNR',ini:'00:01',fin:'23:59'}, INA:{tipo:9,cod:'',ini:'00:01',fin:'23:59'}, TUR:{tipo:0,cod:'',ini:'',fin:''} }, dep:{ Pasaje:'PAX', Rampa:'RAMP', Operaciones:'OPS' } };
 /* otras formas de escribir lo mismo en la rotación */
-const RSMS_ALIAS = { V:'H', VAC:'H', L:'R', LIBRE:'R', D:'R', DESC:'R' };
+const RSMS_ALIAS = { V:'H', VAC:'H', HA:'H', L:'R', LIBRE:'R', D:'R', DESC:'R' };
 const RSMS_MAX_DIAS = 400;
 const HORA_RS = /^([01]\d|2[0-3]):[0-5]\d$/;
 function rsmsCfg(){
@@ -5355,18 +5615,105 @@ function rsmsCiclo(t, d, cfg){
   return { no: v ? 'sinHora' : 'sinMarcar' };
 }
 /* en la inactividad de un fijo discontinuo no se generan festivos (regla del usuario, 10.81): un F o X ahí es un error que hay que avisar */
+/* un festivo de la inactividad que el usuario ha dado por bueno (10.97): deja de avisarse y en RSMS va como festivo */
+function festValido(t, d){ return (t.festOk || []).includes(d); }
 function festInactivos(t, ini, fin){
   if(t.contrato!=='discontinuo' || !(t.cese||[]).length) return [];
   const out = [];
   (t.cese||[]).forEach(p=>{ if(!p || !p.desde || !p.hasta) return; const a = p.desde < ini ? ini : p.desde, b = p.hasta > fin ? fin : p.hasta;
-    for(let d=a; d<=b; d=sumaDias(d,1)){ const c = codigoDia(t, d); if(c==='F' || c==='X') out.push(d); } });
+    for(let d=a; d<=b; d=sumaDias(d,1)){ const c = codigoDia(t, d); if((c==='F' || c==='X') && !festValido(t, d)) out.push(d); } });
   return [...new Set(out)].sort();
 }
+/* 10.95 (petición del usuario): lista de los FD con festivos en su inactividad y, al elegir uno, su calendario con esos días resaltados */
+function festInaLista(y=S.anio){
+  return S.trabajadores.filter(enCtx).map(t=>({ t, dias: festInactivos(t, `${y}-01-01`, `${y}-12-31`) })).filter(x=>x.dias.length)
+    .sort((a,b)=>a.t.nombre.localeCompare(b.t.nombre, 'es'));
+}
+function abrirFestIna(y=S.anio){
+  const l = festInaLista(y);
+  $('#capa').innerHTML = `<div class="fondo" onclick="if(event.target===this)vaciarCapa()"><div class="dlg fina" role="dialog" aria-modal="true" aria-label="Festivos en la inactividad">
+    <div class="dlg-cab"><div><h2>Festivos en la inactividad · ${y}</h2><span class="muted">${l.length} fijo${l.length===1?'':'s'} discontinuo${l.length===1?'':'s'}. En la inactividad no se generan festivos: esos días hay que revisarlos en su rotación.</span></div><button class="cerrar" onclick="vaciarCapa()" aria-label="Cerrar">×</button></div>
+    <div class="dlg-cuerpo">${l.length ? `<ul class="fina-l">${l.map(({t, dias})=>`<li><button type="button" class="fina-p" onclick="vaciarCapa();revisarFestIna('${t.id}')">
+        <span class="fina-n"><b>${esc(t.nombre)}</b><small>${esc(orgTxt(t))}${t.grupo?` · ${esc(t.grupo)}`:''}</small></span>
+        <span class="fina-d">${dias.slice(0,6).map(d=>`<i>${fCorto(d)} · ${esc(codigoDia(t, d))}</i>`).join('')}${dias.length>6?`<i>y ${dias.length-6} más</i>`:''}</span>
+        <span class="fina-c">${dias.length} día${dias.length===1?'':'s'}</span><span class="fina-ir">Ver ›</span></button></li>`).join('')}</ul>`
+      : '<p class="muted" style="margin:0">Ninguno: todo en orden.</p>'}</div></div></div>`;
+}
+function revisarFestIna(id, y=S.anio){
+  const t = S.trabajadores.find(x=>x.id===id); if(!t) return;
+  UI.marca = { id, y, dias: festInactivos(t, `${y}-01-01`, `${y}-12-31`) };
+  irTrab(id);
+  setTimeout(()=>document.querySelector('.vd.fallo')?.scrollIntoView({ block:'center', behavior:'smooth' }), 450);
+}
+/* burbuja de acciones al pinchar un día con fallo (10.97, petición del usuario: «Validar, Modificar…») */
+let BURF = null;   /* {id, d} */
+function abrirBurFallo(el){
+  const t = S.trabajadores.find(x=>x.id===el.dataset.t), d = el.dataset.d; if(!t) return;
+  BURF = { id:t.id, d };
+  const y = Number(d.slice(0,4)), c = codigoDia(t, d), p = (t.cese||[]).find(x=>x.desde<=d && d<=x.hasta), resto = (UI.marca?.dias || []).filter(x=>x!==d && festInactivos(t, x, x).length);
+  const sig = resto.find(x=>x>d) || resto[0];
+  const b = $('#falloBur') || Object.assign(document.createElement('div'), { id:'falloBur', className:'cal-bur fbur' });
+  b.setAttribute('role','dialog'); b.setAttribute('aria-label', 'Qué hacer con este día');
+  b.innerHTML = `<div class="cal-det"><div class="cal-det-c"><b>${fLargo2(d)}</b><span>${esc(t.nombre)}</span></div>
+    <p class="fb-que">Pone <b>${esc(c)}</b> (${c==='X'?'festivo de empresa':'festivo'}) dentro de su inactividad${p?` (del ${fCorto(p.desde)} al ${fmt(p.hasta)})`:''}. En la inactividad no hay festivos.</p>
+    <div class="fb-acc">
+      <button type="button" class="fb-b prim" onclick="arreglarFallo('')"><b>Quitar el festivo</b><small>Queda como día de inactividad</small></button>
+      <button type="button" class="fb-b" onclick="arreglarFallo('R')"><b>Poner descanso (R)</b><small>Si ese día libra</small></button>
+      <button type="button" class="fb-b ok" onclick="validarFallo()"><b>Validar: está bien así</b><small>Deja de avisar y en RSMS va como festivo</small></button>
+      <button type="button" class="fb-b" onclick="cerrarBurFallo();abrirFicha('${t.id}')"><b>Modificar su inactividad</b><small>Abre su ficha para cambiar las fechas</small></button>
+    </div>
+    ${resto.length ? `<div class="fb-pie"><button type="button" class="enlace" onclick="arreglarFallo('', true)">Quitar los ${resto.length+1} festivos de su inactividad</button><button type="button" class="btn" onclick="irFallo('${sig}', true)">Siguiente ›</button></div>` : ''}
+    <button class="cerrar" onclick="cerrarBurFallo()" aria-label="Cerrar">×</button></div>`;
+  if(!b.parentNode) document.body.appendChild(b);
+  colocarBurFallo();
+}
+function colocarBurFallo(){
+  const b = $('#falloBur'), el = BURF && document.querySelector(`.vd[data-t="${BURF.id}"][data-d="${BURF.d}"]`); if(!b || !el) return;
+  const r = el.getBoundingClientRect(), w = b.offsetWidth, h = b.offsetHeight, vw = innerWidth, vh = innerHeight;
+  let x = r.right + 12, y = r.top + r.height/2 - h/2, lado = 'izq';
+  if(x + w > vw - 8){ x = r.left - w - 12; lado = 'der'; }
+  if(x < 8){ x = Math.min(Math.max(8, r.left + r.width/2 - w/2), vw - w - 8); y = r.bottom + 12; lado = 'arr'; if(y + h > vh - 8){ y = r.top - h - 12; lado = 'aba'; } }
+  y = Math.min(Math.max(8, y), vh - h - 8);
+  b.style.left = x + 'px'; b.style.top = y + 'px'; b.dataset.lado = lado;
+  b.style.setProperty('--fy', Math.min(Math.max(14, r.top + r.height/2 - y), h - 14) + 'px');
+  b.style.setProperty('--fx', Math.min(Math.max(14, r.left + r.width/2 - x), w - 14) + 'px');
+}
+function cerrarBurFallo(){ salirFlot($('#falloBur')); BURF = null; }
+/* tras arreglar uno, la burbuja pasa sola al siguiente fallo que quede */
+function seguirFallos(t){
+  if(UI.marca && UI.marca.id===t.id) UI.marca.dias = UI.marca.dias.filter(x=>festInactivos(t, x, x).length);
+  guardar(); pintar();
+  const q = UI.marca?.id===t.id ? UI.marca.dias : [];
+  cerrarBurFallo();
+  if(q.length) setTimeout(()=>{ if(UI.marca?.id===t.id && UI.marca.dias.includes(q[0])) irFallo(q[0], true); }, 60); else toast('Ya no le quedan festivos en su inactividad');
+}
+function arreglarFallo(cod, todos){
+  const t = S.trabajadores.find(x=>x.id===BURF?.id); if(!t) return;
+  const y = Number(BURF.d.slice(0,4)), a = (t.rot?.[y] || '').split(',');
+  DESHACER.push({ id:t.id, y, antes: t.rot?.[y] ?? null });
+  const ds = todos ? festInactivos(t, `${y}-01-01`, `${y}-12-31`) : [BURF.d];
+  ds.forEach(d=>{ a[idxDia(d)] = cod; });
+  t.rot[y] = a.join(',');
+  toast(`${ds.length===1 ? fCorto(ds[0]) : ds.length+' días'}: ${cod==='R' ? 'descanso' : 'quitado el festivo'} · Ctrl+Z para deshacer`);
+  seguirFallos(t);
+}
+function validarFallo(){
+  const t = S.trabajadores.find(x=>x.id===BURF?.id); if(!t) return;
+  t.festOk = [...new Set([...(t.festOk || []), BURF.d])].sort();
+  toast(`${fCorto(BURF.d)} validado: se queda como festivo`);
+  seguirFallos(t);
+}
+document.addEventListener('pointerdown', e=>{ if($('#falloBur') && !e.target.closest('#falloBur, .vd.fallo, .fallo-banda')) cerrarBurFallo(); }, true);
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && $('#falloBur')){ e.stopPropagation(); cerrarBurFallo(); } }, true);
+addEventListener('scroll', ()=>{ if($('#falloBur')) colocarBurFallo(); }, true);
+addEventListener('resize', ()=>{ if($('#falloBur')) colocarBurFallo(); });
+function irFallo(d, abrir){ const el = document.querySelector(`.vd.fallo[data-d="${d}"]`); if(!el) return; el.scrollIntoView({ block:'center', behavior:'smooth' }); el.classList.remove('salta'); void el.offsetWidth; el.classList.add('salta');
+  if(abrir !== false) setTimeout(()=>{ const e2 = document.querySelector(`.vd.fallo[data-d="${d}"]`); if(e2 && UI.marca) abrirBurFallo(e2); }, 380); }
 function rsmsClave(t, d, cfg){
   let k;
   if(enCese(t, d)){
     const c = codigoDia(t, d); if(c==null) return null;
-    k = (c==='' || c==='?' || c==='F' || c==='X' || COD_VAC.has(c) || !NO_TRABAJO.has(c)) ? 'INA' : (RSMS_ALIAS[c] || c);
+    k = (c==='F' || c==='X') && festValido(t, d) ? c : (c==='' || c==='?' || c==='F' || c==='X' || COD_VAC.has(c) || !NO_TRABAJO.has(c)) ? 'INA' : (RSMS_ALIAS[c] || c);
   } else {
     const c = diaDe(t, d);
     if(c==null || c==='T' || c==='B' || c==='?') return null;
@@ -5495,7 +5842,7 @@ function vRsms(){
       <td><span class="nombre">${esc(t.nombre)}</span><span class="sub">${negocioChip(t) || '<span class="muted">sin producto</span>'}${t.grupo?` · ${esc(t.grupo)}`:''}${p.propia ? ' · <b class="rs-prop">rotación propia</b>' : ''}</span></td>
       <td class="rs-num"><input data-id="${t.id}" value="${esc(p.num)}" inputmode="numeric" placeholder="Escríbelo" aria-label="Nº de empleado de ${esc(t.nombre)}" onchange="rsmsPonerNum('${t.id}',this.value)"></td>
       <td class="n">${p.cuenta.H||''}</td><td class="n">${p.cuenta.R||''}</td><td class="n">${p.cuenta.F||''}</td><td class="n">${p.cuenta.INA||''}</td><td class="n">${p.cuenta.TUR||''}</td><td class="n">${otros||''}</td><td class="n"><b>${p.dias.length||''}</b></td>
-      <td><span class="rs-est ${c}">${txt}</span>${p.est==='nada' && p.motivo ? `<span class="rs-por">${esc(p.motivo)}</span>` : ''}${p.propia && p.dias.length && p.sinHora ? `<span class="rs-fi rs-sh" title="Días de su rotación propia sin horario o sin marcar: no se suben. Complétalos en su ficha.">${p.sinHora} día${p.sinHora===1?'':'s'} sin horario</span>` : ''}${p.festIna.length ? `<button type="button" class="rs-fi" title="En la inactividad no hay festivos. Se suben como Furlough: ${esc(p.festIna.map(fCorto).join(', '))}" onclick="irTrab('${t.id}')">${p.festIna.length} festivo${p.festIna.length===1?'':'s'} en su inactividad</button>` : ''}</td></tr>`; };
+      <td><span class="rs-est ${c}">${txt}</span>${p.est==='nada' && p.motivo ? `<span class="rs-por">${esc(p.motivo)}</span>` : ''}${p.propia && p.dias.length && p.sinHora ? `<span class="rs-fi rs-sh" title="Días de su rotación propia sin horario o sin marcar: no se suben. Complétalos en su ficha.">${p.sinHora} día${p.sinHora===1?'':'s'} sin horario</span>` : ''}${p.festIna.length ? `<button type="button" class="rs-fi" title="En la inactividad no hay festivos. Se suben como Furlough: ${esc(p.festIna.map(fCorto).join(', '))}" onclick="revisarFestIna('${t.id}')">${p.festIna.length} festivo${p.festIna.length===1?'':'s'} en su inactividad</button>` : ''}</td></tr>`; };
   const ord = { sinNum:0, repe:1, ok:2, nada:3, sinRot:4 };
   const lista = ps.slice().sort((a,b)=>ord[a.est]-ord[b.est] || a.t.nombre.localeCompare(b.t.nombre,'es'));
   const avisoNum = sinNum.length || repe.length ? `<div class="rs-alerta"><b>${sinNum.length ? `${sinNum.length} sin nº de empleado` : ''}${sinNum.length && repe.length ? ' y ' : ''}${repe.length ? `${repe.length} con el nº repetido` : ''}</b>
@@ -5503,7 +5850,7 @@ function vRsms(){
   const conFI = ps.filter(p=>p.festIna.length);
   const avisoFI = conFI.length ? `<div class="rs-alerta rs-aviso"><b>${conFI.length} fijo${conFI.length===1?'':'s'} discontinuo${conFI.length===1?'':'s'} con festivos en su inactividad</b>
       <span>En la inactividad no se generan festivos: es un error de la rotación. Esos días se suben como Furlough, pero revísalos:</span>
-      <ul>${conFI.map(p=>`<li><button type="button" class="enlace" onclick="irTrab('${p.t.id}')">${esc(p.t.nombre)}</button>: ${p.festIna.map(fCorto).join(', ')}</li>`).join('')}</ul></div>` : '';
+      <ul>${conFI.map(p=>`<li><button type="button" class="enlace" onclick="revisarFestIna('${p.t.id}')">${esc(p.t.nombre)}</button>: ${p.festIna.map(fCorto).join(', ')}</li>`).join('')}</ul></div>` : '';
   const res3 = [`${ps.length} persona${ps.length===1?'':'s'}`, `${van.length} se suben`, sinNum.length ? `<b class="rs-sm">${sinNum.length} sin nº de empleado</b>` : '', repe.length ? `<b class="rs-sm">${repe.length} con el nº repetido</b>` : '', conFI.length ? `<b class="rs-sa">${conFI.length} con festivos en su inactividad</b>` : ''].filter(Boolean).join(' · ');
   const paso3 = rsCaja('p3', 3, `Personas de ${esc(dep)}`, res3, `
     ${ps.length ? `<div class="rs-todos"><button type="button" class="enlace" onclick="rsmsTodos(true)">Marcar todos</button><button type="button" class="enlace" onclick="rsmsTodos(false)">Ninguno</button></div>` : ''}
@@ -5689,7 +6036,7 @@ function vacDepartamento(ts, y){
   const cuposOn = S.trabajadores.some(t=>hayCupos(orgClave(t)));
   const celda = (t, d) => { const c = diaDe(t, d); if(c==null) return `<td class="c-nd${cls(d)}" data-t="${t.id}" data-d="${d}"></td>`; const e = estDia(c);
     const mv = movidoA(t, d);
-    const cp = cuposOn && hayCupos(orgClave(t), y), mc = (COD_VAC.has(c) || c==='T') && cp ? motivosCupo(t, d) : [];
+    const cp = cuposOn && hayCupos(orgClave(t), y), mc = (esFuera(c) || c==='T') && cp ? motivosCupo(t, d) : [];
     const sem = cp && c==='T' && !enCese(t, d) ? (mc.length ? ' cupo-no' : ' cupo-si') : '';
     return `<td class="${clsVac(t, d, c, e)}${cls(d)}${mv?' mov':''}${mc.length && c!=='T'?' lleno':''}${sem}" data-t="${t.id}" data-d="${d}"${conTexto?` title="${fCorto(d)}: ${e.nombre}${t.ciclo && c==='T' && horarioCiclo(t, d) ? ' · '+horarioCiclo(t, d) : ''}${mv?` (desprogramado del ${fCorto(mv.de)})`:''}${notaVac(t, d, c)}${mc.length?` · ${COD_VAC.has(c)?'incumple el cupo':'no cabe en el cupo'}: ${mc.join('; ')}`:''}"`:''}>${conTexto?e.txt:''}</td>`; };
   const fila = t => { const n = cuentasDe(t, y), h = (n.H||0)+(n.V||0)+(n.VAC||0);
@@ -5709,7 +6056,7 @@ function vacDepartamento(ts, y){
       <thead><tr><th class="esq" rowspan="2">Trabajador</th>${meses.map(x=>`<th class="mes" colspan="${x.n}">${zoom==='anio'&&x.n<20?MESES[x.m]:MESES_L[x.m]}</th>`).join('')}</tr>
         <tr>${dias.map(d=>`<th class="dia${cls(d)}${sobre(d)?' sobre':''}"${sobre(d)?' title="Algún grupo o departamento incumple su cupo"':''}>${conTexto?`<small>${DIAS_SEM[diaSem(d)]}</small>${Number(d.slice(8))}`:''}</th>`).join('')}</tr></thead>
       ${nombres.map(g=>`<tbody><tr class="grp"><th>${grpTxt(g)}${(()=>{ const t0 = grupos[g][0]; return t0.grupo ? grpCupoHTML(orgClave(t0), t0.grupo, ini, fin) : ''; })()}</th><td colspan="${dias.length}"></td></tr>${grupos[g].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(fila).join('')}</tbody>`).join('')}
-      <tfoot><tr><th>De vacaciones</th>${cuenta(c=>c && COD_VAC.has(c))}</tr>${claves.map(k=>`<tr class="ftope"><th>${esc(orgClaveTxt(k))} <small>${topeDe(k)?`máx. ${topeDe(k)}`:'por cupo'}</small></th>${cuentaOrg(k)}</tr>`).join('')}<tr><th>Trabajan</th>${cuenta(c=>c==='T')}</tr></tfoot>
+      <tfoot><tr><th>De vacaciones</th>${cuenta(c=>c && esFuera(c))}</tr>${claves.map(k=>`<tr class="ftope"><th>${esc(orgClaveTxt(k))} <small>${topeDe(k)?`máx. ${topeDe(k)}`:'por cupo'}</small></th>${cuentaOrg(k)}</tr>`).join('')}<tr><th>Trabajan</th>${cuenta(c=>c==='T')}</tr></tfoot>
     </table></div>`;
 }
 
@@ -5771,7 +6118,7 @@ function calcDispo(){
     if(c==='INA'){ e = 'ina'; n.ina++; }
     else if(COD_VAC.has(c)){ e = 'h'; n.h++; }
     else if(c==='T' || c==='' || c==='?' || sinRot){
-      const vm = mismo.filter(x=>COD_VAC.has(diaDe(x, d)||'')), vo = otro.filter(x=>COD_VAC.has(diaDe(x, d)||''));
+      const vm = mismo.filter(x=>esFuera(diaDe(x, d))), vo = otro.filter(x=>esFuera(diaDe(x, d)));
       const L = limDispo(k, d, sup), md = DISPO.amb==='dep' ? maxDep(k, d) : null;
       quien = (L.mismo!=null && vm.length>=L.mismo) || (L.otro!=null && vo.length>L.otro) || (md && vm.length+vo.length>=md.max) ? [...vm, ...vo] : [];
       e = quien.length ? 'no' : 'puede'; n[e]++;
@@ -5981,15 +6328,21 @@ function vacTrabajador(lista, t, y, filtros='', campo='vacTrab'){
   const i = lista.indexOf(t), hoy = hoyIso();
   const n = cuentasDe(t, y), h = (n.H||0)+(n.V||0)+(n.VAC||0), r = rangoDe(t, y);
   const vacs = periodosVac(t, y), inas = t.contrato==='discontinuo' ? tramosDe(t, y, ['INA']) : [], cuposT = hayCupos(orgClave(t), y);
+  /* días que hay que revisar (10.95): solo si se llegó desde «Revisar» para esta persona y año */
+  const marcaT = UI.marca && UI.marca.id===t.id && UI.marca.y===y ? new Set(UI.marca.dias) : null;
+  const bandaFallo = marcaT && marcaT.size ? `<div class="fallo-banda" role="alert"><div class="fb-txt"><b>${marcaT.size} día${marcaT.size===1?'':'s'} a revisar:</b> festivo${marcaT.size===1?'':'s'} dentro de su inactividad. En la inactividad no hay festivos: cámbialo${marcaT.size===1?'':'s'} en su rotación.</div>
+    <div class="fb-dias">${[...marcaT].map(d=>`<button type="button" onclick="irFallo('${d}')">${fCorto(d)}</button>`).join('')}</div>
+    <button type="button" class="btn" onclick="UI.marca=null;pintar()">Quitar resaltado</button></div>` : '';
   const dato = (k, v, sub, extra='') => `<div class="vdato ${extra}"><small>${k}</small><b>${v}</b>${sub?`<span>${sub}</span>`:''}</div>`;
   const mes = m => { const p = `${y}-${String(m+1).padStart(2,'0')}-01`, ult = sumaDias(m===11?`${y+1}-01-01`:`${y}-${String(m+2).padStart(2,'0')}-01`, -1);
     const ds = diasDelAnio(y).filter(d=>d>=p && d<=ult), hm = ds.filter(d=>COD_VAC.has(diaDe(t, d)||'')).length;
     return `<div class="vmesc"><div class="vmes-cab"><b>${MESES_L[m]}</b>${hm?`<span class="c-h">${hm} H</span>`:''}</div>
       <div class="vcal">${DIAS_SEM.map(x=>`<span class="ds">${x}</span>`).join('')}${'<span></span>'.repeat(diaSem(p))}
       ${ds.map(d=>{ const c = diaDe(t, d), e = c==null ? DIA_EST['?'] : estDia(c);
-        const mv = movidoA(t, d), mc = c && (COD_VAC.has(c) || c==='T') && cuposT ? motivosCupo(t, d) : [], ll = mc.length;
+        const mv = movidoA(t, d), mc = c && (esFuera(c) || c==='T') && cuposT ? motivosCupo(t, d) : [], ll = mc.length;
         const sem = cuposT && c==='T' && !enCese(t, d) ? (ll ? ' cupo-no' : ' cupo-si') : '';
-        return `<span class="vd ${clsVac(t, d, c, e)}${e.txt?'':' sin'}${diaSem(d)>=5?' fin':''}${d===hoy?' hoy':''}${mv?' mov':''}${ll && c!=='T'?' lleno':''}${sem}" data-t="${t.id}" data-d="${d}" title="${fCorto(d)}: ${e.nombre}${t.ciclo && c==='T' && horarioCiclo(t, d) ? ' · '+horarioCiclo(t, d) : ''}${mv?` (desprogramado del ${fCorto(mv.de)})`:''}${notaVac(t, d, c)}${ll?` · ${COD_VAC.has(c)?'incumple el cupo':'no cabe en el cupo'}: ${mc.join('; ')}`:''}"><i>${Number(d.slice(8))}</i>${e.txt}</span>`; }).join('')}</div></div>`; };
+        const fallo = marcaT && marcaT.has(d);
+        return `<span class="vd ${clsVac(t, d, c, e)}${e.txt?'':' sin'}${diaSem(d)>=5?' fin':''}${d===hoy?' hoy':''}${mv?' mov':''}${ll && c!=='T'?' lleno':''}${sem}${fallo?' fallo':''}" data-t="${t.id}" data-d="${d}"${fallo?` data-cod="${esc(codigoDia(t, d))}"`:''} title="${fallo?`A REVISAR: ${codigoDia(t, d)==='X'?'festivo de empresa':'festivo'} dentro de su inactividad · `:''}${fCorto(d)}: ${e.nombre}${t.ciclo && c==='T' && horarioCiclo(t, d) ? ' · '+horarioCiclo(t, d) : ''}${mv?` (desprogramado del ${fCorto(mv.de)})`:''}${notaVac(t, d, c)}${ll?` · ${COD_VAC.has(c)?'incumple el cupo':'no cabe en el cupo'}: ${mc.join('; ')}`:''}"><i>${Number(d.slice(8))}</i>${e.txt}</span>`; }).join('')}</div></div>`; };
   return `<div class="vtrab"><aside class="vlado">${filtros}
     <div class="vbarra vcab">
       <div class="vsel"><button class="btn" onclick="UI.${campo}='${lista[(i-1+lista.length)%lista.length].id}';pintar()" aria-label="Anterior" title="Anterior">‹</button>
@@ -6003,6 +6356,7 @@ function vacTrabajador(lista, t, y, filtros='', campo='vacTrab'){
       ${estadoVac(t, y)==='pasa' ? `<p class="vprog-nota">Los ${h-vacDe(t)} días de más salen en <span class="c-hx">rojo</span> en el calendario (los últimos del año).</p>` : ''}
       <div class="vprog-dsp"><span>Desprogramaciones</span><span class="vdsp">${Array.from({length:DESPROG},(_,k)=>`<i class="${k<desprogDe(t, y).length?'on':''}"></i>`).join('')}</span><b>${desprogDe(t, y).length} de ${DESPROG}</b>${desprogDe(t, y).length ? `<button type="button" class="enlace" onclick="abrirDesprogs('${t.id}',${y})">Modificar</button>` : ''}</div>
     </div>
+    ${vacAntHTML(t, y)}
     ${(()=>{ const a = ajustesDe(t, y); if(!a || a.inc || a.sinRot) return '';
       return `<div class="vprog aj-trab"><div class="vprog-cab"><b>Ajustes de jornada</b><span class="aj-p ${a.est==='falta'?'aviso':a.est==='pasa'?'mal':'ok'}">${a.est==='falta' ? `Le faltan ${nh(Math.round(-a.dif*10)/10)}` : a.est==='pasa' ? `${nh(Math.round(a.dif*10)/10)} de más` : 'Puestos'}</span></div>
         <p class="aj-linea">Le tocan <b>${nh(Math.round(a.tocan*10)/10)} días</b> de AJ (${ajTxt(a)}) y tiene <b>${a.aj}</b> puesto${a.aj===1?'':'s'}.</p>
@@ -6035,7 +6389,7 @@ function vacTrabajador(lista, t, y, filtros='', campo='vacTrab'){
       ${n.B ? dato('Baja', `${n.B} días`, '') : ''}
     </div></details>
     ${tieneRot(t, y) ? '' : `<p class="aviso-suave" style="margin:0 0 12px">No tiene rotación de ${y}${t.contrato==='discontinuo'?': solo se ve su inactividad':''}. Impórtala con «Importar rotaciones» para ver sus días y sus vacaciones.</p>`}
-    </aside><div class="vder"><div class="vmeses">${MESES_L.map((_,m)=>mes(m)).join('')}</div>
+    </aside><div class="vder">${bandaFallo}<div class="vmeses">${MESES_L.map((_,m)=>mes(m)).join('')}</div>
     <p class="muted nota">Los días libres están sujetos a modificaciones por necesidades de la operativa.</p></div></div>`;
 }
 
@@ -6052,7 +6406,7 @@ function vacTrabajador(lista, t, y, filtros='', campo='vacTrab'){
 let SEL = null;
 const DESHACER = [];
 const OPS_DIA = [
-  ['H','Vacaciones','c-h'], ['-H','Quitar vacaciones','c-t'], ['T','Trabaja','c-t'], ['R','Descanso','c-r'],
+  ['H','Vacaciones','c-h'], ['-H','Quitar vacaciones','c-t'], ['HA','Vacaciones del año anterior','c-ha'], ['T','Trabaja','c-t'], ['R','Descanso','c-r'],
   ['F','Festivo','c-f'], ['X','Festivo de empresa','c-x'], ['AJ:tr','AJ que elige el trabajador','c-ajt'], ['AJ:em','AJ que elige la empresa','c-aje'], ['PR','Permiso retribuido','c-p'], ['PNR','Permiso no retribuido','c-p'],
 ];
 const celdaDia = el => el?.closest?.('[data-t][data-d]');
@@ -6062,10 +6416,11 @@ function marcarSel(){
   if(!SEL) return; const [a, b] = rangoSel();
   document.querySelectorAll(`[data-t="${SEL.t}"][data-d]`).forEach(x=>{ if(x.dataset.d>=a && x.dataset.d<=b) x.classList.add('dsel'); });
 }
-function cerrarMenuDia(){ $('#menuDia')?.remove(); SEL = null; marcarSel(); }
+function cerrarMenuDia(){ salirFlot($('#menuDia')); SEL = null; marcarSel(); }
 document.addEventListener('pointerdown', e=>{
   if(MOVER){ const c = celdaDia(e.target); if(c && calEditable()){ e.preventDefault(); terminarDesprog(c); } return; }
   if(e.target.closest('#menuDia')) return;
+  const fl = e.target.closest('.vd.fallo'); if(fl && e.button===0){ e.preventDefault(); cerrarMenuDia(); abrirBurFallo(fl); return; }
   const c = celdaDia(e.target);
   if(!c || e.button>0 || !calEditable()){ if($('#menuDia') && !c) cerrarMenuDia(); return; }
   /* con el menú abierto, otro día de la misma persona (o Mayús + clic) alarga el periodo */
@@ -6088,6 +6443,7 @@ document.addEventListener('keydown', e=>{
   if(!$('#menuDia') || e.target.closest('input')) return;
   const k = e.key.toUpperCase();
   if(e.key==='Escape'){ cerrarMenuDia(); return; }
+  if(e.shiftKey && k==='H'){ e.preventDefault(); aplicarDia('HA'); return; }
   const mapa = { H:'H', T:'T', R:'R', F:'F', X:'X', A:'AJ:tr', E:'AJ:em', P:'PR', DELETE:'-H', BACKSPACE:'-H' };
   if(mapa[k]){ e.preventDefault(); aplicarDia(mapa[k]); }
 });
@@ -6109,7 +6465,7 @@ function abrirMenuDia(){
     ${a===b && movidoA(t, a) ? (()=>{ const yy = Number(a.slice(0,4)), kk = desprogDe(t, yy).indexOf(movidoA(t, a)), m = movidoA(t, a);
         return `<div class="mdia-desp mdia-desp-mod"><b>Desprogramación</b>: esta vacación venía del ${fCorto(m.de)}.<span><button type="button" class="btn" onclick="cambiarDesprog('${t.id}',${yy},${kk})">Cambiar el día</button><button type="button" class="btn" onclick="cerrarMenuDia();quitarDesprog('${t.id}',${yy},${kk})">Deshacer</button></span></div>`; })()
       : a===b && COD_VAC.has(codigoDia(t, a)||'') ? `<button type="button" class="mdia-desp" onclick="empezarDesprog()"><b>Desprogramar</b>: pasar este día de vacaciones a otra fecha <small>${desprogDe(t, Number(a.slice(0,4))).length} de ${DESPROG} usadas</small></button>` : ''}
-    <div class="mdia-ops">${OPS_DIA.map(([k,txt,cls],i)=>`<button type="button" class="${i<2?'grande':''}" onclick="aplicarDia('${k}')"${k==='H'&&!trab?' disabled title="Ningún día de trabajo en lo elegido"':''}><i class="${cls}">${k==='-H'?'—':k==='T'?'':k.split(':')[0]}</i>${txt}${k==='H'&&trab<n?` <small>${trab ? `${trab} día${trab===1?'':'s'}` : 'no se puede'}</small>`:''}</button>`).join('')}</div>
+    <div class="mdia-ops">${OPS_DIA.map(([k,txt,cls],i)=>`<button type="button" class="${i<2?'grande':''}" onclick="aplicarDia('${k}')"${(k==='H'||k==='HA')&&!trab&&!(k==='HA'&&ds.some(d=>COD_VAC.has(codigoDia(t, d)||'')))?' disabled title="Ningún día de trabajo en lo elegido"':''}><i class="${cls}">${k==='-H'?'—':k==='T'?'':k.split(':')[0]}</i>${k==='HA' ? `Vacaciones de ${Number(a.slice(0,4)) - 1} <small>(año anterior)</small>` : txt}${k==='H'&&trab<n?` <small>${trab ? `${trab} día${trab===1?'':'s'}` : 'no se puede'}</small>`:''}</button>`).join('')}</div>
     ${(()=>{ if(!hayCupos(orgClave(t), anioD(a))) return ''; const ma = ds.map(d=>[d, admiteVac(t, d, codigoDia(t, d)) || COD_VAC.has(codigoDia(t, d)||'') ? motivosCupo(t, d) : []]).filter(([,m])=>m.length);
       return ma.length ? `<div class="mdia-tope"><b>Cupo:</b> ${ma.length===1 ? `el ${fCorto(ma[0][0])}` : `${ma.length} de estos días`} no cumple${ma.length===1?'':'n'} el cupo.<ul>${ma.slice(0,3).map(([d,m])=>`<li>${fCorto(d)}: ${esc(m.join('; '))}</li>`).join('')}${ma.length>3?`<li>y ${ma.length-3} más</li>`:''}</ul></div>` : ''; })()}
     <p class="mdia-pie">Lleva <b>${h} de ${vacDe(t)}</b> días de vacaciones${h<vacDe(t)?` (le faltan ${vacDe(t)-h})`:h>vacDe(t)?` (${h-vacDe(t)} de más)`:''}. Las vacaciones solo van en días de trabajo: ni descansos, ni festivos${t.contrato==='discontinuo'?', ni inactividad':''}. ${SEL.tactil?'Toca':'Pincha'} otro día suyo para alargar${SEL.tactil?'':', o arrastra'}.</p>`;
@@ -6192,7 +6548,7 @@ function aplicarDia(cod){
   const t = S.trabajadores.find(x=>x.id===SEL.t); if(!t) return cerrarMenuDia();
   const [a, b] = rangoSel(), y = Number(a.slice(0,4));
   if((t.cese||[]).some(p=>p.desde<=b && a<=p.hasta) && t.contrato==='discontinuo'){ toast('En su periodo de inactividad solo se pueden cambiar las fechas del periodo'); return; }
-  if(cod==='H' && hayCupos(orgClave(t), y)){
+  if((cod==='H' || cod==='HA') && hayCupos(orgClave(t), y)){
     const ma = []; for(let d=a; d<=b; d=sumaDias(d,1)){ if(d.slice(0,4)!==String(y)) continue; const c = codigoDia(t, d); if(admiteVac(t, d, c) && !COD_VAC.has(c||'')){ const m = motivosCupo(t, d); if(m.length) ma.push(`· ${fCorto(d)}: ${m.join('; ')}`); } }
     if(ma.length && !confirm(`Esto no cumple el cupo:\n${ma.slice(0,6).join('\n')}${ma.length>6?`\n· y ${ma.length-6} días más`:''}\n\n¿Poner las vacaciones igualmente?`)) return;
   }
@@ -6205,8 +6561,8 @@ function aplicarDia(cod){
     if(d.slice(0,4)!==String(y)) continue;
     const i = idxDia(d), cur = arr[i] ?? '?';
     let nuevo = cur;
-    if(base==='H'){ if(admiteVac(t, d, cur)) nuevo = 'H'; }
-    else if(base==='-H'){ if(COD_VAC.has(cur)) nuevo = ''; }
+    if(base==='H' || base==='HA'){ if(admiteVac(t, d, cur) || esFuera(cur)) nuevo = base; }
+    else if(base==='-H'){ if(esFuera(cur)) nuevo = ''; }
     else if(base==='T') nuevo = '';
     else nuevo = base;
     /* el AJ lleva quién lo elige; si el día deja de ser AJ, se olvida */
@@ -6214,7 +6570,7 @@ function aplicarDia(cod){
     if(qNuevo) ajq[d] = qNuevo; else delete ajq[d];
     if(nuevo!==cur || qNuevo!==qAntes){ arr[i] = nuevo; cambiados++; }
   }
-  if(!cambiados){ toast(cod==='H' ? (enCese(t, a) || enCese(t, b) ? 'En su periodo de inactividad no se pueden poner vacaciones' : 'No hay días de trabajo en lo que has elegido (descansos y festivos no cuentan)') : cod==='-H' ? 'No había vacaciones en esos días' : 'Esos días ya estaban así'); return; }
+  if(!cambiados){ toast(cod==='H' || cod==='HA' ? (enCese(t, a) || enCese(t, b) ? 'En su periodo de inactividad no se pueden poner vacaciones' : 'No hay días de trabajo en lo que has elegido (descansos y festivos no cuentan)') : cod==='-H' ? 'No había vacaciones en esos días' : 'Esos días ya estaban así'); return; }
   DESHACER.push({ id:t.id, y, antes, desprog: JSON.stringify(t.desprog || {}), ajq: ajqAntes });
   if(DESHACER.length > 50) DESHACER.shift();
   t.rot[y] = arr.join(','); t.ajq = ajq;
@@ -6587,14 +6943,35 @@ function prepararRot(hojas, archivo){
 const SIG_COLOR = [['','No significa nada'],['INA','Inactividad (cese de FD)'],['H','Vacaciones'],['B','Baja'],['R','Descanso'],['F','Festivo'],['X','Festivo de empresa']];
 const sigColor = hex => S.ajustes.coloresRot?.[hex] || '';
 function ponerSigColor(hex, v){ S.ajustes.coloresRot = { ...(S.ajustes.coloresRot||{}) }; if(v) S.ajustes.coloresRot[hex] = v; else delete S.ajustes.coloresRot[hex]; guardar(); pintarRot(); }
-/* los días de la fila con lo que digan los colores: el código escrito manda; el color rellena las casillas vacías */
-const diasFila = f => f.dias.map((c,i)=>{ const sg = f.col?.[i] ? sigColor(f.col[i]) : ''; return sg && sg!=='INA' && (c==='' || c==='?') ? sg : c; });
-const inaFila = f => (f.col||[]).reduce((n,h)=>n + (h && sigColor(h)==='INA' ? 1 : 0), 0);
-/* tramos seguidos de inactividad marcados por color */
-function tramosIna(f, y){ const out = []; let ini = null;
-  (f.col||[]).forEach((h,i)=>{ const si = h && sigColor(h)==='INA';
-    if(si && ini==null) ini = i; if((!si || i===f.col.length-1) && ini!=null){ const fin = si ? i : i-1; out.push({ desde:sumaDias(`${y}-01-01`, ini), hasta:sumaDias(`${y}-01-01`, fin) }); ini = null; } });
+/* qué significa cada código escrito en los archivos (10.96, petición del usuario: «si pone L en lugar de R, dile que esas L son R»):
+   S.ajustes.codRot = {'L':'R', 'V':'H', 'M':'T', …}; 'T' = día de trabajo, 'INA' = inactividad de FD; se recuerda para los siguientes archivos */
+const SIG_COD = [['','Lo que pone (sin cambiar)'],['T','Día de trabajo'],['R','Descanso (R)'],['H','Vacaciones (H)'],['HA','Vacaciones del año anterior (HA)'],['F','Festivo (F)'],['X','Festivo de empresa (X)'],
+  ['AJ','Ajuste de jornada (AJ)'],['PR','Permiso retribuido (PR)'],['PNR','Permiso no retribuido (PNR)'],['B','Baja (B)'],['INA','Inactividad (cese de FD)'],['?','Sin dato (no cuenta)']];
+const sigCod = c => S.ajustes.codRot?.[c] || '';
+function mapCod(c){ const m = sigCod(c); return !m ? c : m==='T' ? '' : m; }
+function ponerSigCod(c, v){ S.ajustes.codRot = { ...(S.ajustes.codRot||{}) }; if(v) S.ajustes.codRot[c] = v; else delete S.ajustes.codRot[c]; guardar(); pintarRot(); }
+/* los días de la fila: primero lo que significa cada código; luego el color rellena las casillas vacías */
+const diasFila = f => f.dias.map((c0,i)=>{ const c1 = mapCod(c0), c = c1==='INA' ? '?' : c1; const sg = f.col?.[i] ? sigColor(f.col[i]) : ''; return sg && sg!=='INA' && (c==='' || c==='?') ? sg : c; });
+const esInaDia = (f, i) => (f.col?.[i] && sigColor(f.col[i])==='INA') || mapCod(f.dias[i])==='INA';
+const inaFila = f => f.dias.reduce((n,_,i)=>n + (esInaDia(f, i) ? 1 : 0), 0);
+/* tramos seguidos de inactividad marcados por color o por código */
+function tramosIna(f, y){ const out = []; let ini = null, n = f.dias.length;
+  for(let i=0; i<n; i++){ const si = esInaDia(f, i);
+    if(si && ini==null) ini = i; if((!si || i===n-1) && ini!=null){ const fin = si ? i : i-1; out.push({ desde:sumaDias(`${y}-01-01`, ini), hasta:sumaDias(`${y}-01-01`, fin) }); ini = null; } }
   return out; }
+/* los códigos del archivo, cada uno con lo que significa y un desplegable para decirlo */
+function codsRotHTML(){
+  const conoce = c => c in COD_NOMBRE || NO_TRABAJO.has(c);
+  const fila = ([c, n]) => { const m = sigCod(c), fin = mapCod(c), trab = fin!=='INA' && !NO_TRABAJO.has(fin), raro = !m && !conoce(c);
+    const que = m ? (SIG_COD.find(x=>x[0]===m)?.[1] || m) : c==='' ? 'Día de trabajo' : COD_NOMBRE[c] ? COD_NOMBRE[c][0].toUpperCase()+COD_NOMBRE[c].slice(1) : 'No la conozco: cuenta como trabajo';
+    return `<div class="rcod${raro?' raro':''}${m?' cambia':''}"><span class="rcod-c ${trab?'t':''}">${c===''?'vacías':esc(c)}</span><span class="rcod-t"><small>${m?'Se lee como: ':''}<b>${esc(que)}</b></small><small>${n} casilla${n===1?'':'s'}</small></span>
+      <select aria-label="Qué significa ${c===''?'una casilla vacía':esc(c)}" onchange="ponerSigCod('${esc(c).replace(/'/g,"\\'")}', this.value)">${SIG_COD.map(([k,t])=>`<option value="${k}" ${m===k?'selected':''}>${k==='' ? (c!=='' && !conoce(c) ? 'Sin decir' : 'Sin cambiar') : t}</option>`).join('')}</select></div>`; };
+  const ls = Object.entries(ROT.codigos).sort((a,b)=>b[1]-a[1]), raros = ls.filter(([c])=>!sigCod(c) && !(c in COD_NOMBRE || NO_TRABAJO.has(c))).length;
+  return `<div class="rot-codm"><p style="margin:0 0 4px;font-size:14px;font-weight:700">Qué pone el archivo <span class="muted" style="font-weight:500">· si un código significa otra cosa (una L que es R, una V que es H…), díselo aquí; la app lo recuerda para los siguientes archivos</span></p>
+    ${raros ? `<p class="aviso-suave" style="margin:4px 0 8px">${raros} código${raros===1?'':'s'} que la app no conoce: ahora cuenta${raros===1?'':'n'} como día de trabajo. Dile qué significa${raros===1?'':'n'}.</p>` : ''}
+    <div class="rcods">${ls.map(fila).join('')}</div>
+    <p class="muted" style="margin:6px 0 0;font-size:12.5px">En verde, los que cuentan como día de trabajo. Con «Inactividad», esos días se apuntan como periodo de cese y la persona como fijo discontinuo.</p></div>`;
+}
 function pintarRot(primera){
   const d0 = $('#capa .dlg'), sc = d0 ? d0.scrollTop : 0, y = ROT.y;
   const opciones = S.trabajadores.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(t=>`<option value="${t.id}">${esc(t.nombre)}</option>`).join('');
@@ -6603,7 +6980,6 @@ function pintarRot(primera){
   const ok = ROT.filas.filter(f=>f.id && f.id!=='nuevo' && ESTADOS[f.como]?.[0]==='ok').length, duda = ROT.filas.filter(f=>f.id && (f.como==='posible' || f.como==='otro')).length,
         no = ROT.filas.filter(f=>!f.id).length, nuevos = ROT.filas.filter(f=>f.id==='nuevo').length, repes = Object.values(usados).filter(n=>n>1).length;
   const ya = ROT.filas.filter(f=>f.id && f.id!=='nuevo' && S.trabajadores.find(t=>t.id===f.id)?.rot?.[y]).length;
-  const cods = Object.entries(ROT.codigos).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`<span class="${NO_TRABAJO.has(c)?'':'t'}">${c===''?'Vacías':esc(c)}${COD_NOMBRE[c]&&c!==''?` (${COD_NOMBRE[c]})`:''}: ${n}</span>`).join('');
   /* vacaciones que tiene ahora frente a las del archivo */
   const antes = f => { const t = f.id && f.id!=='nuevo' ? S.trabajadores.find(x=>x.id===f.id) : null; return t && tieneRot(t, y) ? vacEnRot(t, y) : null; };
   const difDias = f => { const t = f.id && f.id!=='nuevo' ? S.trabajadores.find(x=>x.id===f.id) : null, a = t?.rot?.[y]?.split(','); return a ? diasFila(f).reduce((n,c,i)=>n + (COD_VAC.has(c)!==COD_VAC.has(a[i]||'') ? 1 : 0), 0) : 0; };
@@ -6618,7 +6994,7 @@ function pintarRot(primera){
     <div class="dlg-cab"><h2 id="rTit">Revisa la rotación y las vacaciones de ${y}</h2><button class="cerrar" onclick="cerrarRot()" aria-label="Cerrar">×</button></div>
     <div class="dlg-cuerpo">
       <p class="muted" style="margin:0;font-size:14px">${esc(ROT.archivo)} · ${ROT.filas.length} trabajadores${ROT.completo?' · el año entero':' · <b>no trae el año entero</b>: los días que faltan no cuentan como trabajo'}</p>
-      <div><p style="margin:0 0 6px;font-size:14px;font-weight:700">Códigos del archivo <span class="muted" style="font-weight:600">· en verde, los que cuentan como día de trabajo</span></p><div class="rot-cods">${cods}</div></div>
+      ${codsRotHTML()}
       ${Object.keys(ROT.paleta||{}).length ? `<div class="rot-colores"><p style="margin:0 0 4px;font-size:14px;font-weight:700">Colores de las casillas <span class="muted" style="font-weight:500">· di qué significa cada uno; la app lo recuerda para los siguientes archivos</span></p>
         ${Object.entries(ROT.paleta).sort((a,b)=>b[1].n-a[1].n).map(([hx,p])=>{ const top = Object.entries(p.cods).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([c,n])=>`${c===''?'vacías':esc(c)} ${n}`).join(' · ');
           return `<div class="rcol"><i style="background:${hx}"></i><span class="rcol-t"><b>${p.n} casillas</b><small>${top}</small></span>
