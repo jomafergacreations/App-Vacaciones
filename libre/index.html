@@ -989,7 +989,7 @@ html.oscuro .vexc-f{border-color:rgba(236,97,88,.35);border-left-color:var(--dan
 .rot-codm{padding:12px 14px;border-radius:var(--radius);background:var(--surface-2)}
 .rcods{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:6px}
 .rcod{display:grid;grid-template-columns:auto minmax(0,1fr) 200px;gap:10px;align-items:center;padding:6px 8px;border-radius:8px;background:var(--surface);border:1px solid var(--border)}
-.rcod.raro{border-color:var(--aviso);background:var(--aviso-suave)} .rcod.cambia{border-color:var(--primary)}
+.rcod.raro{border-color:var(--aviso);background:var(--aviso-suave)} .rcod-sug{font-size:12.5px;font-weight:600} .rcod-ok{font-size:13px;color:var(--ok);font-weight:600} .rcod-falta{margin-right:auto;font-size:13px;color:var(--aviso);font-weight:600} .rcod.cambia{border-color:var(--primary)}
 .rcod-c{min-width:38px;padding:3px 8px;border-radius:6px;background:var(--surface-2);font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
 .rcod-c.t{background:var(--ok-suave);color:var(--ok)}
 .rcod-t small{display:block;color:var(--gris);font-size:12px;line-height:1.35} .rcod-t b{color:var(--asfalto);font-size:13px} .rcod.cambia .rcod-t small{color:var(--primary);font-weight:600}
@@ -2026,7 +2026,7 @@ html.oscuro .btn.primario{background:linear-gradient(135deg,#3F63DB,#6247C9)}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.98.1';
+const APP_VERSION = '10.99.0';
 /* ---------- bases (aeropuertos): cada una con sus propios datos (10.90, petición del usuario) ----------
    El registro está en 'planning-libre-v10-bases' ({lista:[{id, codigo, nombre, creada}], activa}).
    AGP sigue con la clave de siempre; las demás guardan en 'planning-libre-v10-b-<id>'.
@@ -2046,10 +2046,9 @@ const CLAVE = claveBase(BASE);
 /* nombre de los archivos de copia: los de AGP como siempre; los de otra base llevan su código */
 const PREF_ARCH = BASE.id==='agp' ? 'control-planning' : 'control-planning-' + BASE.codigo;
 const NOVEDADES = {
-  '10.98.1': [
-    { titulo: 'Toda la pantalla aprovechada', donde: 'Inicio y toda la app', texto: 'En pantallas grandes ya no queda medio monitor vacío. En el Inicio, la tarjeta de hoy y los accesos directos ocupan todo el ancho, con los accesos en 3 columnas, y las tareas pendientes van en 2 columnas (3 en monitores muy anchos). Las tarjetas de cada módulo se reparten a lo ancho, y en un monitor muy ancho el calendario de cada trabajador enseña el año en 2 filas de 6 meses.' },
-    { titulo: 'Vacaciones del año anterior', donde: 'Vacaciones › Por trabajador (menú del día)', texto: 'Para ponerlas, elige «Vacaciones de 2026 (año anterior)» en el menú del día o pulsa Mayús + H. Salen en morado rayado con «HA» y no cuentan en las vacaciones ni en los puntos del año. En su calendario apuntas cuántos días le quedan del año anterior.' },
-    { titulo: 'Más animación y la app vestida en las fechas señaladas', donde: 'Toda la app', texto: 'Las burbujas, los menús y los desplegables se abren y se cierran con transiciones suaves. En Navidad, Nochevieja, Reyes, Semana Santa y los festivos, la app se decora; puedes quitarlo con «Quitar decoración» en la tarjeta de hoy.' },
+  '10.99.0': [
+    { titulo: 'La app te pregunta qué es cada letra del archivo', donde: 'Importar rotación y vacaciones', texto: 'Al subir un archivo, la revisión empieza con «Qué significa cada letra del archivo». Las letras de la app (R, H, F, X, AJ, PR, PNR, B) se leen tal cual. Cualquier otra (una L, una V, una D…) sale en ámbar con «¿Qué es?» y una propuesta, como «¿Es Descanso (R)? Sí». No se puede apuntar hasta que digas qué es cada una. Lo que digas se recuerda para los siguientes archivos, y puedes cambiarlo cuando quieras.' },
+    { titulo: 'Las V ya son H', donde: 'Vacaciones', texto: 'Las vacaciones que venían escritas como V o VAC se guardan como H y se ven como H en el calendario.' },
   ],
   '10.93.0': [
     { titulo:'Rotaciones con los meses arriba', donde:'Importar rotación y vacaciones',
@@ -2683,7 +2682,7 @@ function normalizar(d){
     nums: normNums(t.nums, t.num), persona: String(t.persona || ''), vac: numPos(t.vac), meses: numPos(t.meses), grupo: String(t.grupo||'').trim(), rol: t.rol==='sup' ? 'sup' : '', ciclo: normCiclo(t.ciclo),
     ajq: Object.fromEntries(Object.entries(t.ajq && typeof t.ajq==='object' ? t.ajq : {}).filter(([d,v])=>/^\d{4}-\d{2}-\d{2}$/.test(d) && (v==='tr' || v==='em'))),
     desprog: Object.fromEntries(Object.entries(t.desprog && typeof t.desprog==='object' ? t.desprog : {}).filter(([y,v])=>/^\d{4}$/.test(y) && Array.isArray(v)).map(([y,v])=>[y, v.filter(m=>m && m.de && m.a)])),
-    rot: Object.fromEntries(Object.entries(t.rot && typeof t.rot==='object' ? t.rot : {}).filter(([y,v])=>/^\d{4}$/.test(y) && typeof v==='string')),
+    rot: Object.fromEntries(Object.entries(t.rot && typeof t.rot==='object' ? t.rot : {}).filter(([y,v])=>/^\d{4}$/.test(y) && typeof v==='string').map(([y,v])=>[y, v.replace(/(^|,)(?:V|VAC)(?=,|$)/g, '$1H')])),
   })).map(t=>({ ...t,
     ...(()=>{ let nom = String(t.nom||'').trim(), ape = String(t.ape||'').trim();
       if(!nom && !ape && t.nombre.includes(',')) ({nom, ape} = separarNombre(t.nombre));
@@ -6960,17 +6959,25 @@ function tramosIna(f, y){ const out = []; let ini = null, n = f.dias.length;
     if(si && ini==null) ini = i; if((!si || i===n-1) && ini!=null){ const fin = si ? i : i-1; out.push({ desde:sumaDias(`${y}-01-01`, ini), hasta:sumaDias(`${y}-01-01`, fin) }); ini = null; } }
   return out; }
 /* los códigos del archivo, cada uno con lo que significa y un desplegable para decirlo */
+/* 10.99 (petición del usuario: «que la app me pregunte a qué hace referencia cada letra»): cada letra del archivo que no sea
+   de la app (R, H, HA, F, X, AJ, PR, PNR, B) hay que decir qué es antes de apuntar; lo dicho se recuerda para los siguientes archivos */
+const COD_PROPIO = new Set(['R','H','HA','F','X','AJ','PR','PNR','B','?']);
+const SUG_COD = { V:'H', VAC:'H', VA:'H', L:'R', LIB:'R', LIBRE:'R', D:'R', DES:'R', DESC:'R', DL:'R', FE:'F', FEST:'F', FES:'F', IT:'B', BAJA:'B', BJ:'B', T:'T', M:'T', N:'T', TR:'T', I:'INA', INA:'INA', P:'PR' };
+const sigTxt = k => k==='T' ? 'Día de trabajo' : SIG_COD.find(x=>x[0]===k)?.[1] || k;
+const codPendientes = () => ROT ? Object.keys(ROT.codigos || {}).filter(c=>c!=='' && !COD_PROPIO.has(c) && !sigCod(c)) : [];
 function codsRotHTML(){
-  const conoce = c => c in COD_NOMBRE || NO_TRABAJO.has(c);
-  const fila = ([c, n]) => { const m = sigCod(c), fin = mapCod(c), trab = fin!=='INA' && !NO_TRABAJO.has(fin), raro = !m && !conoce(c);
-    const que = m ? (SIG_COD.find(x=>x[0]===m)?.[1] || m) : c==='' ? 'Día de trabajo' : COD_NOMBRE[c] ? COD_NOMBRE[c][0].toUpperCase()+COD_NOMBRE[c].slice(1) : 'No la conozco: cuenta como trabajo';
-    return `<div class="rcod${raro?' raro':''}${m?' cambia':''}"><span class="rcod-c ${trab?'t':''}">${c===''?'vacías':esc(c)}</span><span class="rcod-t"><small>${m?'Se lee como: ':''}<b>${esc(que)}</b></small><small>${n} casilla${n===1?'':'s'}</small></span>
-      <select aria-label="Qué significa ${c===''?'una casilla vacía':esc(c)}" onchange="ponerSigCod('${esc(c).replace(/'/g,"\\'")}', this.value)">${SIG_COD.map(([k,t])=>`<option value="${k}" ${m===k?'selected':''}>${k==='' ? (c!=='' && !conoce(c) ? 'Sin decir' : 'Sin cambiar') : t}</option>`).join('')}</select></div>`; };
-  const ls = Object.entries(ROT.codigos).sort((a,b)=>b[1]-a[1]), raros = ls.filter(([c])=>!sigCod(c) && !(c in COD_NOMBRE || NO_TRABAJO.has(c))).length;
-  return `<div class="rot-codm"><p style="margin:0 0 4px;font-size:14px;font-weight:700">Qué pone el archivo <span class="muted" style="font-weight:500">· si un código significa otra cosa (una L que es R, una V que es H…), díselo aquí; la app lo recuerda para los siguientes archivos</span></p>
-    ${raros ? `<p class="aviso-suave" style="margin:4px 0 8px">${raros} código${raros===1?'':'s'} que la app no conoce: ahora cuenta${raros===1?'':'n'} como día de trabajo. Dile qué significa${raros===1?'':'n'}.</p>` : ''}
+  const ls = Object.entries(ROT.codigos).filter(([c])=>c!=='').sort((a,b)=>COD_PROPIO.has(a[0]) - COD_PROPIO.has(b[0]) || b[1]-a[1]), pend = codPendientes();
+  const vac = ROT.codigos[''] || 0;
+  const fila = ([c, n]) => { const m = sigCod(c), propio = COD_PROPIO.has(c), falta = !m && !propio, fin = mapCod(c), trab = !falta && fin!=='INA' && !NO_TRABAJO.has(fin);
+    const ce = esc(c).replace(/'/g,"\\'"), sug = falta && SUG_COD[c];
+    const que = falta ? '<b>¿Qué es?</b>' : m ? `Se lee como <b>${esc(sigTxt(m))}</b>` : `<b>${esc(sigTxt(c) || c)}</b> · es de la app`;
+    return `<div class="rcod${falta?' raro':''}${m?' cambia':''}"><span class="rcod-c ${trab?'t':''}">${esc(c)}</span><span class="rcod-t"><small>${que}</small><small>${n} casilla${n===1?'':'s'}${sug ? ` · <button type="button" class="enlace rcod-sug" onclick="ponerSigCod('${ce}','${sug}')">¿Es ${esc(sigTxt(sug))}? Sí</button>` : ''}</small></span>
+      <select aria-label="Qué significa ${esc(c)}" onchange="ponerSigCod('${ce}', this.value)">${SIG_COD.map(([k,t])=>`<option value="${k}" ${m===k?'selected':''}>${k==='' ? (falta ? 'Elige qué es…' : propio ? `Lo que pone (${esc(c)})` : 'Volver a preguntar') : t}</option>`).join('')}</select></div>`; };
+  return `<div class="rot-codm"><p style="margin:0 0 4px;font-size:14px;font-weight:700">Qué significa cada letra del archivo</p>
+    <p class="muted" style="margin:0 0 8px;font-size:13px">La app ha encontrado estas letras. Las suyas (R, H, F, X, AJ, PR, PNR, B) se leen tal cual; las demás tienes que decirle qué son antes de apuntar. Lo que digas se recuerda para los siguientes archivos.</p>
+    ${pend.length ? `<p class="aviso-suave rcod-pend" style="margin:4px 0 8px">Falta${pend.length===1?'':'n'} por decir qué ${pend.length===1?'es':'son'}: <b>${pend.map(esc).join(', ')}</b>.</p>` : '<p class="rcod-ok" style="margin:4px 0 8px">Todas las letras tienen significado.</p>'}
     <div class="rcods">${ls.map(fila).join('')}</div>
-    <p class="muted" style="margin:6px 0 0;font-size:12.5px">En verde, los que cuentan como día de trabajo. Con «Inactividad», esos días se apuntan como periodo de cese y la persona como fijo discontinuo.</p></div>`;
+    <p class="muted" style="margin:6px 0 0;font-size:12.5px">${vac ? `Las ${vac} casillas vacías son días de trabajo. ` : ''}En verde, lo que cuenta como día de trabajo. Con «Inactividad», esos días se apuntan como periodo de cese y la persona como fijo discontinuo.</p></div>`;
 }
 function pintarRot(primera){
   const d0 = $('#capa .dlg'), sc = d0 ? d0.scrollTop : 0, y = ROT.y;
@@ -7013,13 +7020,14 @@ function pintarRot(primera){
       ${repes ? `<p class="aviso" style="margin:0">Hay trabajadores elegidos en dos filas. Cada rotación tiene que ir a una persona distinta.</p>` : ''}
       <div class="imp-filas"><div class="imp-fila tit"><span>En el archivo</span><span></span><span>Trabajador</span><span></span></div>${filasHTML}</div>
     </div>
-    <div class="dlg-pie"><button class="btn" onclick="abrirRotaciones()">Otro archivo</button><button class="btn primario" ${nAp && !repes?'':'disabled'} onclick="guardarRot()">${ROT.modo==='vac' ? `Apuntar las vacaciones de ${nAp}` : `Apuntar ${nAp} rotaci${nAp===1?'ón':'ones'}`}</button></div></div></div>`;
+    <div class="dlg-pie"><button class="btn" onclick="abrirRotaciones()">Otro archivo</button>${codPendientes().length ? `<span class="rcod-falta">Dile qué es ${codPendientes().map(esc).join(', ')}</span>` : ''}<button class="btn primario" ${nAp && !repes && !codPendientes().length?'':'disabled'} onclick="guardarRot()">${ROT.modo==='vac' ? `Apuntar las vacaciones de ${nAp}` : `Apuntar ${nAp} rotaci${nAp===1?'ón':'ones'}`}</button></div></div></div>`;
   document.querySelectorAll('#capa .imp-fila select').forEach((s,i)=>{ s.value = ROT.filas[i].id; });
   const d = $('#capa .dlg'); if(d && !primera) d.scrollTop = sc;
 }
 /* un nº de empleado que sale dos veces en el archivo o que ya tiene otro trabajador no se apunta */
 const numRepe = (n, id) => ROT.filas.filter(f=>(f.nums || []).some(x=>x.num===n)).length>1 || S.trabajadores.some(t=>t.id!==id && numsDe(t).includes(n));
 function guardarRot(){
+  if(codPendientes().length){ toast(`Antes, dile a la app qué es: ${codPendientes().join(', ')}`); return; }
   const y = ROT.y; let n = 0, nums = 0, cambian = 0, ceses = 0, pasanFD = 0, n2v = 0;
   ROT.filas.filter(f=>f.id).forEach(f=>{
     let t;
