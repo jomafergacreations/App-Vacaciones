@@ -1,7 +1,5 @@
 {
-  "version": "10.94.0",
+  "version": "10.94.1",
   "fecha": "2026-12-16",
-  "novedades": [
-    "Una persona puede estar en varios departamentos, cada uno con su nº de empleado, su rotación y sus vacaciones"
-  ]
+  "novedades": "«Revisar» en Pendiente ya abre el calendario de la persona."
 }

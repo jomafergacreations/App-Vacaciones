@@ -1902,7 +1902,7 @@ html.oscuro .btn.primario{background:linear-gradient(135deg,#3F63DB,#6247C9)}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.94.0';
+const APP_VERSION = '10.94.1';
 /* ---------- bases (aeropuertos): cada una con sus propios datos (10.90, petición del usuario) ----------
    El registro está en 'control-planning-v10-bases' ({lista:[{id, codigo, nombre, creada}], activa}).
    AGP sigue con la clave de siempre; las demás guardan en 'control-planning-v10-b-<id>'.
@@ -1922,11 +1922,8 @@ const CLAVE = claveBase(BASE);
 /* nombre de los archivos de copia: los de AGP como siempre; los de otra base llevan su código */
 const PREF_ARCH = BASE.id==='agp' ? 'control-planning' : 'control-planning-' + BASE.codigo;
 const NOVEDADES = {
-  '10.94.0': [
-    { titulo:'Una persona en varios departamentos', donde:'Ficha del trabajador › Otros departamentos',
-      texto:'Si alguien trabaja en más de un departamento, en su ficha pulsa «Añadir otro departamento» y pon el producto, el departamento y su nº de empleado allí. En cada departamento tiene su propio nº, su rotación y sus vacaciones: al elegir un departamento sale con los de ese, y al cambiar de departamento, con los del nuevo. El nombre y las bajas son los mismos en todos. En la plantilla verás «También en …».' },
-    { titulo:'Al importar la rotación de otro departamento', donde:'Importar rotación y vacaciones',
-      texto:'Si en el archivo sale alguien que ya tienes en otro departamento, la app ya no le pisa la rotación de allí: le añade este departamento con el nº del archivo, su rotación y sus vacaciones.' },
+  '10.94.1': [
+    { titulo: '«Revisar» ya te lleva a la persona', donde: 'Pendiente', texto: 'Los botones de Pendiente que abren a una persona (por ejemplo «Revisar el primero» en los fijos discontinuos con festivos en su inactividad) no llevaban a ningún sitio. Ahora abren su calendario en Vacaciones › Por trabajador.' },
   ],
   '10.93.0': [
     { titulo:'Rotaciones con los meses arriba', donde:'Importar rotación y vacaciones',
@@ -4915,7 +4912,15 @@ function abrirCupos(k, quieto){
   const d = $('#capa .dlg'); if(d && quieto) d.scrollTop = sc;
 }
 const irDia = d => { UI.vacTab = 'dep'; UI.vacZoom = 'mes'; UI.vacMes = Number(d.slice(5,7))-1; pintar(); };
-const irTrab = id => { ponerSub('vacaciones','trab'); UI.vacTrab = id; pintar(); window.scrollTo({top:0, behavior:'smooth'}); };
+/* abre a una persona en Vacaciones › Por trabajador, se esté donde se esté (10.94.1: desde Pendiente no llevaba a ningún sitio) */
+function irTrab(id){
+  const t = S.trabajadores.find(x=>x.id===id);
+  if(t){ UI.vacQ = ''; if(!fpasa('vacCon', t.contrato)) UI.vacCon = [];
+    if(t.negocio && !fpasa('vacProd', t.negocio)) UI.vacProd = [t.negocio];
+    if(t.depto && !fpasa('vacDep', t.depto)) UI.vacDep = [t.depto]; }
+  if(UI.vista!=='vacaciones'){ ir('vacaciones', 'trab'); UI.vacTrab = id; if(UI.vista==='vacaciones') pintar(true); return; }
+  ponerSub('vacaciones','trab'); UI.vacTrab = id; pintar(); window.scrollTo({top:0, behavior:'smooth'});
+}
 /* barra de vacaciones puestas frente a las que le tocan */
 function barraVac(t, y, grande){
   const h = vacEnRot(t, y), v = vacDe(t); if(h==null) return `<span class="vbar sin"><span class="muted">sin rotación</span></span>`;
