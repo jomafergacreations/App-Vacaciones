@@ -1,5 +1,5 @@
 {
-  "version": "10.100.0",
+  "version": "10.101.0",
   "fecha": "2026-12-22",
-  "novedades": "Correos y teléfonos de la plantilla desde el Excel."
+  "novedades": "Importar solo los ajustes de jornada del cuadrante."
 }

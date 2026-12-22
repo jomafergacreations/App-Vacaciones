@@ -2027,7 +2027,7 @@ html.oscuro .btn.primario{background:linear-gradient(135deg,#3F63DB,#6247C9)}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.100.0';
+const APP_VERSION = '10.101.0';
 /* ---------- bases (aeropuertos): cada una con sus propios datos (10.90, petición del usuario) ----------
    El registro está en 'planning-libre-v10-bases' ({lista:[{id, codigo, nombre, creada}], activa}).
    AGP sigue con la clave de siempre; las demás guardan en 'planning-libre-v10-b-<id>'.
@@ -2047,9 +2047,9 @@ const CLAVE = claveBase(BASE);
 /* nombre de los archivos de copia: los de AGP como siempre; los de otra base llevan su código */
 const PREF_ARCH = BASE.id==='agp' ? 'control-planning' : 'control-planning-' + BASE.codigo;
 const NOVEDADES = {
-  '10.100.0': [
-    { titulo: 'Correos y teléfonos de la plantilla', donde: 'Personal › Correos y teléfonos', texto: 'Sube el Excel de teléfonos y la app pone a cada uno su correo, su teléfono, su contacto de emergencia y, si no lo tenía, su nº de empleado. Eliges qué hojas se usan (vienen marcadas las de fijos y fijos discontinuos) y revisas la lista antes de guardar. Si no encuentra a alguien, te propone quién puede ser. El DNI no se guarda.' },
-    { titulo: 'Contacto en la ficha', donde: 'Personal › ficha de cada uno', texto: 'La ficha tiene un apartado «Contacto» para ver y cambiar el correo, el teléfono y el contacto de emergencia.' },
+  '10.101.0': [
+    { titulo: 'Importar solo los ajustes de jornada', donde: 'Importar rotación y vacaciones', texto: 'Al revisar el Excel del cuadrante hay una opción nueva: «Solo los ajustes de jornada». Pone los AJ del archivo y quita los que ya no trae, sin tocar la rotación ni las vacaciones que tienes en la app. En cada persona ves cuántos se ponen y cuántos se quitan. Si un AJ cae en un día en el que la app tiene vacaciones, no se pone y te avisa.' },
+    { titulo: 'Mejor lectura del cuadrante', donde: 'Importar rotación y vacaciones', texto: 'El gris de las casillas (la inactividad de los fijos discontinuos) ya se reconoce, y puedes decirle que es «Inactividad». Además, si un nº de empleado del archivo coincide con el de otra persona con otro nombre, la app ya no los confunde.' },
   ],
   '10.93.0': [
     { titulo:'Rotaciones con los meses arriba', donde:'Importar rotación y vacaciones',
@@ -7000,8 +7000,10 @@ function pintarRot(primera){
   const antes = f => { const t = f.id && f.id!=='nuevo' ? S.trabajadores.find(x=>x.id===f.id) : null; return t && tieneRot(t, y) ? vacEnRot(t, y) : null; };
   const difDias = f => { const t = f.id && f.id!=='nuevo' ? S.trabajadores.find(x=>x.id===f.id) : null, a = t?.rot?.[y]?.split(','); return a ? diasFila(f).reduce((n,c,i)=>n + (COD_VAC.has(c)!==COD_VAC.has(a[i]||'') ? 1 : 0), 0) : 0; };
   const cambianVac = ROT.filas.filter(f=>difDias(f)).length;
+  const txtAJ = f => { const x = soloAJ(f, S.trabajadores.find(t=>t.id===f.id).rot[y].split(',')), en = diasFila(f).filter(c=>c==='AJ').length;
+    return `<span class="${x.pone || x.quita ? 'rot-cambia' : ''}">${en} AJ en el archivo${x.pone || x.quita ? ` · ${[x.pone ? `se ponen ${x.pone}` : '', x.quita ? `se quitan ${x.quita}` : ''].filter(Boolean).join(' y ')}` : ' · igual que ahora'}</span>${x.choca ? ` · <b class="rcod-falta">${x.choca} cae${x.choca===1?'':'n'} en vacaciones: no se pone${x.choca===1?'':'n'}</b>` : ''}`; };
   const filasHTML = ROT.filas.map((f,i)=>{ const est = f.id==='nuevo' ? 'nuevo' : String(f.id).startsWith('v:') ? 'vinc' : !f.id ? 'nada' : f.como; const [cls, txt] = ESTADOS[est], a = antes(f);
-    return `<div class="imp-fila ${f.id?'':'ign'}"><span class="nf">${esc(f.nombre)}<span class="sub" style="display:block;font-weight:600">${f.grupo?`${esc(f.grupo)} · `:''}${f.nums?.length?`Nº ${esc(f.nums.map(x=>(x.etq?x.etq+' ':'')+x.num).join(' / '))} · `:''}${ROT.modo==='vac'?'':`${f.trab} días de trabajo · `}<span class="${difDias(f)?'rot-cambia':''}">${f.vac} de vacaciones${a!=null ? (difDias(f) ? ` · ahora tiene ${a}, cambian ${difDias(f)} día${difDias(f)===1?'':'s'}` : ' · igual que ahora') : ''}</span>${f.ina ? ` · <span class="rot-fd">Fijo discontinuo · ${tramosIna(f, y).map(p=>p.desde===p.hasta?fCorto(p.desde):`${fCorto(p.desde)} – ${fCorto(p.hasta)}`).join(', ')} (${f.ina} días de cese)${(()=>{ const t = f.id && f.id!=='nuevo' ? S.trabajadores.find(x=>x.id===f.id) : null; return t && t.contrato!=='discontinuo' ? ` · <b>ahora es ${esc(CONTRATOS[t.contrato]?.nombre || t.contrato).toLowerCase()}: pasará a fijo discontinuo</b>` : ''; })()}${f.ina<MIN_INACTIVO?` · <b>menos de ${MIN_INACTIVO} días</b>`:''}</span>` : ''}</span></span><span></span>
+    return `<div class="imp-fila ${f.id?'':'ign'}"><span class="nf">${esc(f.nombre)}<span class="sub" style="display:block;font-weight:600">${f.grupo?`${esc(f.grupo)} · `:''}${f.nums?.length?`Nº ${esc(f.nums.map(x=>(x.etq?x.etq+' ':'')+x.num).join(' / '))} · `:''}${ROT.modo==='aj' && a!=null ? txtAJ(f) : `${ROT.modo==='vac'?'':`${f.trab} días de trabajo · `}<span class="${difDias(f)?'rot-cambia':''}">${f.vac} de vacaciones${a!=null ? (difDias(f) ? ` · ahora tiene ${a}, cambian ${difDias(f)} día${difDias(f)===1?'':'s'}` : ' · igual que ahora') : ''}</span>`}${f.ina ? ` · <span class="rot-fd">Fijo discontinuo · ${tramosIna(f, y).map(p=>p.desde===p.hasta?fCorto(p.desde):`${fCorto(p.desde)} – ${fCorto(p.hasta)}`).join(', ')} (${f.ina} días de cese)${(()=>{ const t = f.id && f.id!=='nuevo' ? S.trabajadores.find(x=>x.id===f.id) : null; return t && t.contrato!=='discontinuo' ? ` · <b>ahora es ${esc(CONTRATOS[t.contrato]?.nombre || t.contrato).toLowerCase()}: pasará a fijo discontinuo</b>` : ''; })()}${f.ina<MIN_INACTIVO?` · <b>menos de ${MIN_INACTIVO} días</b>`:''}</span>` : ''}</span></span><span></span>
       <select aria-label="Trabajador para ${esc(f.nombre)}" onchange="ROT.filas[${i}].id=this.value;ROT.filas[${i}].como='manual';pintarRot()">
         <option value="">No apuntar</option><option value="nuevo">Añadir como trabajador nuevo</option>${f.base ? `<option value="v:${f.base}">Es ${esc(S.trabajadores.find(t=>t.id===f.base)?.nombre || '')}: añadirle este departamento</option>` : ''}${opciones}</select>
       <span class="est ${cls}">${f.id && f.id!=='nuevo' && usados[f.id]>1 ? 'Repetido: elige otro' : txt}</span></div>`; }).join('');
@@ -7024,20 +7026,30 @@ function pintarRot(primera){
         <p class="muted" style="margin:0;font-size:13px;grid-column:1/-1">Se les pone a todos los que apuntes (menos a los que ya eran de otro producto o departamento), para que luego puedas filtrar por producto y departamento.</p></div>
       ${ROT.hayNum ? `<label class="check"><input type="checkbox" ${ROT.ponerNum?'checked':''} onchange="ROT.ponerNum=this.checked"> Apuntar también el nº de empleado a quien no lo tenga</label>` : ''}
       ${ya ? `<div class="rot-modo"><p style="margin:0 0 8px;font-size:14px;font-weight:600">${ya} ya tenía${ya===1?'':'n'} rotación de ${y}${cambianVac?` · a ${cambianVac} le${cambianVac===1?'':'s'} cambian las vacaciones`:''}. ¿Qué cojo del archivo?</p>
-        <div class="seg" role="group" aria-label="Qué se coge del archivo"><button class="${ROT.modo==='todo'?'on':''}" onclick="ROT.modo='todo';pintarRot()">Todo: rotación y vacaciones</button><button class="${ROT.modo==='vac'?'on':''}" onclick="ROT.modo='vac';pintarRot()">Solo las vacaciones</button></div>
-        <p class="muted" style="margin:6px 0 0;font-size:13px">${ROT.modo==='todo' ? 'Su rotación del año se sustituye por la del archivo, vacaciones incluidas.' : 'Se queda con su rotación y solo cambian las vacaciones: se ponen las H del archivo y se quitan las que el archivo no trae. A quien no tenga rotación se le pone la del archivo entera.'}</p></div>` : ''}
+        <div class="seg" role="group" aria-label="Qué se coge del archivo"><button class="${ROT.modo==='todo'?'on':''}" onclick="ROT.modo='todo';pintarRot()">Todo: rotación y vacaciones</button><button class="${ROT.modo==='vac'?'on':''}" onclick="ROT.modo='vac';pintarRot()">Solo las vacaciones</button><button class="${ROT.modo==='aj'?'on':''}" onclick="ROT.modo='aj';pintarRot()">Solo los ajustes de jornada</button></div>
+        <p class="muted" style="margin:6px 0 0;font-size:13px">${ROT.modo==='aj' ? 'Se queda con su rotación y sus vacaciones: solo se ponen los AJ del archivo y se quitan los que el archivo ya no trae. A quien no tenga rotación se le pone la del archivo entera.' : ROT.modo==='todo' ? 'Su rotación del año se sustituye por la del archivo, vacaciones incluidas.' : 'Se queda con su rotación y solo cambian las vacaciones: se ponen las H del archivo y se quitan las que el archivo no trae. A quien no tenga rotación se le pone la del archivo entera.'}</p></div>` : ''}
       ${repes ? `<p class="aviso" style="margin:0">Hay trabajadores elegidos en dos filas. Cada rotación tiene que ir a una persona distinta.</p>` : ''}
       <div class="imp-filas"><div class="imp-fila tit"><span>En el archivo</span><span></span><span>Trabajador</span><span></span></div>${filasHTML}</div>
     </div>
-    <div class="dlg-pie"><button class="btn" onclick="abrirRotaciones()">Otro archivo</button>${codPendientes().length ? `<span class="rcod-falta">Dile qué es ${codPendientes().map(esc).join(', ')}</span>` : ''}<button class="btn primario" ${nAp && !repes && !codPendientes().length?'':'disabled'} onclick="guardarRot()">${ROT.modo==='vac' ? `Apuntar las vacaciones de ${nAp}` : `Apuntar ${nAp} rotaci${nAp===1?'ón':'ones'}`}</button></div></div></div>`;
+    <div class="dlg-pie"><button class="btn" onclick="abrirRotaciones()">Otro archivo</button>${codPendientes().length ? `<span class="rcod-falta">Dile qué es ${codPendientes().map(esc).join(', ')}</span>` : ''}<button class="btn primario" ${nAp && !repes && !codPendientes().length?'':'disabled'} onclick="guardarRot()">${ROT.modo==='aj' ? `Apuntar los ajustes de ${nAp}` : ROT.modo==='vac' ? `Apuntar las vacaciones de ${nAp}` : `Apuntar ${nAp} rotaci${nAp===1?'ón':'ones'}`}</button></div></div></div>`;
   document.querySelectorAll('#capa .imp-fila select').forEach((s,i)=>{ s.value = ROT.filas[i].id; });
   const d = $('#capa .dlg'); if(d && !primera) d.scrollTop = sc;
 }
 /* un nº de empleado que sale dos veces en el archivo o que ya tiene otro trabajador no se apunta */
 const numRepe = (n, id) => ROT.filas.filter(f=>(f.nums || []).some(x=>x.num===n)).length>1 || S.trabajadores.some(t=>t.id!==id && numsDe(t).includes(n));
+/* «Solo los ajustes de jornada» (10.101, petición del usuario): pone los AJ del archivo y quita los que ya no trae; lo demás de su rotación no cambia.
+   Donde la app tiene vacaciones (H o HA) no se pone AJ: se avisa. {dias, pone, quita, choca} */
+function soloAJ(f, prev){
+  const fd = diasFila(f); let pone = 0, quita = 0, choca = 0;
+  const dias = prev.map((c, i)=>{ const nv = fd[i];
+    if(nv==='AJ'){ if(c==='AJ') return c; if(esFuera(c)){ choca++; return c; } pone++; return 'AJ'; }
+    if(c==='AJ' && nv!=='?'){ quita++; return esFuera(nv) ? '' : nv; }
+    return c; });
+  return { dias, pone, quita, choca };
+}
 function guardarRot(){
   if(codPendientes().length){ toast(`Antes, dile a la app qué es: ${codPendientes().join(', ')}`); return; }
-  const y = ROT.y; let n = 0, nums = 0, cambian = 0, ceses = 0, pasanFD = 0, n2v = 0;
+  const y = ROT.y; let n = 0, nums = 0, cambian = 0, ceses = 0, pasanFD = 0, n2v = 0, chocan = 0;
   ROT.filas.filter(f=>f.id).forEach(f=>{
     let t;
     const fn = f.nums || [], prin = numPrin(fn, ROT.depto);
@@ -7054,6 +7066,11 @@ function guardarRot(){
       if(f.id==='nuevo' || String(f.id).startsWith('v:')) return; nums++; });
     t.rot = t.rot || {};
     const prev = t.rot[y] ? t.rot[y].split(',') : null, hs = a => a.map((c,i)=>COD_VAC.has(c)?i:'').join(), antesH = prev ? hs(prev) : null;
+    if(ROT.modo==='aj' && prev){
+      const x = soloAJ(f, prev); t.rot[y] = x.dias.join(','); if(x.pone || x.quita) cambian++; chocan += x.choca;
+      Object.keys(t.ajq || {}).forEach(d=>{ if(Number(d.slice(0,4))===y && x.dias[idxDia(d)]!=='AJ') delete t.ajq[d]; });
+      n++; return;
+    }
     if(ROT.modo==='vac' && prev){
       /* solo vacaciones: H donde el archivo las trae; donde ya no, lo que diga el archivo para ese día */
       const fd = diasFila(f);
@@ -7073,6 +7090,7 @@ function guardarRot(){
   });
   const dup = [...new Set(ROT.filas.filter(f=>f.num && ROT.filas.filter(g=>g.num===f.num).length>1).map(f=>f.num))];
   const ROT_MODO = ROT.modo; S.anio = y; guardar(); cerrarRot(); pintar();
+  if(ROT_MODO==='aj') return toast(`Ajustes de jornada de ${y}: ${cambian ? `cambian los de ${cambian} trabajador${cambian===1?'':'es'}` : 'ya estaban todos igual'}${chocan ? ` · ${chocan} AJ sin poner porque ese día tiene${chocan===1?'':'n'} vacaciones` : ''}${nums ? ` · nº de empleado a ${nums}` : ''}`);
   if(UI.vista==='vacaciones') UI.vacTab = 'res';
   toast(`${ROT_MODO==='vac'?'Vacaciones':'Rotación y vacaciones'} de ${y} apuntadas a ${n} trabajador${n===1?'':'es'}${n2v?` (a ${n2v} se le${n2v===1?'':'s'} añade este departamento)`:''}${cambian?` · a ${cambian} le${cambian===1?'':'s'} cambian las vacaciones`:''}${ceses?` · periodo de cese apuntado a ${ceses} fijo${ceses===1?'':'s'} discontinuo${ceses===1?'':'s'}`:''}${pasanFD?` (${pasanFD} pasa${pasanFD===1?'':'n'} a ser fijo${pasanFD===1?'':'s'} discontinuo${pasanFD===1?'':'s'})`:''}${nums?` · ${nums} nº de empleado nuevos`:''}${dup.length?` · el nº ${dup.join(', ')} sale repetido en el archivo: ponlo a mano`:''}`);
 }
@@ -7154,7 +7172,7 @@ async function coloresXlsx(leer, xml, tags){
     const d = xml(st), th = await leer('xl/theme/theme1.xml');
     let tema = [];
     if(th){ const esq = xml(th).getElementsByTagName('a:clrScheme')[0];
-      if(esq){ tema = Array.from(esq.children).map(n=>{ const c = n.getElementsByTagName('a:srgbClr')[0] || n.getElementsByTagName('a:sysClr')[0]; return (c?.getAttribute('val')?.length===6 ? c.getAttribute('val') : c?.getAttribute('lastClr')) || ''; });
+      if(esq){ tema = Array.from(esq.children).map(n=>{ const c = n.getElementsByTagName('a:srgbClr')[0] || n.getElementsByTagName('a:sysClr')[0]; return (/^[0-9a-f]{6}$/i.test(c?.getAttribute('val') || '') ? c.getAttribute('val') : c?.getAttribute('lastClr')) || ''; });
         [tema[0], tema[1], tema[2], tema[3]] = [tema[1], tema[0], tema[3], tema[2]]; } }
     const propia = tags(d, 'indexedColors')[0] ? tags(tags(d,'indexedColors')[0], 'rgbColor').map(c=>(c.getAttribute('rgb')||'').slice(-6)) : null;
     const colorDe = c => { if(!c) return '';
@@ -7326,7 +7344,12 @@ function emparejar(nombre, fila, filtro){
   const ts = filtro ? S.trabajadores.filter(filtro) : S.trabajadores, k = normNombre(nombre);
   const al = S.alias[k]; if(al && S.trabajadores.some(t=>t.id===al)) return {id:al, como:'guardado'};
   const celdas = new Set(fila.map(v=>String(v).trim()).filter(Boolean));
-  const pn = ts.filter(t=>numsDe(t).some(n=>celdas.has(n))); if(unaPersona(pn)) return {id:pn[0].id, como:'numero'};
+  const pn = ts.filter(t=>numsDe(t).some(n=>celdas.has(n))); 
+  /* el mismo nº con un nombre que no se parece en nada es un nº mal puesto (30091085 lo tenían dos personas): se busca por el nombre y, si no sale, queda por revisar */
+  const seParece = t => { const B = [...fichasDe(t.nombre)]; return [...fichasDe(nombre)].some(x=>B.some(w=>w===x || casiIgual(x, w))); };
+  if(unaPersona(pn)){ const r = emparejar(nombre, [], filtro), otra = r.id && !mismaPersona(S.trabajadores.find(t=>t.id===r.id), pn[0]);
+    if(otra && (r.como==='exacto' || r.como==='orden')) return r;
+    return seParece(pn[0]) ? {id:pn[0].id, como:'numero'} : otra ? r : {id:pn[0].id, como:'posible'}; }
   const ex = ts.filter(t=>normNombre(t.nombre)===k); if(unaPersona(ex)) return {id:ex[0].id, como:'exacto'};
   const fa = fichasDe(nombre), clave = [...fa].sort().join(' ');
   const or = ts.filter(t=>[...fichasDe(t.nombre)].sort().join(' ')===clave); if(unaPersona(or)) return {id:or[0].id, como:'orden'};
