@@ -2030,7 +2030,7 @@ html.oscuro .btn.primario{background:linear-gradient(135deg,#3F63DB,#6247C9)}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.102.0';
+const APP_VERSION = '10.102.1';
 /* ---------- bases (aeropuertos): cada una con sus propios datos (10.90, petición del usuario) ----------
    El registro está en 'control-planning-v10-bases' ({lista:[{id, codigo, nombre, creada}], activa}).
    AGP sigue con la clave de siempre; las demás guardan en 'control-planning-v10-b-<id>'.
@@ -2050,10 +2050,8 @@ const CLAVE = claveBase(BASE);
 /* nombre de los archivos de copia: los de AGP como siempre; los de otra base llevan su código */
 const PREF_ARCH = BASE.id==='agp' ? 'control-planning' : 'control-planning-' + BASE.codigo;
 const NOVEDADES = {
-  '10.102.0': [
-    { titulo: 'El cuadrante de cada uno en PDF', donde: 'Vacaciones › Cuadrantes en PDF', texto: 'La app saca un PDF por persona con el mismo formato que la hoja «Cuadrante Trabajador», para el departamento y el año que tengas abiertos. Los descargas todos en un ZIP, o uno suelto desde su fila o desde su calendario. El logo se pone una vez, con una imagen o con el propio Excel del cuadrante. En los fijos discontinuos se marca en gris su periodo de inactividad.' },
-    { titulo: 'Mandarlos por Outlook', donde: 'Vacaciones › Cuadrantes en PDF', texto: 'En el ZIP va la lista con el correo de cada uno y el mensaje, que puedes cambiar ahí mismo. Con la macro que se descarga en esa pantalla, Outlook prepara un borrador para cada persona con su PDF y los envía cuando tú digas.' },
-    { titulo: 'Importar solo los ajustes de jornada', donde: 'Importar rotación y vacaciones', texto: 'Al revisar el Excel del cuadrante hay una opción nueva, «Solo los ajustes de jornada»: pone los AJ del archivo y quita los que ya no trae, sin tocar la rotación ni las vacaciones que tienes en la app.' },
+  '10.102.1': [
+    { titulo: 'El logo de los cuadrantes, a su tamaño', donde: 'Vacaciones › Cuadrantes en PDF', texto: 'Si la imagen del logo traía márgenes blancos o transparentes, en el PDF salía muy pequeño. Ahora la app se los quita y lo pone al tamaño que tiene en tu Excel. El logo que ya tenías guardado se arregla solo: vuelve a descargar los PDF.' },
   ],
   '10.93.0': [
     { titulo:'Rotaciones con los meses arriba', donde:'Importar rotación y vacaciones',
@@ -7672,6 +7670,27 @@ function pdfCuadrante(t, y){
   const xr = pos; add(`xref\n0 ${obj.length+1}\n0000000000 65535 f \n${offs.map(p=>String(p).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<</Size ${obj.length+1}/Root 1 0 R/Info 8 0 R>>\nstartxref\n${xr}\n%%EOF\n`);
   const out = new Uint8Array(pos); let q0 = 0; part.forEach(b=>{ out.set(b, q0); q0 += b.length; }); return out;
 }
+/* deja el logo listo: sin los márgenes blancos o transparentes de la imagen y al tamaño que tiene en su hoja (hueco de 149,8 × 56 pt) */
+function logoDe(im, deExcel){
+  const W = im.naturalWidth || 720, H = im.naturalHeight || 720, k = Math.min(1, 1600 / Math.max(W, H)), a = document.createElement('canvas'); a.width = Math.max(1, Math.round(W*k)); a.height = Math.max(1, Math.round(H*k));
+  const g = a.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, a.width, a.height); g.drawImage(im, 0, 0, a.width, a.height);
+  let x0 = 0, y0 = 0, cw = a.width, ch = a.height;
+  if(!deExcel){
+    const d = g.getImageData(0, 0, a.width, a.height).data; let x1 = a.width, y1 = a.height, x2 = -1, y2 = -1;
+    for(let y=0, i=0; y<a.height; y++) for(let x=0; x<a.width; x++, i+=4) if(Math.min(d[i], d[i+1], d[i+2]) < 225){ if(x<x1) x1 = x; if(x>x2) x2 = x; if(y<y1) y1 = y; if(y>y2) y2 = y; }
+    if(x2-x1 > 4 && y2-y1 > 4){ x0 = x1; y0 = y1; cw = x2-x1+1; ch = y2-y1+1; }
+  }
+  const w = Math.min(720, cw), h = Math.max(1, Math.round(w * ch / cw)), c = document.createElement('canvas'); c.width = w; c.height = h;
+  const q = c.getContext('2d'); q.fillStyle = '#fff'; q.fillRect(0, 0, w, h); q.drawImage(a, x0, y0, cw, ch, 0, 0, w, h);
+  const e = Math.min(149.8 / w, 56 / h);
+  return { v:2, b64: c.toDataURL('image/jpeg', .92).split(',')[1], w, h, pw: deExcel ? 149.8 : w*e, ph: deExcel ? 44.8 : h*e };
+}
+/* los logos guardados en la 10.102.0 llevan los márgenes de la imagen: se recortan una vez */
+async function ajustarLogoCuad(){
+  const l = cuadCfg().logo; if(!l || l.v) return;
+  if(l.pw===149.8 && l.ph===44.8) return ponerCuadCfg('logo', { ...l, v:2 });
+  try { const im = new Image(); await new Promise((ok, no)=>{ im.onload = ok; im.onerror = no; im.src = 'data:image/jpeg;base64,' + l.b64; }); ponerCuadCfg('logo', logoDe(im, false)); } catch(e){ console.error(e); }
+}
 /* el logo: una imagen o el propio Excel del cuadrante (se coge el que lleva dentro). Se guarda en los ajustes, reducido */
 async function elegirLogoCuad(f){
   if(!f) return;
@@ -7680,10 +7699,7 @@ async function elegirLogoCuad(f){
     const u8 = new Uint8Array(await f.arrayBuffer());
     if(u8[0]===0x50 && u8[1]===0x4B){ const im = await imagenDeExcel(u8); if(!im) return toast('Ese Excel no lleva ninguna imagen'); blob = im; deExcel = true; }
     const url = URL.createObjectURL(blob), im = new Image(); await new Promise((ok, no)=>{ im.onload = ok; im.onerror = no; im.src = url; });
-    const w = Math.min(720, im.naturalWidth || 720), h = Math.max(1, Math.round(w * im.naturalHeight / im.naturalWidth)), c = document.createElement('canvas'); c.width = w; c.height = h;
-    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(im, 0, 0, w, h); URL.revokeObjectURL(url);
-    const esc1 = Math.min(149.8 / w, 44.8 / h);
-    ponerCuadCfg('logo', { b64: c.toDataURL('image/jpeg', .9).split(',')[1], w, h, pw: deExcel ? 149.8 : w*esc1, ph: deExcel ? 44.8 : h*esc1 });
+    ponerCuadCfg('logo', logoDe(im, deExcel)); URL.revokeObjectURL(url);
     pintarCuadrantes(); toast('Logo guardado: saldrá en todos los cuadrantes');
   } catch(e){ console.error(e); toast('No se ha podido leer el logo. Prueba con un PNG o un JPG'); }
 }
@@ -7702,9 +7718,10 @@ async function imagenDeExcel(u8){
 let CUA = null;
 const archCuad = (t, y) => `Cuadrante ${y} - ${sinAcentos(nombreCuad(t)).normalize('NFKD').replace(/[^A-Za-z0-9 ._-]/g, '').replace(/\s+/g, ' ').trim()}.pdf`;
 const genteCuad = () => S.trabajadores.filter(enCtx).sort((a, b)=>(a.grupo||'~').localeCompare(b.grupo||'~', 'es', {numeric:true}) || a.nombre.localeCompare(b.nombre, 'es'));
-function abrirCuadrantes(){ const y = S.anio; CUA = { y, fuera:new Set() }; pintarCuadrantes(true); }
-function verCuadrante(id, y=S.anio){
+function abrirCuadrantes(){ const y = S.anio; CUA = { y, fuera:new Set() }; pintarCuadrantes(true); const l = cuadCfg().logo; if(l && !l.v) ajustarLogoCuad().then(()=>{ if(CUA) pintarCuadrantes(); }); }
+async function verCuadrante(id, y=S.anio){
   const t = S.trabajadores.find(x=>x.id===id); if(!t) return; if(!tieneRot(t, y)) return toast(`No tiene rotación de ${y}`);
+  await ajustarLogoCuad();
   bajarCuad(new Blob([pdfCuadrante(t, y)], { type:'application/pdf' }), archCuad(t, y));
 }
 function bajarCuad(blob, nombre){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 30000); }
@@ -7715,7 +7732,8 @@ function listaCuad(ts, y){
     ...ts.map(t=>[nombreCuad(t), saludoCuad(t), t.correo || '', archCuad(t, y), ''].map(lim).join(';'))];
   return Uint8Array.from(ls.join('\r\n') + '\r\n', ch=>{ const c = ch.charCodeAt(0); return c<256 ? c : ch==='–' || ch==='—' ? 45 : ch==='’' ? 39 : ch==='€' ? 128 : 63; });
 }
-function descargarCuadrantes(){
+async function descargarCuadrantes(){
+  await ajustarLogoCuad(); if(!CUA) return;
   const y = CUA.y, ts = genteCuad().filter(t=>tieneRot(t, y) && !CUA.fuera.has(t.id)); if(!ts.length) return;
   const vistos = new Set(), rep = ts.find(t=>{ const a = archCuad(t, y); if(vistos.has(a)) return true; vistos.add(a); return false; });
   if(rep) return toast(`${rep.nombre} sale dos veces (tiene dos fichas). Elige un solo departamento o desmarca una`);
