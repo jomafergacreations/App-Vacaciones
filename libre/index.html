@@ -621,6 +621,7 @@ body.menu-entra header.shell .nav{transition-delay:.05s} body.menu-entra header.
 .imp-fila .bf em{font-style:normal;font-size:12px;padding:1px 7px;margin-left:4px}
 .imp-fila .bf .tachada{text-decoration:line-through;color:var(--gris)}
 @media (max-width:760px){ .imp-fila.baj{grid-template-columns:1fr} .imp-fila.baj.tit{display:none} }
+.cua-logo{display:flex;align-items:center;gap:12px;flex-wrap:wrap} .cua-logo img{height:40px;background:#fff;padding:4px;border:1px solid var(--border);border-radius:6px} .cua-msg summary{cursor:pointer;font-weight:600;font-size:14px} .cua-campos{display:grid;gap:10px;padding-top:10px} .cua-campos textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface);color:inherit;resize:vertical} .cua-pasos{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14px} .cua-l{border-top:1px solid var(--fino)} .cua-f{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:12px;align-items:center;padding:7px 2px;border-bottom:1px solid var(--fino);font-size:14px} .cua-f .check{align-items:center} .cua-f small{display:block;font-weight:400} .cua-av{color:var(--aviso)} .cua-c{overflow-wrap:anywhere} @media (max-width:640px){ .cua-f{grid-template-columns:minmax(0,1fr) auto} .cua-c{grid-column:1/-1;order:3} }
 .con-hojas{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;font-size:14px} .imp-fila.con .bf{overflow-wrap:anywhere} .imp-fila.con.ign{opacity:1} .con-sug{display:block;padding:2px 0;font-size:13px;font-weight:600;text-align:left} .con-sin{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0} .con-sin span{flex:1 1 260px}
 .est{border-radius:999px;padding:2px 10px;font-size:12px;font-weight:500;justify-self:start}
 .est.ok{background:var(--ok-suave);color:var(--ok)}
@@ -2027,7 +2028,7 @@ html.oscuro .btn.primario{background:linear-gradient(135deg,#3F63DB,#6247C9)}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.101.0';
+const APP_VERSION = '10.102.0';
 /* ---------- bases (aeropuertos): cada una con sus propios datos (10.90, petición del usuario) ----------
    El registro está en 'planning-libre-v10-bases' ({lista:[{id, codigo, nombre, creada}], activa}).
    AGP sigue con la clave de siempre; las demás guardan en 'planning-libre-v10-b-<id>'.
@@ -2047,9 +2048,10 @@ const CLAVE = claveBase(BASE);
 /* nombre de los archivos de copia: los de AGP como siempre; los de otra base llevan su código */
 const PREF_ARCH = BASE.id==='agp' ? 'control-planning' : 'control-planning-' + BASE.codigo;
 const NOVEDADES = {
-  '10.101.0': [
-    { titulo: 'Importar solo los ajustes de jornada', donde: 'Importar rotación y vacaciones', texto: 'Al revisar el Excel del cuadrante hay una opción nueva: «Solo los ajustes de jornada». Pone los AJ del archivo y quita los que ya no trae, sin tocar la rotación ni las vacaciones que tienes en la app. En cada persona ves cuántos se ponen y cuántos se quitan. Si un AJ cae en un día en el que la app tiene vacaciones, no se pone y te avisa.' },
-    { titulo: 'Mejor lectura del cuadrante', donde: 'Importar rotación y vacaciones', texto: 'El gris de las casillas (la inactividad de los fijos discontinuos) ya se reconoce, y puedes decirle que es «Inactividad». Además, si un nº de empleado del archivo coincide con el de otra persona con otro nombre, la app ya no los confunde.' },
+  '10.102.0': [
+    { titulo: 'El cuadrante de cada uno en PDF', donde: 'Vacaciones › Cuadrantes en PDF', texto: 'La app saca un PDF por persona con el mismo formato que la hoja «Cuadrante Trabajador», para el departamento y el año que tengas abiertos. Los descargas todos en un ZIP, o uno suelto desde su fila o desde su calendario. El logo se pone una vez, con una imagen o con el propio Excel del cuadrante. En los fijos discontinuos se marca en gris su periodo de inactividad.' },
+    { titulo: 'Mandarlos por Outlook', donde: 'Vacaciones › Cuadrantes en PDF', texto: 'En el ZIP va la lista con el correo de cada uno y el mensaje, que puedes cambiar ahí mismo. Con la macro que se descarga en esa pantalla, Outlook prepara un borrador para cada persona con su PDF y los envía cuando tú digas.' },
+    { titulo: 'Importar solo los ajustes de jornada', donde: 'Importar rotación y vacaciones', texto: 'Al revisar el Excel del cuadrante hay una opción nueva, «Solo los ajustes de jornada»: pone los AJ del archivo y quita los que ya no trae, sin tocar la rotación ni las vacaciones que tienes en la app.' },
   ],
   '10.93.0': [
     { titulo:'Rotaciones con los meses arriba', donde:'Importar rotación y vacaciones',
@@ -2098,7 +2100,7 @@ const NOVEDADES = {
   ],
   '10.86.0': [
     { titulo:'La plantilla con su nº de empleado', donde:'Personal › Añadir desde Excel',
-      texto:'Si el Excel de la plantilla trae el nº de empleado, se recoge solo: en otra columna o en la misma celda que el nombre, como en el de Rampa RedBull («APELLIDOS NOMBRE 30087473»). Los nuevos entran con su nº, y a los que ya tenías sin nº se les pone. Si alguno ya tenía otro nº, se avisa y solo se cambia si marcas la casilla. Un nº que ya tiene otro trabajador o que se repite en el archivo no se pone.' },
+      texto:'Si el Excel de la plantilla trae el nº de empleado, se recoge solo: en otra columna o en la misma celda que el nombre, como en el de Rampa RedBull («APELLIDOS NOMBRE 30000001»). Los nuevos entran con su nº, y a los que ya tenías sin nº se les pone. Si alguno ya tenía otro nº, se avisa y solo se cambia si marcas la casilla. Un nº que ya tiene otro trabajador o que se repite en el archivo no se pone.' },
   ],
   '10.85.1': [
     { titulo: 'Subir a RSMS: las horas se escriben', donde: 'Subir a RSMS › Qué se sube y cómo', texto: 'Las columnas «Desde» y «Hasta» son ahora casillas donde escribes la hora, sin desplegable. Vale 08:00, 8:00, 8, 0800 u 8.00: al salir de la casilla, o al pulsar Intro, se queda como 08:00. Si la hora no existe, te avisa y no la cambia.' },
@@ -2399,7 +2401,7 @@ const NOVEDADES = {
   ],
   '10.19.1': [
     { titulo:'Nombres con una letra distinta', donde:'Importar rotaciones y turnos',
-      texto:'Si un apellido está escrito con una letra de más o de menos (como «BEZRUKAVY» y «BEZRUKAVYY»), la app ya lo empareja y te lo propone para que lo revises. Vuelve a importar la rotación para que Alexander tenga la suya.' },
+      texto:'Si un apellido está escrito con una letra de más o de menos (como «FERNANDEZ» y «FERNANDEZZ»), la app ya lo empareja y te lo propone para que lo revises. Vuelve a importar la rotación para que Alexander tenga la suya.' },
   ],
   '10.19.0': [
     { titulo:'Una ficha de jornada para cada uno', donde:'Control de jornada',
@@ -3155,6 +3157,7 @@ const HUBS = {
       { k:'trab', t:'Calendario de cada trabajador', d:'El año de una persona: poner vacaciones, ajustes, desprogramar y sus días disponibles.', ico:'personal' },
       { accion:'abrirCupos()', t:'Cupos', d:'Cuántos pueden estar de vacaciones a la vez, por grupo, puesto y fechas.', ico:'personal' },
       { accion:'abrirRotaciones()', t:'Importar rotación y vacaciones', d:'El Excel de la rotación anual con sus vacaciones.', ico:'subir' },
+      { accion:'abrirCuadrantes()', t:'Cuadrantes en PDF', d:'El cuadrante del año de cada uno, en un PDF para mandárselo por correo.', ico:'calendario', dato:()=>{ const n = S.trabajadores.filter(enCtx).filter(t=>tieneRot(t, S.anio)).length; return `${n} con rotación de ${S.anio}`; } },
     ] },
   puntos: { titulo:'Puntos', ico:'estrella', clase:'m-puntos', intro:'Los puntos de vacaciones del convenio y el orden de elección.',
     subs:[
@@ -4170,7 +4173,7 @@ function abrirPegar(){
   $('#capa').innerHTML = `<div class="fondo" onclick="if(event.target===this)cerrarPegar()"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="pTit">
     <div class="dlg-cab"><h2 id="pTit">Añadir desde Excel</h2><button class="cerrar" onclick="cerrarPegar()" aria-label="Cerrar">×</button></div>
     <div class="dlg-cuerpo">
-      <p style="margin:0">Sube el Excel con la plantilla o pega sus filas. Basta con una columna de <b>nombres</b>; si además trae el <b>nº de empleado</b> (en otra columna o en la misma celda, como «APELLIDOS NOMBRE 30087473»), el <b>contrato</b> y las <b>horas a la semana</b>, también se recogen. Lo revisas antes de añadir a nadie.</p>
+      <p style="margin:0">Sube el Excel con la plantilla o pega sus filas. Basta con una columna de <b>nombres</b>; si además trae el <b>nº de empleado</b> (en otra columna o en la misma celda, como «APELLIDOS NOMBRE 30000001»), el <b>contrato</b> y las <b>horas a la semana</b>, también se recogen. Lo revisas antes de añadir a nadie.</p>
       ${orgPaso()}
       <label class="soltar" ondragover="event.preventDefault();this.classList.add('encima')" ondragleave="this.classList.remove('encima')" ondrop="event.preventDefault();this.classList.remove('encima');if(orgListo())leerPlantilla(event.dataTransfer.files[0])">
         <input type="file" accept=".xlsx,.xlsm,.csv,.txt" onchange="leerPlantilla(this.files[0])">
@@ -4196,7 +4199,7 @@ function leerPegadoPlantilla(){
   const filas = leerCSV(t).filter(f=>String(f[0]||'').trim());
   prepararPlantilla([{ nombre:'Filas pegadas', filas }], 'Filas pegadas', true);
 }
-/* «APELLIDOS NOMBRE 30087473» (o el nº delante): separa el nombre del nº de empleado; null si no lo trae */
+/* «APELLIDOS NOMBRE 30000001» (o el nº delante): separa el nombre del nº de empleado; null si no lo trae */
 
 
 /* ---------- una persona en varios departamentos (10.94, petición del usuario) ----------
@@ -4248,7 +4251,7 @@ function depsFichaHTML(e){
     <button type="button" class="btn" onclick="nuevoDepFicha()">+ Añadir otro departamento</button></div>`;
 }
 /* ---------- varios nº de empleado (10.93) ----------
-   Hay quien está en dos departamentos a la vez y tiene un nº en cada uno (en el Excel de SVQ: «ID PAX: 30134853 / ID TCO: 30134861»).
+   Hay quien está en dos departamentos a la vez y tiene un nº en cada uno (en el Excel de SVQ: «ID PAX: 30000003 / ID TCO: 30000004»).
    `t.num` es el principal y `t.nums` = [{num, etq}] los demás, con la etiqueta del departamento si la traen.
    Funciones declaradas (no const) porque `normalizar` las usa al arrancar. */
 function numsCelda(v){
@@ -4307,7 +4310,7 @@ function prepararPlantilla(hojas, archivo, pegado){
     const yaT = ya ? S.trabajadores.find(t=>t.id===m.id) : null, numAntes = String(yaT?.num||'').trim();
     /* el nº ya lo tiene otro trabajador: no se pone */
     const deOtro = nEmp ? S.trabajadores.find(t=>String(t.num||'').trim()===nEmp && t.id!==(yaT?.id)) : null;
-    /* «completa»: el que tenía es un trozo del nuevo (le faltaban cifras, p. ej. 87473 → 30087473) */
+    /* «completa»: el que tenía es un trozo del nuevo (le faltaban cifras, p. ej. 87473 → 30000001) */
     const numNota = !nEmp ? '' : numRepe ? 'repe' : deOtro ? 'otro' : !yaT ? 'nuevo' : !numAntes ? 'pone' : numAntes===nEmp ? 'igual'
       : (numAntes.length < nEmp.length && nEmp.includes(numAntes.replace(/^0+/,''))) ? 'completa' : 'cambia';
     const numDe = deOtro ? deOtro.nombre : yaT ? String(yaT.num||'').trim() : '';
@@ -6148,7 +6151,7 @@ const crc32 = b => { let c = 0xFFFFFFFF; for(let i=0;i<b.length;i++) c = CRC_T[(
 function zipGuardar(archivos){
   const enc = new TextEncoder(), partes = [], central = []; let off = 0;
   archivos.forEach(([nombre, texto])=>{
-    const nb = enc.encode(nombre), dat = enc.encode(texto), crc = crc32(dat);
+    const nb = enc.encode(nombre), dat = texto instanceof Uint8Array ? texto : enc.encode(texto), crc = crc32(dat);
     const h = new DataView(new ArrayBuffer(30)); h.setUint32(0,0x04034b50,true); h.setUint16(4,20,true); h.setUint16(8,0,true); h.setUint32(14,crc,true); h.setUint32(18,dat.length,true); h.setUint32(22,dat.length,true); h.setUint16(26,nb.length,true);
     partes.push(new Uint8Array(h.buffer), nb, dat);
     const c = new DataView(new ArrayBuffer(46)); c.setUint32(0,0x02014b50,true); c.setUint16(4,20,true); c.setUint16(6,20,true); c.setUint32(16,crc,true); c.setUint32(20,dat.length,true); c.setUint32(24,dat.length,true); c.setUint16(28,nb.length,true); c.setUint32(42,off,true);
@@ -6357,7 +6360,7 @@ function vacTrabajador(lista, t, y, filtros='', campo='vacTrab'){
         <h3 class="vnombre">${esc(t.nombre)}</h3>
         <button class="btn" onclick="UI.${campo}='${lista[(i+1)%lista.length].id}';pintar()" aria-label="Siguiente" title="Siguiente">›</button></div>
       <span class="vquien"><span class="chip ${t.contrato}">${CONTRATOS[t.contrato].corto}</span> ${negocioChip(t)} ${t.depto?esc(t.depto):''}${t.grupo?` · ${esc(t.grupo)}`:''}${t.num?` · Nº ${esc(numsDe(t).join(' · '))}`:''}</span>
-      ${t.contrato==='discontinuo' ? `<button class="btn" onclick="abrirDispo('${t.id}')" title="Su calendario con los días que puede coger, para hacerle una captura y mandárselo">${ICO.calendario} Días disponibles</button>` : ''}<button class="btn" onclick="abrirFicha('${t.id}')">Abrir ficha</button></div>
+      ${tieneRot(t, y) ? `<button class="btn" onclick="verCuadrante('${t.id}', ${y})">${ICO.calendario} Cuadrante en PDF</button>` : ''}${t.contrato==='discontinuo' ? `<button class="btn" onclick="abrirDispo('${t.id}')" title="Su calendario con los días que puede coger, para hacerle una captura y mandárselo">${ICO.calendario} Días disponibles</button>` : ''}<button class="btn" onclick="abrirFicha('${t.id}')">Abrir ficha</button></div>
     <div class="vprog">
       <div class="vprog-cab"><b>Vacaciones de ${y}</b>${tieneRot(t, y) ? `<span class="vprog-est ${estadoVac(t, y)}">${estadoVac(t, y)==='ok'?'Todo puesto':estadoVac(t, y)==='falta'?`Le faltan ${vacDe(t)-h} días`:`Tiene ${h-vacDe(t)} de más`}</span>` : ''}</div>
       ${barraVac(t, y, true)}
@@ -7345,7 +7348,7 @@ function emparejar(nombre, fila, filtro){
   const al = S.alias[k]; if(al && S.trabajadores.some(t=>t.id===al)) return {id:al, como:'guardado'};
   const celdas = new Set(fila.map(v=>String(v).trim()).filter(Boolean));
   const pn = ts.filter(t=>numsDe(t).some(n=>celdas.has(n))); 
-  /* el mismo nº con un nombre que no se parece en nada es un nº mal puesto (30091085 lo tenían dos personas): se busca por el nombre y, si no sale, queda por revisar */
+  /* el mismo nº con un nombre que no se parece en nada es un nº mal puesto (pasa cuando dos personas comparten nº en el archivo): se busca por el nombre y, si no sale, queda por revisar */
   const seParece = t => { const B = [...fichasDe(t.nombre)]; return [...fichasDe(nombre)].some(x=>B.some(w=>w===x || casiIgual(x, w))); };
   if(unaPersona(pn)){ const r = emparejar(nombre, [], filtro), otra = r.id && !mismaPersona(S.trabajadores.find(t=>t.id===r.id), pn[0]);
     if(otra && (r.como==='exacto' || r.como==='orden')) return r;
@@ -7354,7 +7357,7 @@ function emparejar(nombre, fila, filtro){
   const fa = fichasDe(nombre), clave = [...fa].sort().join(' ');
   const or = ts.filter(t=>[...fichasDe(t.nombre)].sort().join(' ')===clave); if(unaPersona(or)) return {id:or[0].id, como:'orden'};
   const A = new Set(fa);
-  /* palabras que coinciden; con faltas pequeñas también («BEZRUKAVY» y «BEZRUKAVYY») */
+  /* palabras que coinciden; con faltas pequeñas también («FERNANDEZ» y «FERNANDEZZ») */
   const notas = ts.map(t=>{ const B = new Set(fichasDe(t.nombre)), usadas = new Set(); let com = 0;
     A.forEach(x=>{ if(B.has(x) && !usadas.has(x)){ usadas.add(x); com++; return; }
       const y = [...B].find(w=>!usadas.has(w) && !A.has(w) && casiIgual(x, w)); if(y){ usadas.add(y); com++; } });
@@ -7591,6 +7594,157 @@ function guardarBajas(){
   guardar(); vaciarCapa(); pintar();
   toast(personas ? `Bajas de ${personas} trabajador${personas===1?'':'es'}: ${[nuevas?`${nuevas} nueva${nuevas===1?'':'s'}`:'', cambian?`${cambian} con alta`:'', quitadas?`${quitadas} anulada${quitadas===1?'':'s'}`:''].filter(Boolean).join(' · ')}` : 'No había nada nuevo que apuntar');
 }
+
+/* ---------- cuadrantes en PDF (10.102, petición del usuario: sacar de la app el mismo PDF que su Excel «Cuadrante Trabajador», para cualquier año) ----------
+   Un PDF A4 apaisado por persona, escrito a mano con las medidas de su hoja (Helvetica = Arial, sin librerías). Salen en un ZIP con «lista.csv»
+   (nombre, saludo, correo y PDF), que es lo que lee la macro de Outlook (macro/EnvioCuadrantes.bas) para preparar los correos. */
+const PDF_W = { n:[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584], b:[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584] };
+const MES_CUAD = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const PDF_MES = [14.1,70.8,24.215];   // borde izquierdo, primera casilla y ancho de cada día
+const pdfBase = ch => { const c = ch.charCodeAt(0); if(c>=32 && c<127) return c; const x = ch.normalize('NFKD').charCodeAt(0); return x>=32 && x<127 ? x : 110; };
+const pdfAncho = (tx, tam, b) => [...String(tx)].reduce((a, ch)=>a + PDF_W[b ? 'b' : 'n'][pdfBase(ch)-32], 0) * tam / 1000;
+const pdfTxt = tx => [...String(tx)].map(ch=>{ const c = ch.charCodeAt(0); return ch==='(' || ch===')' || ch==='\\' ? '\\'+ch : c<256 ? ch : ch==='–' || ch==='—' ? '-' : ch==='’' ? "'" : ch.normalize('NFD').charCodeAt(0)<127 ? ch.normalize('NFD')[0] : '?'; }).join('');
+const cuadCfg = () => ({ asunto:'Tu cuadrante de [año]', cc:'', mensaje:'Hola, [nombre]:\n\nTe adjunto tu cuadrante de [año], con tus descansos, vacaciones y ajustes de jornada, para que puedas organizarte. Revísalo y, si ves algo que no te cuadra, responde a este correo y lo miramos.\n\nUn saludo,', logo:null, ...(S.ajustes.cuadr || {}) });
+function ponerCuadCfg(k, v){ S.ajustes.cuadr = { ...(S.ajustes.cuadr || {}), [k]: v }; guardar(); }
+/* «NOMBRE APELLIDOS», como en su hoja; y el saludo del correo */
+const nombreCuad = t => ((t.nom||'').trim() && (t.ape||'').trim() ? `${t.nom.trim()} ${t.ape.trim()}` : t.nombre).toUpperCase();
+const saludoCuad = t => { const n = (t.nom||'').trim() || separarNombre(t.nombre).nom || t.nombre; return n.toLowerCase().split(/\s+/).map((w, i)=>i && PARTICULAS.has(w.toUpperCase()) ? w : w[0].toUpperCase()+w.slice(1)).join(' '); };
+/* lo que lleva cada día: los códigos tal como están en su rotación (V = H); la inactividad de los fijos discontinuos aparte */
+function datosCuad(t, y){
+  const n = { R:0, H:0, X:0, F:0, PR:0, PNR:0, AJ:0, HA:0 }; let ina = 0, inaT = 0, sinDato = 0;
+  const dias = diasDelAnio(y).map(d=>{ let c = codigoDia(t, d) || ''; const i = enCese(t, d); if(i) inaT++; if(c==='?'){ if(!i) sinDato++; c = ''; } if(COD_VAC.has(c)) c = 'H';
+    if(i && c==='H') c = '';
+    if(c in n) n[c]++; else if(!c && i) ina++;
+    return { d, c, i }; });
+  /* D.T. como en su hoja: todo lo que no es R, H, X ni F (los AJ y los permisos cuentan); aquí tampoco cuenta la inactividad ni las vacaciones del año anterior */
+  return { dias, n, ina:inaT, sinDato, dt: dias.length - n.R - n.H - n.X - n.F - n.HA - ina };
+}
+function horasCuad(t, y){ if(conBanda(t)){ const r = rangoDe(t, y); return r ? `${Math.round(r.min)}-${Math.round(r.max)}` : ''; } const h = anualDe(t, y); return h==null ? '' : String(Math.round(h)); }
+/* el PDF de una persona: Uint8Array */
+function pdfCuadrante(t, y){
+  const q = datosCuad(t, y), cfg = cuadCfg(), AL = 595.28, o = [], [x0, xd, w] = PDF_MES, xf = xd + 31*w;
+  const f2 = v => v.toFixed(2), azul = '0 0.1255 0.3765', cod = '0 0.4392 0.7529', gris = '0.749 0.749 0.749';
+  const caja = (x1, y1, x2, y2, c) => o.push(`${c} rg ${f2(x1)} ${f2(AL-y2)} ${f2(x2-x1)} ${f2(y2-y1)} re f`);
+  const linea = (x1, y1, x2, y2, g=.5) => o.push(`${g} w ${f2(x1)} ${f2(AL-y1)} m ${f2(x2)} ${f2(AL-y2)} l S`);
+  const txt = (tx, x, yb, tam, fu, c, centro) => { const b = fu!=='F1'; o.push(`BT /${fu} ${tam} Tf ${c} rg ${f2(centro ? x - pdfAncho(tx, tam, b)/2 : x)} ${f2(AL-yb)} Td (${pdfTxt(tx)}) Tj ET`); };
+  if(cfg.logo) o.push(`q ${f2(cfg.logo.pw)} 0 0 ${f2(cfg.logo.ph)} 45.9 ${f2(AL-100.3)} cm /Im1 Do Q`);
+  txt(`Rotación Anual Orientativa ${y}`, 364.6, 79.2, 13, 'F1', azul);
+  txt('Dpto.:', 265.1, 105.3, 10.4, 'F1', azul); txt(t.depto || '', 313.6, 105.3, 10.4, 'F1', azul);
+  txt('Nombre:', 265.1, 118.1, 10.4, 'F1', azul); txt(nombreCuad(t), 313.6, 118.1, 10.4, 'F1', azul);
+  const yt = 137.4, hf = 12.66;   // cabecera y alto de fila
+  caja(x0, yt, xf, yt+hf, azul); txt('MES', (x0+xd)/2, yt+8.6, 6.5, 'F3', '1 1 1', true);
+  for(let i=1; i<=31; i++) txt(i, xd + (i-.5)*w, yt+8.6, 6.5, 'F3', '1 1 1', true);
+  const LET = ['DOM','LUN','MAR','MIÉ','JUE','VIE','SÁB']; let k = 0;
+  MES_CUAD.forEach((nom, mi)=>{ const y1 = yt + hf*(1 + mi*2), nd = new Date(Date.UTC(y, mi+1, 0)).getUTCDate();
+    if(nd<31) caja(xd + nd*w, y1, xf, y1+2*hf, gris);
+    for(let i=0; i<nd; i++, k++){ const { c, i:ina } = q.dias[k], cx = xd + (i+.5)*w;
+      if(ina) caja(xd + i*w, y1+hf, xd + (i+1)*w, y1+2*hf, '0.89 0.89 0.89');
+      txt(LET[new Date(Date.UTC(y, mi, i+1)).getUTCDay()], cx, y1+8.5, 6.5, 'F2', azul, true);
+      if(c) txt(c, cx, y1+hf+8.6, 6.5, 'F3', cod, true); }
+    txt(nom, (x0+xd)/2, y1+hf+2.5, 7.1, 'F2', azul, true); });
+  const yf = yt + 25*hf; o.push('0 0 0 RG');
+  for(let i=0; i<=25; i++) linea(i>1 && i%2===0 ? xd : x0, yt+i*hf, xf, yt+i*hf, i===0 || i===25 || i%2===1 ? 1 : .5);
+  [x0, ...Array.from({length:32}, (_, i)=>xd+i*w)].forEach((x, i, a)=>linea(x, yt, x, yf, i===0 || i===a.length-1 ? 1 : .5));
+  txt('LOS DIAS LIBRES ESTAN SUJETOS A MODIFICACIONES POR NECESIDADES DE LA OPERATIVA', 417.7, 468.5, 6.5, 'F2', azul, true);
+  /* recuento */
+  const y1 = 478.7, y2 = 495.2, y3 = 503.5, cx = [119.2,167.6,216.1,240.3,264.5,288.7,312.9,337.1,361.3,385.5,409.7], lim = [...cx];
+  caja(cx[0], y1, cx[10], y2, azul);
+  [['Horas a','realizar'],['Horas','realizadas']].forEach(([a, b], i)=>{ const c = (cx[i]+cx[i+1])/2; txt(a, c, 485, 6.5, 'F1', '1 1 1', true); txt(b, c, 493.3, 6.5, 'F1', '1 1 1', true); });
+  const cu = [horasCuad(t, y), Math.round(hechasDe(t, y)), q.n.R, q.n.H, q.n.X, q.n.F, q.n.PR, q.n.PNR, q.n.AJ, q.dt];
+  ['R','H','X','F','PR','PNR','AJ','D.T.'].forEach((a, i)=>txt(a, (cx[i+2]+cx[i+3])/2, 489.2, 6.5, 'F1', '1 1 1', true));
+  cu.forEach((v, i)=>txt(v, (cx[i]+cx[i+1])/2, 501.6, 6.5, 'F1', '0 0 0', true));
+  o.push('0 0 0 RG'); [y1, y2, y3].forEach(v=>linea(cx[0], v, cx[10], v, 1)); lim.forEach((x, i)=>linea(x, y1, x, y3, i===0 || i===10 ? 1 : .5));
+  let yn = 486;
+  if(q.ina){ caja(424, yn-6, 436, yn+1, '0.89 0.89 0.89'); linea(424, yn-6, 436, yn-6, .3); linea(424, yn+1, 436, yn+1, .3); linea(424, yn-6, 424, yn+1, .3); linea(436, yn-6, 436, yn+1, .3); txt(`Periodo de inactividad (${q.ina} días)`, 440, yn, 6.5, 'F1', azul); yn += 10; }
+  if(q.n.HA) txt(`HA: vacaciones de ${y-1} (${q.n.HA} día${q.n.HA===1?'':'s'})`, 424, yn, 6.5, 'F1', azul);
+  /* objetos */
+  const lat = x => Uint8Array.from(x, ch=>ch.charCodeAt(0) & 255), cont = o.join('\n'), img = cfg.logo ? lat(atob(cfg.logo.b64)) : null;
+  const fu = n => `<</Type/Font/Subtype/Type1/BaseFont/${n}/Encoding/WinAnsiEncoding>>`;
+  const obj = ['<</Type/Catalog/Pages 2 0 R>>', '<</Type/Pages/Kids[3 0 R]/Count 1>>',
+    `<</Type/Page/Parent 2 0 R/MediaBox[0 0 841.89 595.28]/Contents 4 0 R/Resources<</Font<</F1 5 0 R/F2 6 0 R/F3 7 0 R>>${img ? '/XObject<</Im1 9 0 R>>' : ''}>>>>`,
+    [`<</Length ${cont.length}>>\nstream\n`, lat(cont), '\nendstream'], fu('Helvetica'), fu('Helvetica-Bold'), fu('Helvetica-BoldOblique'),
+    `<</Title(${pdfTxt(`Cuadrante ${y} - ${nombreCuad(t)}`)})>>`];
+  if(img) obj.push([`<</Type/XObject/Subtype/Image/Width ${cfg.logo.w}/Height ${cfg.logo.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${img.length}>>\nstream\n`, img, '\nendstream']);
+  const part = []; let pos = 0; const add = v => { const b = typeof v==='string' ? lat(v) : v; part.push(b); pos += b.length; };
+  add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n'); const offs = obj.map((v, i)=>{ const p = pos; add(`${i+1} 0 obj\n`); (Array.isArray(v) ? v : [v]).forEach(add); add('\nendobj\n'); return p; });
+  const xr = pos; add(`xref\n0 ${obj.length+1}\n0000000000 65535 f \n${offs.map(p=>String(p).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<</Size ${obj.length+1}/Root 1 0 R/Info 8 0 R>>\nstartxref\n${xr}\n%%EOF\n`);
+  const out = new Uint8Array(pos); let q0 = 0; part.forEach(b=>{ out.set(b, q0); q0 += b.length; }); return out;
+}
+/* el logo: una imagen o el propio Excel del cuadrante (se coge el que lleva dentro). Se guarda en los ajustes, reducido */
+async function elegirLogoCuad(f){
+  if(!f) return;
+  try {
+    let blob = f, deExcel = false;
+    const u8 = new Uint8Array(await f.arrayBuffer());
+    if(u8[0]===0x50 && u8[1]===0x4B){ const im = await imagenDeExcel(u8); if(!im) return toast('Ese Excel no lleva ninguna imagen'); blob = im; deExcel = true; }
+    const url = URL.createObjectURL(blob), im = new Image(); await new Promise((ok, no)=>{ im.onload = ok; im.onerror = no; im.src = url; });
+    const w = Math.min(720, im.naturalWidth || 720), h = Math.max(1, Math.round(w * im.naturalHeight / im.naturalWidth)), c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(im, 0, 0, w, h); URL.revokeObjectURL(url);
+    const esc1 = Math.min(149.8 / w, 44.8 / h);
+    ponerCuadCfg('logo', { b64: c.toDataURL('image/jpeg', .9).split(',')[1], w, h, pw: deExcel ? 149.8 : w*esc1, ph: deExcel ? 44.8 : h*esc1 });
+    pintarCuadrantes(); toast('Logo guardado: saldrá en todos los cuadrantes');
+  } catch(e){ console.error(e); toast('No se ha podido leer el logo. Prueba con un PNG o un JPG'); }
+}
+async function imagenDeExcel(u8){
+  const dv = new DataView(u8.buffer), dec = new TextDecoder(); let e = -1;
+  for(let i=u8.length-22; i>=Math.max(0, u8.length-70000); i--) if(dv.getUint32(i, true)===0x06054b50){ e = i; break; }
+  if(e<0) return null; let p = dv.getUint32(e+16, true);
+  for(let k=dv.getUint16(e+10, true); k>0; k--){
+    const met = dv.getUint16(p+10, true), tam = dv.getUint32(p+20, true), ln = dv.getUint16(p+28, true), off = dv.getUint32(p+42, true), nom = dec.decode(u8.subarray(p+46, p+46+ln)), m = nom.match(/^xl\/media\/.*\.(png|jpe?g)$/i);
+    if(m){ const ini = off + 30 + dv.getUint16(off+26, true) + dv.getUint16(off+28, true), d = u8.subarray(ini, ini+tam), tipo = { type: /png/i.test(m[1]) ? 'image/png' : 'image/jpeg' };
+      return met===0 ? new Blob([d], tipo) : new Blob([await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()], tipo); }
+    p += 46 + ln + dv.getUint16(p+30, true) + dv.getUint16(p+32, true);
+  }
+  return null;
+}
+let CUA = null;
+const archCuad = (t, y) => `Cuadrante ${y} - ${sinAcentos(nombreCuad(t)).normalize('NFKD').replace(/[^A-Za-z0-9 ._-]/g, '').replace(/\s+/g, ' ').trim()}.pdf`;
+const genteCuad = () => S.trabajadores.filter(enCtx).sort((a, b)=>(a.grupo||'~').localeCompare(b.grupo||'~', 'es', {numeric:true}) || a.nombre.localeCompare(b.nombre, 'es'));
+function abrirCuadrantes(){ const y = S.anio; CUA = { y, fuera:new Set() }; pintarCuadrantes(true); }
+function verCuadrante(id, y=S.anio){
+  const t = S.trabajadores.find(x=>x.id===id); if(!t) return; if(!tieneRot(t, y)) return toast(`No tiene rotación de ${y}`);
+  bajarCuad(new Blob([pdfCuadrante(t, y)], { type:'application/pdf' }), archCuad(t, y));
+}
+function bajarCuad(blob, nombre){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 30000); }
+/* «lista.csv» en Windows-1252, separado por ; — la lee la macro: líneas #asunto, #cc, #mensaje y luego una por persona */
+function listaCuad(ts, y){
+  const cfg = cuadCfg(), lim = v => String(v ?? '').replace(/;/g, ',').replace(/\r?\n/g, '\\n'), an = v => lim(v).replace(/\[año\]/g, y);
+  const ls = ['#asunto;' + an(cfg.asunto), '#cc;' + lim(cfg.cc), '#mensaje;' + an(cfg.mensaje), 'nombre;saludo;correo;pdf;aviso',
+    ...ts.map(t=>[nombreCuad(t), saludoCuad(t), t.correo || '', archCuad(t, y), ''].map(lim).join(';'))];
+  return Uint8Array.from(ls.join('\r\n') + '\r\n', ch=>{ const c = ch.charCodeAt(0); return c<256 ? c : ch==='–' || ch==='—' ? 45 : ch==='’' ? 39 : ch==='€' ? 128 : 63; });
+}
+function descargarCuadrantes(){
+  const y = CUA.y, ts = genteCuad().filter(t=>tieneRot(t, y) && !CUA.fuera.has(t.id)); if(!ts.length) return;
+  const vistos = new Set(), rep = ts.find(t=>{ const a = archCuad(t, y); if(vistos.has(a)) return true; vistos.add(a); return false; });
+  if(rep) return toast(`${rep.nombre} sale dos veces (tiene dos fichas). Elige un solo departamento o desmarca una`);
+  const z = zipGuardar([...ts.map(t=>[archCuad(t, y), pdfCuadrante(t, y)]), ['lista.csv', listaCuad(ts, y)]]);
+  bajarCuad(new Blob([z], { type:'application/zip' }), `Cuadrantes ${y}${CTX.negocio ? ' - ' + [NEGOCIOS[CTX.negocio]?.nombre, sinAcentos(CTX.depto || '')].filter(Boolean).join(' ') : ''}.zip`);
+  const sc = ts.filter(t=>!t.correo).length; toast(`${ts.length} cuadrante${ts.length===1?'':'s'} en el ZIP${sc ? ` · ${sc} sin correo` : ''}`);
+}
+function pintarCuadrantes(primera){
+  if(!CUA) return; const d0 = $('#capa .dlg'), sc = d0 ? d0.scrollTop : 0, y = CUA.y, cfg = cuadCfg(), ts = genteCuad(), con = ts.filter(t=>tieneRot(t, y)), sin = ts.length - con.length, el = con.filter(t=>!CUA.fuera.has(t.id)), sc1 = el.filter(t=>!t.correo).length;
+  const fila = t => { const q = datosCuad(t, y), av = [t.contrato==='discontinuo' && !q.ina ? 'Fijo discontinuo sin inactividad puesta' : '', q.sinDato ? `${q.sinDato} días sin dato: salen en blanco` : ''].filter(Boolean);
+    return `<div class="cua-f"><label class="check"><input type="checkbox" ${CUA.fuera.has(t.id)?'':'checked'} onchange="this.checked?CUA.fuera.delete('${t.id}'):CUA.fuera.add('${t.id}');pintarCuadrantes()"> <span><b>${esc(t.nombre)}</b><small class="muted">${[t.grupo, `${q.n.H} H`, `${q.n.AJ} AJ`, `${q.dt} D.T.`, q.ina ? `${q.ina} de inactividad` : ''].filter(Boolean).map(esc).join(' · ')}</small>${av.map(a=>`<small class="cua-av">${a}</small>`).join('')}</span></label>
+      <span class="cua-c">${t.correo ? esc(t.correo) : '<span class="est duda">Sin correo</span>'}</span><button type="button" class="btn" onclick="verCuadrante('${t.id}', ${y})">Su PDF</button></div>`; };
+  $('#capa').innerHTML = `<div class="fondo${primera?'':' quieto'}" onclick="if(event.target===this)cerrarCuadrantes()"><div class="dlg ancho" role="dialog" aria-modal="true" aria-labelledby="qTit">
+    <div class="dlg-cab"><h2 id="qTit">Cuadrantes de ${y} en PDF</h2><button class="cerrar" onclick="cerrarCuadrantes()" aria-label="Cerrar">×</button></div>
+    <div class="dlg-cuerpo">
+      <p class="muted" style="margin:0;font-size:14px">${CTX.negocio ? esc([NEGOCIOS[CTX.negocio]?.nombre, CTX.depto].filter(Boolean).join(' · ')) : 'Todos los departamentos'} · un PDF por persona con su rotación, vacaciones y ajustes tal como están ahora en la app.</p>
+      <div class="cua-logo">${cfg.logo ? `<img alt="Logo de los cuadrantes" src="data:image/jpeg;base64,${cfg.logo.b64}">` : '<span class="muted">Todavía sin logo</span>'}<label class="btn">${cfg.logo ? 'Cambiar el logo' : 'Poner el logo'}<input type="file" accept="image/png,image/jpeg,.xlsx,.xlsm" hidden onchange="elegirLogoCuad(this.files[0])"></label>${cfg.logo ? `<button type="button" class="enlace" onclick="ponerCuadCfg('logo', null);pintarCuadrantes()">Quitar</button>` : '<small class="muted">Elige una imagen o el Excel del cuadrante, y se coge el que lleva dentro.</small>'}</div>
+      <details class="cua-msg" ${CUA.msg?'open':''} ontoggle="CUA&&(CUA.msg=this.open)"><summary>Correo que se manda con cada cuadrante</summary><div class="cua-campos">
+        <label>Asunto<input value="${esc(cfg.asunto)}" onchange="ponerCuadCfg('asunto', this.value)"></label><label>Copia (opcional)<input value="${esc(cfg.cc)}" onchange="ponerCuadCfg('cc', this.value)" placeholder="correo@empresa.com"></label>
+        <label>Mensaje<textarea rows="7" onchange="ponerCuadCfg('mensaje', this.value)">${esc(cfg.mensaje)}</textarea></label><small class="muted">[nombre] y [año] se cambian solos. La firma la pone Outlook.</small></div></details>
+      <details class="cua-msg" ${CUA.como?'open':''} ontoggle="CUA&&(CUA.como=this.open)"><summary>Cómo mandarlos todos desde Outlook</summary><div class="cua-campos">
+        <ol class="cua-pasos"><li>Descarga el ZIP y descomprímelo: dentro van los PDF y la lista de correos.</li><li>Solo la primera vez: descarga la <a href="https://jomafergacreations.github.io/App-Vacaciones/macro/EnvioCuadrantes.bas" download="EnvioCuadrantes.bas">macro de Outlook</a>. En un Excel nuevo pulsa Alt+F11, ve a Archivo › Importar archivo, elige la macro y guarda ese Excel como «Libro habilitado para macros».</li><li>En ese Excel pulsa Alt+F8 y ejecuta Paso1_CargarCarpeta: eliges la carpeta y ves la lista de quién recibe qué.</li><li>Ejecuta Paso2_PrepararBorradores: deja un borrador para cada uno con su PDF. Revísalos en Outlook.</li><li>Ejecuta Paso3_EnviarBorradores: pregunta y los envía.</li></ol>
+        <small class="muted">Hace falta el Outlook clásico de Windows; el nuevo y el del navegador no permiten macros.</small></div></details>
+      ${ts.some(sinSeparar) ? `<p class="aviso-suave" style="margin:0">${ts.filter(sinSeparar).length} tienen el nombre y los apellidos juntos: en su PDF sale como está en la app, y el saludo del correo puede no ser su nombre. <button type="button" class="enlace" onclick="cerrarCuadrantes();abrirSeparar()">Separarlos</button></p>` : ''}
+      <div class="imp-res"><span>${el.length} de ${con.length} elegidos</span>${sc1?`<span class="est duda">${sc1} sin correo</span>`:''}${sin?`<span class="est no">${sin} sin rotación de ${y}: no salen</span>`:''}<button type="button" class="enlace" onclick="CUA.fuera=new Set(${el.length ? `genteCuad().map(t=>t.id)` : ''});pintarCuadrantes()">${el.length ? 'Desmarcar todos' : 'Marcar todos'}</button></div>
+      <div class="cua-l">${con.map(fila).join('') || `<p class="muted">Nadie tiene rotación de ${y} en este departamento.</p>`}</div>
+    </div>
+    <div class="dlg-pie"><button class="btn" onclick="cerrarCuadrantes()">Cerrar</button><button class="btn primario" ${el.length?'':'disabled'} onclick="descargarCuadrantes()">Descargar ${el.length} PDF en un ZIP</button></div></div></div>`;
+  const d = $('#capa .dlg'); if(d && !primera) d.scrollTop = sc;
+}
+function cerrarCuadrantes(){ CUA = null; vaciarCapa(); }
 
 /* ---------- correos y teléfonos (10.100, petición del usuario: el Excel «TELÉFONOS PLANTILLA») ----------
    Del archivo solo se leen nombre, correo, teléfono, contacto de emergencia, el nº de empleado (KRONOS) y, para quien se añada, producto y departamento.
