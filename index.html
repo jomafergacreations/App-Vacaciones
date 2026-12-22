@@ -622,6 +622,7 @@ body.menu-entra header.shell .nav{transition-delay:.05s} body.menu-entra header.
 .imp-fila .bf em{font-style:normal;font-size:12px;padding:1px 7px;margin-left:4px}
 .imp-fila .bf .tachada{text-decoration:line-through;color:var(--gris)}
 @media (max-width:760px){ .imp-fila.baj{grid-template-columns:1fr} .imp-fila.baj.tit{display:none} }
+.con-hojas{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;font-size:14px} .imp-fila.con .bf{overflow-wrap:anywhere} .imp-fila.con.ign{opacity:1} .con-sug{display:block;padding:2px 0;font-size:13px;font-weight:600;text-align:left} .con-sin{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0} .con-sin span{flex:1 1 260px}
 .est{border-radius:999px;padding:2px 10px;font-size:12px;font-weight:500;justify-self:start}
 .est.ok{background:var(--ok-suave);color:var(--ok)}
 .est.duda{background:var(--aviso-suave);color:var(--aviso)}
@@ -2028,7 +2029,7 @@ html.oscuro .btn.primario{background:linear-gradient(135deg,#3F63DB,#6247C9)}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.99.0';
+const APP_VERSION = '10.100.0';
 /* ---------- bases (aeropuertos): cada una con sus propios datos (10.90, petición del usuario) ----------
    El registro está en 'control-planning-v10-bases' ({lista:[{id, codigo, nombre, creada}], activa}).
    AGP sigue con la clave de siempre; las demás guardan en 'control-planning-v10-b-<id>'.
@@ -2048,9 +2049,9 @@ const CLAVE = claveBase(BASE);
 /* nombre de los archivos de copia: los de AGP como siempre; los de otra base llevan su código */
 const PREF_ARCH = BASE.id==='agp' ? 'control-planning' : 'control-planning-' + BASE.codigo;
 const NOVEDADES = {
-  '10.99.0': [
-    { titulo: 'La app te pregunta qué es cada letra del archivo', donde: 'Importar rotación y vacaciones', texto: 'Al subir un archivo, la revisión empieza con «Qué significa cada letra del archivo». Las letras de la app (R, H, F, X, AJ, PR, PNR, B) se leen tal cual. Cualquier otra (una L, una V, una D…) sale en ámbar con «¿Qué es?» y una propuesta, como «¿Es Descanso (R)? Sí». No se puede apuntar hasta que digas qué es cada una. Lo que digas se recuerda para los siguientes archivos, y puedes cambiarlo cuando quieras.' },
-    { titulo: 'Las V ya son H', donde: 'Vacaciones', texto: 'Las vacaciones que venían escritas como V o VAC se guardan como H y se ven como H en el calendario.' },
+  '10.100.0': [
+    { titulo: 'Correos y teléfonos de la plantilla', donde: 'Personal › Correos y teléfonos', texto: 'Sube el Excel de teléfonos y la app pone a cada uno su correo, su teléfono, su contacto de emergencia y, si no lo tenía, su nº de empleado. Eliges qué hojas se usan (vienen marcadas las de fijos y fijos discontinuos) y revisas la lista antes de guardar. Si no encuentra a alguien, te propone quién puede ser. El DNI no se guarda.' },
+    { titulo: 'Contacto en la ficha', donde: 'Personal › ficha de cada uno', texto: 'La ficha tiene un apartado «Contacto» para ver y cambiar el correo, el teléfono y el contacto de emergencia.' },
   ],
   '10.93.0': [
     { titulo:'Rotaciones con los meses arriba', donde:'Importar rotación y vacaciones',
@@ -2668,7 +2669,7 @@ function separarNombre(s){
   return { ape:w.slice(0,k).join(' '), nom:w.slice(k).join(' ') };
 }
 const numPos = v => { const n = typeof v==='number' ? v : num(v); return n!=null && n>=0 ? n : null; };
-const nuevoTrabajador = (o={}) => ({ id:null, ciclo:null, nombre:'', nom:'', ape:'', num:'', nums:[], persona:'', vac:null, meses:null, rot:{}, desprog:{}, grupo:'', negocio:'', depto:'', contrato:'completo', garantizada:true, modo:'semana', valor:null, actividad:[], cese:[], reducido:false, red:{modo:'semana', valor:null}, concretado:false, horario:{turno:'', desde:'', hasta:''}, bajas:[], horas:{}, ...o });
+const nuevoTrabajador = (o={}) => ({ id:null, correo:'', tel:'', emerg:'', ciclo:null, nombre:'', nom:'', ape:'', num:'', nums:[], persona:'', vac:null, meses:null, rot:{}, desprog:{}, grupo:'', negocio:'', depto:'', contrato:'completo', garantizada:true, modo:'semana', valor:null, actividad:[], cese:[], reducido:false, red:{modo:'semana', valor:null}, concretado:false, horario:{turno:'', desde:'', hasta:''}, bajas:[], horas:{}, ...o });
 function normalizar(d){
   const b = estadoInicial();
   d = Object.assign(b, d || {});
@@ -2681,6 +2682,7 @@ function normalizar(d){
     nom: t.nom, ape: t.ape, garantizada: t.garantizada !== false,
     negocio: NEGOCIOS[t.negocio] ? t.negocio : '', depto: normDepto(t.depto),
     cese: Array.isArray(t.cese) && t.cese.length ? t.cese : inactividadDe(t.actividad),
+    correo: String(t.correo || '').trim(), tel: String(t.tel || '').trim(), emerg: String(t.emerg || '').trim(),
     nums: normNums(t.nums, t.num), persona: String(t.persona || ''), vac: numPos(t.vac), meses: numPos(t.meses), grupo: String(t.grupo||'').trim(), rol: t.rol==='sup' ? 'sup' : '', ciclo: normCiclo(t.ciclo),
     ajq: Object.fromEntries(Object.entries(t.ajq && typeof t.ajq==='object' ? t.ajq : {}).filter(([d,v])=>/^\d{4}-\d{2}-\d{2}$/.test(d) && (v==='tr' || v==='em'))),
     desprog: Object.fromEntries(Object.entries(t.desprog && typeof t.desprog==='object' ? t.desprog : {}).filter(([y,v])=>/^\d{4}$/.test(y) && Array.isArray(v)).map(([y,v])=>[y, v.filter(m=>m && m.de && m.a)])),
@@ -3138,6 +3140,7 @@ const HUBS = {
       { k:'plan', t:'Mi plantilla', d:'Quién es quién: contrato, jornada pactada, grupo, vacaciones y cómo está hoy.', ico:'personal', dato:()=>{ const n = S.trabajadores.filter(enCtx).length; return `${n} persona${n===1?'':'s'}`; } },
       { k:'alta', t:'Añadir trabajadores', d:'Uno a uno, desde una lista de Excel o con el Excel de la rotación.', ico:'mas' },
       { k:'cal', t:'Calendario de cada uno', d:'Su rotación y sus vacaciones del año, día a día. Puedes cambiarlas aquí mismo.', ico:'calendario', dato:()=>{ const t = S.trabajadores.find(x=>x.id===UI.perCal); return t ? esc(t.nombre) : 'Elige a alguien'; } },
+      { accion:'abrirContactos()', t:'Correos y teléfonos', d:'Sube el listado de la plantilla y pon a cada uno su correo, su teléfono y su contacto de emergencia.', ico:'subir', dato:()=>{ const ts = S.trabajadores.filter(enCtx); return `${ts.filter(t=>t.correo).length} de ${ts.length} con correo`; } },
       { k:'bajas', t:'Bajas', d:'Quién está de baja, las bajas del año y adjuntar el archivo de bajas.', ico:'subir', dato:()=>{ const n = S.trabajadores.filter(enCtx).filter(t=>(t.bajas||[]).some(b=>b && b.desde<=hoyIso() && (!b.hasta || b.hasta>=hoyIso()))).length; return n ? `${n} de baja hoy` : 'Nadie de baja hoy'; } },
     ] },
   jornada: { titulo:'Jornada', ico:'jornada', clase:'m-jornada', intro:'Las horas de cada uno frente a su jornada del año.',
@@ -3792,6 +3795,10 @@ function pintarFicha(primera){
           ${deptoBtns(e.depto, 'UI.edit.depto', 'pintarFicha')}
           <label style="flex:0 1 170px">Grupo de rotación<input value="${esc(e.grupo||'')}" placeholder="Por ejemplo, Grupo 1" oninput="UI.edit.grupo=this.value" autocomplete="off"></label>
           <div><span class="flab" style="display:block;margin-bottom:6px">Puesto</span><div class="seg" role="group" aria-label="Puesto"><button type="button" class="${e.rol==='sup'?'':'on'}" onclick="UI.edit.rol='';pintarFicha()">Agente</button><button type="button" class="${e.rol==='sup'?'on':''}" onclick="UI.edit.rol='sup';pintarFicha()">Supervisor</button></div></div></div></div>
+      <div class="bloque"><h3>Contacto</h3><div class="fila">
+        <label style="flex:2 1 230px">Correo<input id="fCorreo" type="email" value="${esc(e.correo||'')}" oninput="UI.edit.correo=this.value" autocomplete="off"></label>
+        <label style="flex:1 1 130px">Teléfono<input id="fTel" type="tel" value="${esc(e.tel||'')}" oninput="UI.edit.tel=this.value" autocomplete="off"></label>
+        <label style="flex:2 1 200px">Contacto de emergencia<input id="fEmerg" value="${esc(e.emerg||'')}" oninput="UI.edit.emerg=this.value" autocomplete="off"></label></div></div>
       ${depsFichaHTML(e)}
       <div class="bloque"><h3>Contrato</h3><div class="contratos">${Object.keys(CONTRATOS).map(contratoBtn).join('')}</div></div>
       ${e.contrato==='parcial' ? `<div class="bloque"><h3>¿Tiene jornada garantizada?</h3>${siNo('garantizada', '')}</div>` : ''}
@@ -3929,6 +3936,8 @@ function guardarFicha(){
   if(!e.nom){ toast('Escribe el nombre'); $('#fNombre')?.focus(); return; }
   if(!e.ape){ toast('Escribe los apellidos'); $('#fApe')?.focus(); return; }
   e.nombre = nombreCompleto(e); delete e._junto;
+  e.correo = (e.correo||'').trim(); e.tel = (e.tel||'').trim(); e.emerg = (e.emerg||'').trim();
+  if(e.correo && !correoOk(e.correo)){ toast('Revisa el correo: no parece una dirección válida'); $('#fCorreo')?.focus(); return; }
   e.num = String(e.num ?? '').trim(); e.nums = normNums(e.nums, e.num);
   const vnum = Object.fromEntries(Object.entries(e._vnum || {}).map(([k, v])=>[k, String(v ?? '').trim()]));
   const nuevos = (e._nuevos || []).map(x=>({ negocio: x.negocio || '', depto: x.depto || '', num: String(x.num ?? '').trim() })).filter(x=>x.depto || x.num);
@@ -4112,7 +4121,7 @@ function ponerHorario(i, j, k, v){
 /* escribe su rotación del año a partir del ciclo, sin tocar vacaciones, festivos, ajustes ni permisos */
 function aplicarCiclo(){
   const e = UI.edit, y = S.anio; if(!e?.ciclo) return;
-  const ds = diasDelAnio(y), antes = e.rot?.[y] ? e.rot[y].split(',') : null, guarda = new Set(['H','V','VAC','F','X','AJ','PR','PNR']);
+  const ds = diasDelAnio(y), antes = e.rot?.[y] ? e.rot[y].split(',') : null, guarda = new Set(['H','HA','V','VAC','F','X','AJ','PR','PNR']);
   if(antes && !confirm(`Ya tiene rotación de ${y}. ¿Cambiar sus días de trabajo y descanso por los del ciclo? Sus vacaciones, festivos, ajustes y permisos se quedan.`)) return;
   const cod = d => { const v = e.ciclo.t[semCiclo(e.ciclo, d)][diaSem(d)]; return v==='R' || v[0]==='F' ? v[0] : horasValor(v) > 0 ? '' : '?'; };
   e.rot = { ...(e.rot||{}), [y]: ds.map((d,i)=>{ const c = antes ? antes[i] : ''; return guarda.has(c) && c!=='F' ? c : cod(d); }).join(',') };
@@ -4202,14 +4211,14 @@ function leerPegadoPlantilla(){
 function fichaOtroDep(base, x){
   if(!base.persona) base.persona = uid();
   const j = JSON.parse(JSON.stringify(base));
-  return Object.assign(nuevoTrabajador(), { id: uid(), persona: base.persona, nom: base.nom, ape: base.ape, nombre: base.nombre, num: x.num || '',
+  return Object.assign(nuevoTrabajador(), { id: uid(), persona: base.persona, nom: base.nom, ape: base.ape, nombre: base.nombre, num: x.num || '', correo: base.correo || '', tel: base.tel || '', emerg: base.emerg || '',
     negocio: x.negocio || '', depto: x.depto || '', contrato: j.contrato, modo: j.modo, valor: j.valor, garantizada: j.garantizada, meses: j.meses, vac: j.vac,
     cese: j.cese || [], bajas: j.bajas || [], reducido: j.reducido, red: j.red });
 }
 function vinculados(t){ return t && t.persona ? S.trabajadores.filter(x=>x.id!==t.id && x.persona===t.persona) : []; }
 function mismaPersona(a, b){ return a.id===b.id || (!!a.persona && a.persona===b.persona); }
 function unaPersona(l){ return l.length>0 && l.every(x=>mismaPersona(x, l[0])); }
-function copiarAVinculados(t){ vinculados(t).forEach(v=>{ v.nom = t.nom; v.ape = t.ape; v.nombre = t.nombre; v.bajas = JSON.parse(JSON.stringify(t.bajas || [])); }); }
+function copiarAVinculados(t){ vinculados(t).forEach(v=>{ v.nom = t.nom; v.ape = t.ape; v.nombre = t.nombre; v.correo = t.correo || ''; v.tel = t.tel || ''; v.emerg = t.emerg || ''; v.bajas = JSON.parse(JSON.stringify(t.bajas || [])); }); }
 function orgCorto(t){ return [NEGOCIOS[t.negocio]?.nombre, t.depto].filter(Boolean).join(' · ') || 'Sin departamento'; }
 function quitarVinculado(id){
   const v = S.trabajadores.find(x=>x.id===id); if(!v) return;
@@ -7191,7 +7200,8 @@ async function leerXlsx(buf){
     let ruta = destino[rid] || ''; ruta = ruta.startsWith('/') ? ruta.slice(1) : 'xl/' + ruta.replace(/^\.\//,'');
     const t = await leer(ruta); if(!t) continue;
     const filas = [], colores = [];
-    tags(xml(t), 'row').forEach(row=>{
+    /* las filas vacías con solo formato (hay Excel con un millón) se quitan antes: llevan su nº, así que las demás no se mueven */
+    tags(xml(t.replace(/<row\b(?=[^>]*\sr=")[^>]*\/>/g, '')), 'row').forEach(row=>{
       const r = Number(row.getAttribute('r')) - 1 || filas.length, fila = [], fcol = [];
       tags(row, 'c').forEach((c, i)=>{
         const ref = c.getAttribute('r'); let col = i;
@@ -7559,6 +7569,127 @@ function guardarBajas(){
   BAJ = null;   // lo del archivo deja de existir: solo queda lo apuntado en cada ficha
   guardar(); vaciarCapa(); pintar();
   toast(personas ? `Bajas de ${personas} trabajador${personas===1?'':'es'}: ${[nuevas?`${nuevas} nueva${nuevas===1?'':'s'}`:'', cambian?`${cambian} con alta`:'', quitadas?`${quitadas} anulada${quitadas===1?'':'s'}`:''].filter(Boolean).join(' · ')}` : 'No había nada nuevo que apuntar');
+}
+
+/* ---------- correos y teléfonos (10.100, petición del usuario: el Excel «TELÉFONOS PLANTILLA») ----------
+   Del archivo solo se leen nombre, correo, teléfono, contacto de emergencia, el nº de empleado (KRONOS) y, para quien se añada, producto y departamento.
+   El DNI y todo lo demás no se lee. Se elige qué hojas se usan; por defecto las de fijos y fijos discontinuos. */
+let CON = null;
+function correoOk(v){ return /^[^\s@,;\/]+@[^\s@,;\/]+\.[a-z]{2,}$/i.test(v); }
+function telLimpio(v){ const x = String(v ?? '').replace(/\s+/g, ' ').trim(), d = x.replace(/[\s.\-]/g, ''); return /^\d{9}$/.test(d) ? `${d.slice(0,3)} ${d.slice(3,6)} ${d.slice(6)}` : x; }
+function contactosDe(hojas){
+  return hojas.map(h=>{
+    const hi = h.filas.slice(0, 15).findIndex(f=>{ const c = Array.from(f, v=>normNombre(v ?? '')); return c.some(v=>/^(CORREO|E ?MAIL)/.test(v)) && c.some(v=>/NOMBRE/.test(v)); });
+    if(hi<0) return null;
+    const cab = Array.from(h.filas[hi], v=>normNombre(v ?? '')), col = re => cab.findIndex(v=>re.test(v));
+    const c = { junto:col(/^APELLIDOS Y NOMBRE|^NOMBRE Y APELLIDOS/), nom:col(/^NOMBRE$/), ape:col(/^APELLIDOS?$/), correo:col(/^(CORREO|E ?MAIL)/), tel:col(/^(TELEFONO|TFNO|MOVIL)/),
+      em:col(/EMERGENCIA/), num:col(/^KRONOS|^N ?(O|UMERO)?( DE)? EMPLEADO/), emp:col(/^(EMPRESA|PRODUCTO)/), dep:col(/^DEPARTAMENTO/) };
+    const val = (f, i) => i<0 ? '' : String(f[i] ?? '').replace(/\s+/g, ' ').trim(), nombreH = String(h.nombre).trim();
+    const filas = h.filas.slice(hi+1).map(f=>{
+      const nombre = (c.junto>=0 ? val(f, c.junto) : [val(f, c.ape), val(f, c.nom)].filter(Boolean).join(', ')).toUpperCase().replace(/\s+,/g, ',');
+      if(!nombre || !/[A-ZÑ]{2}.*[ ,].*[A-ZÑ]{2}/.test(sinAcentos(nombre).toUpperCase())) return null;
+      const cs = val(f, c.correo).split(/[\s,;\/]+/).filter(Boolean), ok = cs.filter(correoOk).map(x=>x.toLowerCase());
+      const num = val(f, c.num), emp = normNombre(val(f, c.emp)), dep = normNombre(val(f, c.dep));
+      return { hoja:nombreH, nombre, correo:ok[0] || '', otros:ok.slice(1), malo:cs.length && !ok.length ? cs.join(' ') : '', tel:telLimpio(val(f, c.tel)), emerg:val(f, c.em),
+        num: /^30\d{6}$/.test(num) ? num : '', negocio: /REDBULL|\bRB\b/.test(emp) ? 'rb' : emp ? 'gh' : '', depto: DEPTOS.find(d=>normNombre(d)===dep) || '' };
+    }).filter(Boolean);
+    return filas.length ? { nombre:nombreH, filas } : null;
+  }).filter(Boolean);
+}
+function abrirContactos(){
+  CON = null;
+  $('#capa').innerHTML = `<div class="fondo" onclick="if(event.target===this)cerrarContactos()"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="cTit">
+    <div class="dlg-cab"><h2 id="cTit">Correos y teléfonos</h2><button class="cerrar" onclick="cerrarContactos()" aria-label="Cerrar">×</button></div>
+    <div class="dlg-cuerpo">
+      <p style="margin:0">Sube el listado de la plantilla con sus correos y teléfonos. La app busca a cada uno por su nombre y te lo enseña para que lo revises antes de guardar nada.</p>
+      <label class="soltar" ondragover="event.preventDefault();this.classList.add('encima')" ondragleave="this.classList.remove('encima')" ondrop="event.preventDefault();this.classList.remove('encima');leerContactos(event.dataTransfer.files[0])">
+        <input type="file" accept=".xlsx,.xlsm,.csv" onchange="leerContactos(this.files[0])">
+        ${ICO.subir.replace('<svg','<svg width="30" height="30"')}<b>Elegir archivo</b><span class="muted">o arrástralo aquí · .xlsx o .csv</span></label>
+      <p class="muted nota" style="margin:0">Se leen el correo, el teléfono, el contacto de emergencia y el nº de empleado. El DNI y lo demás no se guardan.</p>
+    </div>
+    <div class="dlg-pie"><button class="btn" onclick="cerrarContactos()">Cancelar</button></div></div></div>`;
+}
+function cerrarContactos(){ CON = null; vaciarCapa(); }
+async function leerContactos(f){
+  if(!f) return;
+  const st = $('#capa .soltar b'); if(st) st.textContent = 'Leyendo el archivo…';
+  try {
+    const buf = await f.arrayBuffer(), b = new Uint8Array(buf);
+    if(b[0]===0xD0 && b[1]===0xCF) return toast('Ese Excel es del formato antiguo (.xls). Guárdalo como .xlsx y vuelve a subirlo');
+    prepararContactos((b[0]===0x50 && b[1]===0x4B) ? await leerXlsx(buf) : [{ nombre:f.name, filas:leerCSV(textoDe(b)) }], f.name);
+  } catch(e){ console.error(e); toast('No se ha podido leer el archivo. Prueba a guardarlo como .xlsx o .csv'); }
+  finally { const b = $('#capa .soltar b'); if(b) b.textContent = 'Elegir archivo'; }
+}
+function emparejarCon(p){
+  const celdas = p.num ? [p.num] : [], fs = [t=>t.depto===p.depto && t.negocio===p.negocio, t=>t.depto===p.depto, null].filter(x=>!x || p.depto);
+  const rs = fs.map(x=>emparejar(p.nombre, celdas, x));
+  return rs.find(r=>r.id && r.como!=='posible') || rs.find(r=>r.id) || { id:'', como:'nada' };
+}
+function prepararContactos(hojas, archivo){
+  const hs = contactosDe(hojas);
+  if(!hs.length) return toast('No encuentro una columna de nombres y otra de correos en este archivo');
+  const pre = hs.filter(h=>/\b(FIJOS?|FD)\b/.test(normNombre(h.nombre)));
+  CON = { archivo, emerg:true, hojas: hs.map(h=>({ nombre:h.nombre, on: !pre.length || pre.includes(h), filas: h.filas.map(p=>({ ...p, ...emparejarCon(p) })) })) };
+  pintarContactos(true);
+}
+const numLibreCon = (n, id) => !!n && !S.trabajadores.some(t=>t.id!==id && numsDe(t).includes(n));
+/* a quien no se encuentra: alguien de la app con los mismos dos apellidos que nadie más use en el archivo. Solo se sugiere (puede ser un hermano) */
+function sugCon(f){
+  const ap = normNombre(f.nombre.split(',')[0]); if(f.id || !f.nombre.includes(',') || ap.split(' ').length<2) return null;
+  const ya = new Set(filasCon().map(x=>x.id)), c = S.trabajadores.filter(t=>!ya.has(t.id) && (normNombre(t.nombre) + ' ').startsWith(ap + ' '));
+  return unaPersona(c) ? c[0] : null;
+}
+const filasCon = () => CON.hojas.filter(h=>h.on).flatMap(h=>h.filas);
+/* qué cambia en su ficha: [campo, valor nuevo, valor que tenía]; lo que el archivo trae vacío nunca borra nada */
+function cambiosCon(f){
+  const t = S.trabajadores.find(x=>x.id===f.id); if(!t) return [];
+  const cs = [['correo', f.correo], ['tel', f.tel]]; if(CON.emerg) cs.push(['emerg', f.emerg]);
+  if(f.num && !String(t.num||'').trim() && numLibreCon(f.num, t.id)) cs.push(['num', f.num]);
+  return cs.filter(([k, v])=>v && v!==String(t[k]||'').trim()).map(([k, v])=>[k, v, String(t[k]||'').trim()]);
+}
+function pintarContactos(primera){
+  const d0 = $('#capa .dlg'), sc = d0 ? d0.scrollTop : 0, fs = filasCon();
+  const usados = {}; fs.forEach(f=>{ if(f.id && f.id!=='nuevo') usados[f.id] = (usados[f.id]||0) + 1; });
+  const repes = Object.values(usados).some(n=>n>1), sin = fs.filter(f=>!f.id), nuevos = fs.filter(f=>f.id==='nuevo').length;
+  const cambian = fs.filter(f=>f.id && f.id!=='nuevo' && cambiosCon(f).length).length, iguales = fs.filter(f=>f.id && f.id!=='nuevo').length - cambian, duda = fs.filter(f=>f.id && f.como==='posible').length;
+  const opciones = S.trabajadores.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(t=>`<option value="${t.id}">${esc(t.nombre)}${t.depto ? ` (${esc(orgCorto(t))})` : ''}</option>`).join('');
+  const orden = f => !f.id ? 0 : f.id!=='nuevo' && f.como==='posible' ? 1 : 2;
+  CON.vista = fs.slice().sort((a,b)=>orden(a)-orden(b));
+  const filasHTML = CON.vista.map((f, i)=>{ const [cls, txt] = f.id==='nuevo' ? ESTADOS.nuevo : !f.id ? ['no', 'No está en la app'] : ESTADOS[f.como], cs = cambiosCon(f), sg = sugCon(f), ca = k => cs.find(c=>c[0]===k);
+    const dato = (k, v, et) => v ? `<span>${et ? `<small class="muted">${et}</small> ` : ''}${esc(v)}${ca(k)?.[2] ? ` <em class="est duda">antes ${esc(ca(k)[2])}</em>` : ''}</span>` : '';
+    return `<div class="imp-fila baj con ${f.id?'':'ign'}"><span class="nf">${esc(f.nombre)}<span class="sub" style="display:block;font-weight:500">${esc(f.hoja)}</span>${sg ? `<button type="button" class="enlace con-sug" onclick="CON.vista[${i}].id='${sg.id}';CON.vista[${i}].como='manual';pintarContactos()">¿Es ${esc(sg.nombre)}? Sí</button>` : ''}</span>
+      <span class="bf">${dato('correo', f.correo) || `<span class="est no">${f.malo ? `Correo no válido: ${esc(f.malo)}` : 'Sin correo'}</span>`}${f.otros.length ? `<span><small class="muted">También trae ${esc(f.otros.join(', '))}: se guarda el primero</small></span>` : ''}${dato('tel', f.tel, 'Tel.')}${CON.emerg ? dato('emerg', f.emerg, 'Emergencia') : ''}${ca('num') ? `<span><small class="muted">Nº de empleado</small> ${esc(f.num)} <em class="est nuevo">no lo tenía</em></span>` : ''}</span>
+      <select aria-label="Trabajador para ${esc(f.nombre)}" onchange="CON.vista[${i}].id=this.value;CON.vista[${i}].como='manual';pintarContactos()"><option value="">No guardar</option><option value="nuevo">Añadir como trabajador nuevo</option>${opciones}</select>
+      <span class="est ${f.id && usados[f.id]>1 ? 'no' : cls}">${f.id && usados[f.id]>1 ? 'Repetido: elige otro' : f.id && f.id!=='nuevo' && !cs.length ? 'Ya lo tenía todo' : txt}</span></div>`; }).join('');
+  const total = cambian + nuevos;
+  $('#capa').innerHTML = `<div class="fondo${primera?'':' quieto'}" onclick="if(event.target===this)cerrarContactos()"><div class="dlg ancho" role="dialog" aria-modal="true" aria-labelledby="cTit">
+    <div class="dlg-cab"><h2 id="cTit">Revisa los correos y teléfonos</h2><button class="cerrar" onclick="cerrarContactos()" aria-label="Cerrar">×</button></div>
+    <div class="dlg-cuerpo">
+      <p class="muted" style="margin:0;font-size:14px">${esc(CON.archivo)}</p>
+      <div class="con-hojas"><b>Hojas que se usan</b>${CON.hojas.map((h, i)=>`<label class="check"><input type="checkbox" ${h.on?'checked':''} onchange="CON.hojas[${i}].on=this.checked;pintarContactos()"> ${esc(h.nombre)} <small class="muted">(${h.filas.length})</small></label>`).join('')}</div>
+      <label class="check"><input type="checkbox" ${CON.emerg?'checked':''} onchange="CON.emerg=this.checked;pintarContactos()"> Guardar también el contacto de emergencia</label>
+      <div class="imp-res">${cambian?`<span class="est ok">${cambian} con datos nuevos</span>`:''}${iguales?`<span>${iguales} ya lo tenía${iguales===1?'':'n'}</span>`:''}${duda?`<span class="est duda">${duda} por revisar</span>`:''}${nuevos?`<span class="est nuevo">${nuevos} se añade${nuevos===1?'':'n'}</span>`:''}${sin.length?`<span class="est no">${sin.length} no está${sin.length===1?'':'n'} en la app</span>`:''}</div>
+      ${sin.length ? (()=>{ const con = sin.filter(sugCon).length, m = sin.length - con; return `<div class="aviso-suave con-sin"><span>${sin.length===1?'A una persona del archivo no la encuentro':`A ${sin.length} personas del archivo no las encuentro`} en la app: no se ${sin.length===1?'guarda':'guardan'}, por si ya no trabaja${sin.length===1?'':'n'} aquí.${con ? ` Para ${con} te propongo quién puede ser: dile que sí en su fila.` : ''}</span>${m ? `<button type="button" class="btn" onclick="filasCon().filter(f=>!f.id && !sugCon(f)).forEach(f=>{ f.id='nuevo'; f.como='manual'; });pintarContactos()">Añadir ${con ? (m===1?'a la otra':`a las otras ${m}`) : (m===1?'a esa persona':`a las ${m}`)}</button>` : ''}</div>`; })() : ''}
+      ${repes ? '<p class="aviso" style="margin:0">Hay trabajadores elegidos en dos filas. Cada fila tiene que ir a una persona distinta.</p>' : ''}
+      <div class="imp-filas"><div class="imp-fila baj con tit"><span>En el archivo</span><span>Datos</span><span>Trabajador</span><span></span></div>${filasHTML}</div>
+    </div>
+    <div class="dlg-pie"><button class="btn" onclick="abrirContactos()">Otro archivo</button><button class="btn primario" ${total && !repes?'':'disabled'} onclick="guardarContactos()">${total ? `Guardar los datos de ${total}` : 'No hay nada nuevo'}</button></div></div></div>`;
+  document.querySelectorAll('#capa .imp-fila.con select').forEach((x, i)=>{ x.value = CON.vista[i].id; });
+  const d = $('#capa .dlg'); if(d && !primera) d.scrollTop = sc;
+}
+function guardarContactos(){
+  let n = 0, nu = 0;
+  filasCon().filter(f=>f.id).forEach(f=>{
+    if(f.id==='nuevo'){ const t = nuevoTrabajador({ id:uid(), nombre:f.nombre, ...(f.nombre.includes(',') ? separarNombre(f.nombre) : {}), num: numLibreCon(f.num) ? f.num : '',
+        correo:f.correo, tel:f.tel, emerg: CON.emerg ? f.emerg : '', negocio:f.negocio, depto:f.depto, contrato: /\bFD\b/.test(normNombre(f.hoja)) ? 'discontinuo' : 'completo' });
+      t.nombre = nombreCompleto(t); S.trabajadores.push(t); nu++; return; }
+    const t = S.trabajadores.find(x=>x.id===f.id); if(!t) return;
+    if(f.como==='posible' || f.como==='manual') S.alias[normNombre(f.nombre)] = t.id;
+    const cs = cambiosCon(f); if(!cs.length) return;
+    cs.forEach(([k, v])=>{ t[k] = v; }); copiarAVinculados(t); n++;
+  });
+  CON = null; guardar(); vaciarCapa(); pintar();
+  toast([n ? `Datos guardados en ${n} ficha${n===1?'':'s'}` : '', nu ? `${nu} trabajador${nu===1?'':'es'} añadido${nu===1?'':'s'}: revisa su contrato` : ''].filter(Boolean).join(' · ') || 'No había nada nuevo');
 }
 
 /* ---------- separar nombre y apellidos de todos los que vienen juntos ---------- */

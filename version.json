@@ -1,5 +1,5 @@
 {
-  "version": "10.99.0",
-  "fecha": "2026-12-16",
-  "novedades": "Al importar, la app pregunta qué es cada letra del archivo."
+  "version": "10.100.0",
+  "fecha": "2026-12-22",
+  "novedades": "Correos y teléfonos de la plantilla desde el Excel."
 }
