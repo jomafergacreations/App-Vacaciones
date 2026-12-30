@@ -1,5 +1,5 @@
 {
-  "version": "10.105.0",
+  "version": "10.106.0",
   "fecha": "2026-12-30",
-  "novedades": "Ajustes de jornada en días completos, con las horas de exceso de cada trabajador."
+  "novedades": "Excel de AJ y excesos con fórmulas: cambias las horas al día y se recalcula todo."
 }
