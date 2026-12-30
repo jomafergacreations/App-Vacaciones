@@ -57,6 +57,7 @@ PASOS = [
     "ir('inicio')", "abrirBusca()", "(()=>{ const i=document.querySelector('#buscaIn'); i.value='bruno'; i.dispatchEvent(new Event('input')); if(!document.querySelector('.bu-f .bu-ac')) throw new Error('Buscador: no encuentra a una persona'); elegirBusca(0); })()", "if(UI.vacTrab!=='p1' || document.querySelector('#busca')) throw new Error('Buscador: no abre a la persona')", "abrirBusca()", "(()=>{ const i=document.querySelector('#buscaIn'); i.value='ajustes de jor'; i.dispatchEvent(new Event('input')); elegirBusca(0); })()", "if(UI.vista!=='jornada' || UI.jorTab!=='aj') throw new Error('Buscador: no abre la pantalla')", "volverHub('jornada')", "irSub('jornada','control')", "limpiarFiltros(['filtroJ','fProd','fDep'],true)", "limpiarFiltros(['filtroJ','fProd','fDep'])", "document.querySelector('.menu-b').open=true", "menuMas(true)", "menuMas(false)",
     "(()=>{ const t=S.trabajadores[0], h=hoyIso(), d=sumaDias(h,3), y=d.slice(0,4), a=t.rot[y]; const n=diasDelAnio(Number(y)).map(x=>x===d?'H':''); t.rot[y]=n.join(','); const r=proximasAusencias([t],21); if(a===undefined) delete t.rot[y]; else t.rot[y]=a; if(!r.some(p=>p.desde===d && p.n===3)) throw new Error('Inicio: no salen las próximas ausencias'); })()",
     "abrirFicha('p1')", "UI.edit.nom='OTRO';window._cf=window.confirm;window.confirm=()=>false;salirFicha()", "if(!document.querySelector('#capa .dlg')) throw new Error('Ficha: se cierra con cambios sin guardar')", "window.confirm=window._cf;UI.editIni=null;cerrarFicha()",
+    "(()=>{ const a=partirAJ(5.5,8), b=partirAJ(3,8), c=partirAJ(2.99999,7.5); if(a.ent!==5 || a.resto!==4 || b.ent!==3 || b.resto!==0 || c.ent!==3 || c.resto!==0 || hMin(3.5)!=='3 h 30 min' || hMin(0.75)!=='45 min') throw new Error('AJ: mal partidos en días y horas de exceso'); S.trabajadores.forEach(t=>{ const x=ajustesDe(t,S.anio); if(x && !x.inc && !x.sinRot && x.sobra>0 && Math.abs(x.ent*x.hd+x.resto-x.sobra)>0.02) throw new Error('AJ: días y horas de exceso no suman lo que le sobra a '+t.id); }); })()", "ir('jornada','aj')", "if(!/Horas de exceso/.test(document.querySelector('.aj-sec').textContent) || !document.querySelector('.aj-h')) throw new Error('AJ: no salen las horas de exceso')",
     "abrirCupos()", "cupAnio(1)", "cupAnio(-1)", "cupAmbito&&cupAmbito('Grupo 1')", "vaciarCapa()",
     "abrirPuntos()", "vaciarCapa()", "abrirDispo('p2')", "DISPO.solo=true;pintarDispo()", "DISPO.solo=false;pintarDispo()", "DISPO.amb='grp';pintarDispo()", "vaciarCapa()",
     "abrirDesprogs('p1')", "vaciarCapa()", "abrirCopias()", "vaciarCapa()", "abrirRotaciones()", "vaciarCapa()",
@@ -113,7 +114,7 @@ def main():
     with sync_playwright() as p:
         chrome = '/usr/bin/google-chrome'
         b = p.chromium.launch(executable_path=chrome) if os.path.exists(chrome) else p.chromium.launch()
-        for ancho in (1536, 390):
+        for ancho in (1366, 1920):   # solo ordenador (el usuario no la usa en el teléfono)
             pg = b.new_page(viewport={'width': ancho, 'height': 900})
             errores = []
             pg.on('pageerror', lambda e: errores.append(str(e)))

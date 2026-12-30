@@ -967,7 +967,7 @@ main.cal-fija{padding-bottom:0!important;min-height:0!important}
 .aj-p{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap} .aj-p.ok{background:var(--ok-suave);color:var(--ok)} .aj-p.aviso{background:var(--aviso-suave);color:var(--aviso)} .aj-p.mal{background:var(--mal-suave);color:var(--mal)}
 .aj-sin{margin:10px 0 0;font-size:13px} .aj-sub{margin:16px 0 4px;font-size:14px} .aj-casos tbody tr{cursor:default} .aj-casos tr.aj-g1 td,.aj-casos tr.aj-g1 th{border-top:2px solid var(--border-strong)} .aj-quien{white-space:normal!important} .aj-av{color:var(--aviso);font-weight:700;cursor:help}
 @media (max-width:640px){ .aj-tab .m-oc{display:none} .aj-tab th,.aj-tab td{white-space:normal} }
-.aj-linea{margin:8px 0 4px;font-size:14px} .aj-det{margin:0;font-size:12.5px;color:var(--gris)}
+.aj-linea{margin:8px 0 4px;font-size:14px} .aj-h{display:inline-block;white-space:nowrap;font-weight:650;font-variant-numeric:tabular-nums;padding:2px 9px;border-radius:999px;background:var(--aviso-suave);color:var(--aviso)} .aj-h.mal{background:var(--mal-suave);color:var(--mal)} .aj-tab:not(.aj-casos) tbody th{white-space:normal;max-width:230px} .aj-exc{margin:6px 0 4px;font-size:14px} .aj-det{margin:0;font-size:12.5px;color:var(--gris)}
 .vprog{border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px;margin-bottom:14px;background:var(--surface)}
 .vprog-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px} .vprog-cab b{font-size:14.5px}
 .vprog-est{font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px}
@@ -1812,7 +1812,7 @@ body.sin-base .busca-b,body.sin-base .mas-b{display:none}
 @media (max-width:640px){
   .portada{padding:10px 12px} .portada p{flex:1 1 100%} .hero-base{height:72px} .hero-base.grande{height:110px}
   .hub{gap:8px} .hub-c{padding:13px 14px} .sub-cab{gap:6px} .sub-otros{width:100%} .sub-otro{flex:1 0 auto}
-  .barra-herr .buscar,.barra-herr .vfiltros>.buscar{flex:1 1 150px;order:-1} .barra-herr .filtros-bar{flex:1 1 100%} .aj-tab tbody th{min-width:140px}
+  .barra-herr .buscar,.barra-herr .vfiltros>.buscar{flex:1 1 150px;order:-1} .barra-herr .filtros-bar{flex:1 1 100%} .aj-tab tbody th{min-width:0} .aj-tab{width:100%} .aj-tab thead th{white-space:normal!important;line-height:1.25} .aj-tab :is(th,td){padding-left:6px;padding-right:6px}
   .busca-f{padding:0} .busca{max-height:100dvh;height:100dvh;border-radius:0;border:0} .busca-p{display:none} .bu-f.on .bu-ac{display:none} .menu-l{left:0;right:auto}
 }
 @media print{ .busca-b,.mas-b{display:none!important} }
@@ -2141,7 +2141,7 @@ html.oscuro .btn.primario{background:linear-gradient(135deg,#3F63DB,#6247C9)}
    Control Planning 10 — rehecha desde cero
    Datos en localStorage, con una clave nueva.
    ========================================================= */
-const APP_VERSION = '10.104.0';
+const APP_VERSION = '10.105.0';
 /* ---------- bases (aeropuertos): cada una con sus propios datos (10.90, petición del usuario) ----------
    El registro está en 'control-planning-v10-bases' ({lista:[{id, codigo, nombre, creada}], activa}).
    AGP sigue con la clave de siempre; las demás guardan en 'control-planning-v10-b-<id>'.
@@ -2161,13 +2161,10 @@ const CLAVE = claveBase(BASE);
 /* nombre de los archivos de copia: los de AGP como siempre; los de otra base llevan su código */
 const PREF_ARCH = BASE.id==='agp' ? 'control-planning' : 'control-planning-' + BASE.codigo;
 const NOVEDADES = {
-  '10.104.0': [
-    { titulo: 'Buscador general', donde: 'Ctrl + K, o «Buscar» en el menú', texto: 'Escribe un nombre y abre sus vacaciones, su ficha o su jornada. También lleva a cualquier pantalla.' },
-    { titulo: 'Próximas ausencias', donde: 'Inicio', texto: 'Quién empieza vacaciones o inactividad en los próximos 21 días.' },
-    { titulo: 'Pestañas fijas y menos cabecera', donde: 'Todos los módulos', texto: 'Los apartados salen siempre en el mismo orden, los filtros ocupan una línea y las tablas empiezan más arriba.' },
-    { titulo: 'Textos más cortos', donde: 'Toda la app', texto: 'Las explicaciones largas están plegadas en «Cómo se calcula» y «Qué se sube».' },
-    { titulo: 'Importar con menos pasos', donde: 'Rotación, turnos y plantilla', texto: 'El producto y el departamento salen ya marcados con los que estés mirando. Compruébalos antes de elegir el archivo.' },
-    { titulo: 'La ficha avisa antes de cerrarse', donde: 'Personal', texto: 'Si hay cambios sin guardar, pregunta antes de salir, también con Esc o al pulsar fuera.' },
+  '10.105.0': [
+    { titulo: 'Horas de exceso de cada uno', donde: 'Jornada › Ajustes', texto: 'Los AJ van en días completos y lo que no llega a un día suyo sale aparte, en «Horas de exceso»: por ejemplo, 5 días y 4 h. También en el calendario de cada trabajador y en el Excel de ajustes.' },
+    { titulo: 'Filas que no son personas', donde: 'Importar rotación', texto: '«Cupo cerrado» y «Leyenda de cupos» ya no salen en la lista de trabajadores del archivo.' },
+    { titulo: 'Los avisos cuentan días completos', donde: 'Inicio y Ajustes', texto: 'Si le tocan 5 días y 4 h, con 5 AJ puestos ya está bien. Con 6 avisa de que hay uno de más.' },
   ],
   '10.93.0': [
     { titulo:'Rotaciones con los meses arriba', donde:'Importar rotación y vacaciones',
@@ -3018,6 +3015,10 @@ function anioCiclo(t, y=S.anio){
     if((c==='T' || c==='AJ') && h>0){ dias++; horas += h; } });   /* los festivos no son días de trabajo (10.78.2) */
   return { dias, horas, conRot, media: mediaCiclo(t.ciclo) };
 }
+/* AJ (10.105, regla del usuario): se dan días completos; lo que no llega a un día suyo queda como horas de exceso */
+function partirAJ(tocan, hd){ let ent = Math.floor(tocan + 1e-9), resto = Math.max(0, (tocan - ent) * hd); if(resto*60 < 0.5) resto = 0; if((hd - resto)*60 < 0.5){ ent++; resto = 0; } return { ent, resto }; }
+/* horas exactas, al minuto: 4 h · 3 h 30 min · 45 min */
+function hMin(h){ const m = Math.round(Math.abs(h)*60), a = Math.floor(m/60), b = m%60; return a ? `${nh(a)} h${b ? ` ${b} min` : ''}` : b ? `${b} min` : '0 h'; }
 function ajustesDe(t, y=S.anio){
   if(t.contrato!=='completo') return null;
   const sem = semanaEf(t), comp = computoDe(t, y);
@@ -3032,9 +3033,9 @@ function ajustesDe(t, y=S.anio){
   if(!hd) return { inc:true };
   /* las vacaciones que le tocan y aún no están puestas también se quitan (irán en días de trabajo) */
   const vacPend = Math.max(0, vacDe(t) - (vacEnRot(t, y) || 0)); dias -= vacPend; horas -= vacPend * hd;
-  const sobra = horas - comp, tocan = Math.max(0, sobra / hd), ent = Math.floor(tocan + 1e-9);
-  const dif = aj - tocan, est = dif <= -1 ? 'falta' : dif >= 1 ? 'pasa' : 'ok';
-  return { hd, dias, horas, comp, sobra, tocan, ent, resto: (tocan - ent) * hd, aj, dif, est, sinDato, vacPend, propia: !!t.ciclo };
+  const sobra = horas - comp, tocan = Math.max(0, sobra / hd), { ent, resto } = partirAJ(tocan, hd);
+  const dif = aj - ent, est = dif < 0 ? 'falta' : dif > 0 ? 'pasa' : 'ok';
+  return { hd, dias, horas, comp, sobra, tocan, ent, resto, aj, dif, est, sinDato, vacPend, propia: !!t.ciclo };
 }
 /* AJ por grupo y por días de vacaciones (desde la 10.63): cada grupo tiene su rotación, así que a todos los del grupo
    con los mismos días de vacaciones (24, 26, 30…) y las mismas horas al día les corresponden los mismos AJ.
@@ -3049,13 +3050,18 @@ function casosAJ(ts, y=S.anio){
     const hBase = t.ciclo ? r.reduce((a, c, i)=>a + (esBase(c, i) ? horasCiclo(t, ds[i]) : 0), 0) : base * sem / 5;
     const hd = hBase / base, g = (t.grupo || 'Sin grupo') + (t.ciclo ? ' · rotación propia' : '');
     const k = t.ciclo ? `propia|${t.id}|${v}` : `${g}|${v}|${hd}|${base}|${comp}`;
-    if(!m.has(k)){ const dias = base - v, horas = dias * hd, tocan = Math.max(0, (horas - comp) / hd), ent = Math.floor(tocan + 1e-9);
-      m.set(k, { g, v, hd, base, comp, dias, horas, tocan, ent, resto:(tocan - ent) * hd, propia: !!t.ciclo, ts:[] }); }
+    if(!m.has(k)){ const dias = base - v, horas = dias * hd, tocan = Math.max(0, (horas - comp) / hd), { ent, resto } = partirAJ(tocan, hd);
+      m.set(k, { g, v, hd, base, comp, dias, horas, tocan, ent, resto, propia: !!t.ciclo, ts:[] }); }
     m.get(k).ts.push(t);
   });
   return [...m.values()].sort((a,b)=>a.g.localeCompare(b.g, 'es', {numeric:true}) || a.v - b.v || a.hd - b.hd || a.base - b.base);
 }
-const ajTxt = a => (a.dias!=null && a.hd && a.dias*a.hd < a.comp - 0.05) ? `no llega: le faltan ${nh(Math.round((a.comp - a.dias*a.hd)*10)/10)} h` : `${a.ent} día${a.ent===1?'':'s'}${a.resto >= 0.05 ? ` y ${nh(Math.round(a.resto*10)/10)} h` : ''}`;
+const ajCorto = a => a.dias!=null && a.hd ? Math.max(0, a.comp - a.dias*a.hd) : 0;   /* horas que le faltan para su jornada sin poner ningún AJ */
+const ajDias = n => `${n} día${n===1?'':'s'}`;
+/* celda «Horas de exceso»: lo que no llega a un día, o lo que le falta para su jornada */
+const ajExc = a => ajCorto(a) > 0.05 ? `<span class="aj-h mal">Le faltan ${hMin(ajCorto(a))}</span>` : a.resto ? `<span class="aj-h">${hMin(a.resto)}</span>` : '<span class="muted">0 h</span>';
+/* mitad y mitad entre trabajador y empresa; si son impares, a uno le toca un día más */
+const ajMitad = n => n%2 ? `${(n-1)/2} o ${(n+1)/2}` : `${n/2}`;
 /* cómputo: la jornada anual descontando las bajas con una regla de tres
    (si en x días tiene que hacer A horas, en x − bajas tiene que hacer A × (x − bajas) / x) */
 function computoDe(t, y=S.anio){
@@ -4709,14 +4715,14 @@ async function descargarAJ(){
     ancho(`Ajustes de jornada de ${y} · ${org}`, 1, 28);
     ancho(`Tiempos completos · ${ps0.length} persona${ps0.length===1?'':'s'}`, 2, 18);
     r({}, 12);
-    const tit = ['Grupo','Quiénes','Días de vacaciones','Horas al día','Días de la rotación','Días de trabajo efectivo','Horas que salen','Jornada','Horas de más','Días de AJ','En días y horas'];
+    const tit = ['Grupo','Quiénes','Días de vacaciones','Horas al día','Días de la rotación','Días de trabajo efectivo','Horas que salen','Jornada','Horas de más','Días de AJ','Horas de exceso'];
     r(Object.fromEntries(tit.map((v,i)=>[i, { v, s:18 }])), 34);
     gs.forEach(g=>{
       const ps = ps0.filter(x=>gOf(x)===g).sort((a,b)=>a.t.nombre.localeCompare(b.t.nombre, 'es'));
       const ini = filas.length + 1;
       ps.forEach(({t, c}, k)=>{ const no = c.dias*c.hd < c.comp - 0.05;
         r({0:{ v: k===0 ? g : '', s:24 }, 1:{ v:nombreCorto(t), s:23 }, 2:{ v:c.v, s:20 }, 3:{ v:n1(c.hd), s:20 }, 4:{ v:c.base, s:20 }, 5:{ v:c.dias, s:20 }, 6:{ v:n1(c.dias*c.hd), s:20 }, 7:{ v:n1(c.comp), s:20 },
-          8:{ v: no ? 0 : n1(c.dias*c.hd - c.comp), s:20 }, 9:{ v:n1(c.tocan), s:21 }, 10:{ v:ajTxt(c), s:20 }}, 20); });
+          8:{ v: no ? 0 : n1(c.dias*c.hd - c.comp), s:20 }, 9:{ v:c.ent, s:21 }, 10:{ v: no ? `Le faltan ${hMin(ajCorto(c))}` : c.resto ? hMin(c.resto) : '0 h', s:20 }}, 20); });
       if(ps.length > 1) uniones.push(`A${ini}:A${filas.length}`);
     });
     const anchos = [14, 34, 12, 11, 12, 13, 12, 11, 12, 12, 22];
@@ -4743,25 +4749,25 @@ function ajustesHTML(ts, y){
   const lista = v => v.slice(0, 6).map(t=>esc(t.nombre)).join(', ') + (v.length>6 ? ` y ${v.length-6} más` : '');
   const filas = con.map(({t, a})=>{
     const [cl] = est[a.est];
-    const pill = a.est==='ok' ? `<span class="aj-p ok">Puestos</span>` : `<span class="aj-p ${cl}">${a.est==='falta' ? `Faltan ${nh(Math.round(-a.dif*10)/10)}` : `${nh(Math.round(a.dif*10)/10)} de más`}</span>`;
+    const pill = a.est==='ok' ? `<span class="aj-p ok">Puestos</span>` : `<span class="aj-p ${cl}">${a.est==='falta' ? `Faltan ${-a.dif}` : `${a.dif} de más`}</span>`;
     return `<tr onclick="irTrab('${t.id}')" title="Abrir su calendario para poner los AJ">
-      <th>${esc(t.nombre)}${t.reducido?' <span class="chip reducida">Reducida</span>':''}${a.propia?'<div class="sub">Rotación propia: horas de su ciclo</div>':''}${a.vacPend?`<div class="sub">≈ le faltan ${a.vacPend} días de vacaciones por poner: ya están descontados</div>`:''}${a.sinDato?`<div class="sub">${a.sinDato} días sin dato en la rotación</div>`:''}</th>
+      <th>${esc(t.nombre)}${t.reducido?' <span class="chip reducida">Reducida</span>':''}${a.propia?'<div class="sub">Rotación propia: horas de su ciclo</div>':''}${a.vacPend?`<div class="sub">≈ faltan ${a.vacPend} H por poner, ya descontadas</div>`:''}${a.sinDato?`<div class="sub">${a.sinDato} días sin dato en la rotación</div>`:''}</th>
       <td class="num m-oc">${a.propia?'≈ ':''}${nh(Math.round(a.hd*100)/100)} h</td><td class="num m-oc">${a.vacPend?'≈ ':''}${a.dias}</td><td class="num m-oc">${nh(Math.round(a.horas))} h</td><td class="num m-oc">${nh(Math.round(a.comp))} h</td>
-      <td class="num m-oc">${a.sobra>0 ? nh(Math.round(a.sobra*10)/10)+' h' : '—'}</td><td class="num aj-toca"><b>${nh(Math.round(a.tocan*10)/10)}</b><div class="sub">${ajTxt(a)}</div></td><td class="num">${a.aj}</td><td>${pill}</td></tr>`;
+      <td class="num m-oc">${a.sobra>0 ? hMin(a.sobra) : '—'}</td><td class="num aj-toca"><b>${ajDias(a.ent)}</b></td><td class="num">${ajExc(a)}</td><td class="num">${a.aj}</td><td>${pill}</td></tr>`;
   }).join('');
   return `<div class="tarjeta anim aj-sec" style="--i:3"><div class="aj-cab"><h3>Ajustes de jornada de ${y}</h3><span class="muted">Tiempos completos</span><span class="esp" style="flex:1"></span>${casosAJ(ts, y).length ? `<button class="btn" onclick="descargarAJ()" title="Los AJ que corresponden por grupo y por días de vacaciones, en Excel">${ICO.bajar} Descargar en Excel</button>` : ''}</div>
-    ${ayuda('Cómo se calcula', '<p><b>Horas de más</b> = horas al día × días de trabajo efectivo − su jornada. Entre sus horas al día salen los <b>AJ</b> que le tocan.</p><p>No cuentan vacaciones, festivos, descansos ni bajas. Las vacaciones que falten por poner también se descuentan.</p><p>Las horas al día son su jornada semanal entre 5, con la reducción si la tiene.</p>')}
+    ${ayuda('Cómo se calcula', '<p><b>Horas de más</b> = horas al día × días de trabajo efectivo − su jornada. Entre sus horas al día salen los <b>AJ</b> que le tocan, en días completos. Lo que no llega a un día son sus <b>horas de exceso</b>.</p><p>No cuentan vacaciones, festivos, descansos ni bajas. Las vacaciones que falten por poner también se descuentan.</p><p>Las horas al día son su jornada semanal entre 5, con la reducción si la tiene.</p>')}
     ${(()=>{ const cs = casosAJ(ts, y); if(!cs.length) return '';
       const varios = g => new Set(cs.filter(c=>c.g===g).map(c=>c.base)).size > 1;
       let ult = '';
       const fs = cs.map(c=>{ const nuevo = c.g!==ult; ult = c.g;
-        return `<tr${nuevo?' class="aj-g1"':''}><th>${nuevo ? esc(c.g) : ''}</th><td class="num"><b>${c.v}</b> días de vacaciones</td><td class="num m-oc">${nh(Math.round(c.hd*100)/100)} h${c.hd!==8?' <span class="chip reducida">Reducida</span>':''}</td>
-          <td class="num m-oc">${c.base}${varios(c.g)?' <span class="aj-av" title="En este grupo no todos tienen los mismos días de trabajo en su rotación">≠</span>':''} − ${c.v} = ${c.dias}</td><td class="num aj-toca"><b>${nh(Math.round(c.tocan*10)/10)}</b><div class="sub">${ajTxt(c)}</div></td>
+        return `<tr${nuevo?' class="aj-g1"':''}><th>${nuevo ? esc(c.g) : ''}</th><td class="num"><b>${c.v}</b><span class="m-oc"> días</span></td><td class="num m-oc">${nh(Math.round(c.hd*100)/100)} h${c.hd!==8?' <span class="chip reducida">Reducida</span>':''}</td>
+          <td class="num m-oc">${c.base}${varios(c.g)?' <span class="aj-av" title="En este grupo no todos tienen los mismos días de trabajo en su rotación">≠</span>':''} − ${c.v} = ${c.dias}</td><td class="num aj-toca"><b>${ajDias(c.ent)}</b></td><td class="num">${ajExc(c)}</td>
           <td class="aj-quien" title="${esc(c.ts.map(t=>t.nombre).join('\n'))}">${c.ts.length} persona${c.ts.length===1?'':'s'}<div class="sub">${esc(c.ts.slice(0,3).map(t=>t.nombre.split(',')[0]).join(' · '))}${c.ts.length>3?' …':''}</div></td></tr>`; }).join('');
       return `<h4 class="aj-sub">Por grupo y días de vacaciones</h4><p class="muted aj-como">Mismo grupo y mismas vacaciones, mismos AJ. Sin contar bajas.</p>
-        <div class="aj-scroll"><table class="plantilla aj-tab aj-casos"><thead><tr><th>Grupo</th><th class="num">Vacaciones</th><th class="num m-oc">Horas al día</th><th class="num m-oc">Días de trabajo</th><th class="num">AJ que corresponden</th><th>Quiénes</th></tr></thead><tbody>${fs}</tbody></table></div>
+        <div class="aj-scroll"><table class="plantilla aj-tab aj-casos"><thead><tr><th>Grupo</th><th class="num">Vacaciones</th><th class="num m-oc">Horas al día</th><th class="num m-oc">Días de trabajo</th><th class="num">AJ que corresponden</th><th class="num">Horas de exceso</th><th>Quiénes</th></tr></thead><tbody>${fs}</tbody></table></div>
         <h4 class="aj-sub">Cada persona</h4>`; })()}
-    ${con.length ? `<div class="aj-scroll"><table class="plantilla aj-tab"><thead><tr><th>Trabajador</th><th class="num m-oc">Horas al día</th><th class="num m-oc">Días de trabajo</th><th class="num m-oc">Horas que salen</th><th class="num m-oc">Su jornada</th><th class="num m-oc">De más</th><th class="num">AJ que le tocan</th><th class="num">AJ puestos</th><th></th></tr></thead><tbody>${filas}</tbody></table></div>` : ''}
+    ${con.length ? `<div class="aj-scroll"><table class="plantilla aj-tab"><thead><tr><th>Trabajador</th><th class="num m-oc">Horas al día</th><th class="num m-oc">Días de trabajo</th><th class="num m-oc">Horas que salen</th><th class="num m-oc">Su jornada</th><th class="num m-oc">De más</th><th class="num">AJ que le tocan</th><th class="num">Horas de exceso</th><th class="num">AJ puestos</th><th></th></tr></thead><tbody>${filas}</tbody></table></div>` : ''}
     ${sinR.length ? `<p class="muted aj-sin"><b>${sinR.length} sin rotación de ${y}</b>, así que no se pueden calcular (hacen falta sus días de trabajo): ${lista(sinR)}.</p>` : ''}
     ${sinJ.length ? `<p class="muted aj-sin"><b>${sinJ.length} sin jornada en la ficha</b>: ${lista(sinJ)}.</p>` : ''}</div>`;
 }
@@ -6523,14 +6529,16 @@ function vacTrabajador(lista, t, y, filtros='', campo='vacTrab'){
     </div>
     ${vacAntHTML(t, y)}
     ${(()=>{ const a = ajustesDe(t, y); if(!a || a.inc || a.sinRot) return '';
-      return `<div class="vprog aj-trab"><div class="vprog-cab"><b>Ajustes de jornada</b><span class="aj-p ${a.est==='falta'?'aviso':a.est==='pasa'?'mal':'ok'}">${a.est==='falta' ? `Le faltan ${nh(Math.round(-a.dif*10)/10)}` : a.est==='pasa' ? `${nh(Math.round(a.dif*10)/10)} de más` : 'Puestos'}</span></div>
-        <p class="aj-linea">Le tocan <b>${nh(Math.round(a.tocan*10)/10)} días</b> de AJ (${ajTxt(a)}) y tiene <b>${a.aj}</b> puesto${a.aj===1?'':'s'}.</p>
-        ${(()=>{ const r = ajReparto(t, y), m = a.tocan/2, mt = nh(Math.round(m*10)/10), est = n => n > m + 0.5 ? 'mal' : n < m - 0.5 ? 'aviso' : 'ok';
-          return `<div class="aj-mitad"><p><b>${mt}</b> los elige el trabajador y <b>${mt}</b> la empresa.</p>
+      return `<div class="vprog aj-trab"><div class="vprog-cab"><b>Ajustes de jornada</b><span class="aj-p ${a.est==='falta'?'aviso':a.est==='pasa'?'mal':'ok'}">${a.est==='falta' ? `Le falta${a.dif===-1?'':'n'} ${-a.dif}` : a.est==='pasa' ? `${a.dif} de más` : 'Puestos'}</span></div>
+        <p class="aj-linea">${ajCorto(a) > 0.05 ? 'No le tocan AJ' : `Le toca${a.ent===1?'':'n'} <b>${ajDias(a.ent)}</b>`} y tiene <b>${a.aj}</b> puesto${a.aj===1?'':'s'}.</p>
+        <div class="aj-q aj-exc"><span>${ajCorto(a) > 0.05 ? 'Para llegar a su jornada' : 'Horas de exceso'}</span>${ajExc(a)}</div>
+        ${(()=>{ const r = ajReparto(t, y), m = a.ent/2, mt = ajMitad(a.ent), est = n => n > m + 0.5 ? 'mal' : n < m - 0.5 ? 'aviso' : 'ok';
+          if(!a.ent && !a.aj) return '';
+          return `<div class="aj-mitad"><p>${a.ent%2 ? 'La mitad cada uno; el que sobra, a decidir.' : 'La mitad cada uno.'}</p>
             <div class="aj-q"><span class="aj-qi"><i class="c-ajt">AJ</i>Elige el trabajador</span><b class="aj-qn ${est(r.tr.length)}">${r.tr.length} de ${mt}</b></div>
             <div class="aj-q"><span class="aj-qi"><i class="c-aje">AJ</i>Elige la empresa</span><b class="aj-qn ${est(r.em.length)}">${r.em.length} de ${mt}</b></div>
             ${r.sin.length ? `<div class="aj-q"><span class="aj-qi"><i class="c-aj">AJ</i>Sin decir quién lo elige</span><b class="aj-qn aviso">${r.sin.length}</b></div><p class="aj-det">Para decirlo, elige esos días y pulsa una de las dos opciones de AJ.</p>` : ''}</div>`; })()}
-        <p class="aj-det">${a.vacPend ? `Le faltan ${a.vacPend} días de vacaciones por poner y ya se han descontado. ` : ''}${a.dias} días de trabajo × ${nh(Math.round(a.hd*100)/100)} h = ${nh(Math.round(a.horas))} h; su jornada es de ${nh(Math.round(a.comp))} h${a.sobra>0 ? `, le sobran ${nh(Math.round(a.sobra*10)/10)} h` : ''}. Atajos: <kbd>A</kbd> trabajador, <kbd>E</kbd> empresa.</p></div>`; })()}
+        <p class="aj-det">${a.vacPend ? `Le faltan ${a.vacPend} días de vacaciones por poner y ya se han descontado. ` : ''}${a.dias} días de trabajo × ${nh(Math.round(a.hd*100)/100)} h = ${nh(Math.round(a.horas))} h; su jornada es de ${nh(Math.round(a.comp))} h${a.sobra>0 ? `, le sobran ${hMin(a.sobra)}` : ''}. Atajos: <kbd>A</kbd> trabajador, <kbd>E</kbd> empresa.</p></div>`; })()}
     ${ptsTrabHTML(t, y)}
     <div class="vtramos">
       <div><b>Vacaciones asignadas</b>${vacs.length ? vacs.map(p=>`<span class="tramo c-h">${tramoTxt(p)} <em>${p.h} H</em></span>`).join('') : '<span class="muted">Ninguna en la rotación</span>'}</div>
@@ -6748,8 +6756,8 @@ function aplicarDia(cod){
   const h = vacEnRot(t, y), v = vacDe(t), nombre = (OPS_DIA.find(o=>o[0]===cod)?.[1] || DIA_EST[base]?.nombre || cod).toLowerCase();
   toast(cod==='H' ? `${cambiados} día${cambiados===1?'':'s'} de vacaciones · lleva ${h} de ${v}${h>v?` (se pasa en ${h-v})`:''}`
       : cod==='-H' ? `${cambiados} día${cambiados===1?'':'s'} de vacaciones quitado${cambiados===1?'':'s'} · lleva ${h} de ${v}`
-      : base==='AJ' ? (()=>{ const r = ajReparto(t, y), a = ajustesDe(t, y), m = a && !a.inc && !a.sinRot ? a.tocan/2 : null;
-          return `${cambiados} día${cambiados===1?'':'s'}: ${nombre} · trabajador ${r.tr.length}${m!=null?` de ${nh(Math.round(m*10)/10)}`:''}, empresa ${r.em.length}${m!=null?` de ${nh(Math.round(m*10)/10)}`:''}`; })()
+      : base==='AJ' ? (()=>{ const r = ajReparto(t, y), a = ajustesDe(t, y), m = a && !a.inc && !a.sinRot ? ajMitad(a.ent) : null;
+          return `${cambiados} día${cambiados===1?'':'s'}: ${nombre} · trabajador ${r.tr.length}${m!=null?` de ${m}`:''}, empresa ${r.em.length}${m!=null?` de ${m}`:''}`; })()
       : `${cambiados} día${cambiados===1?'':'s'}: ${nombre}`);
 }
 /* ---------- desprogramaciones: mover un día de vacaciones a otra fecha (3 al año por convenio) ---------- */
@@ -7408,7 +7416,7 @@ const PARTICULAS = new Set(['DE','DEL','LA','LAS','LOS','Y','I','DA','DO','DOS',
 const fichasDe = s => normNombre(s).split(' ').filter(x=>x && !PARTICULAS.has(x));
 const CABECERAS = /^(nombre|nombres|apellidos?|trabajador(es)?|emplead[oa]s?|agente|personal|total(es)?|semana|turnos?|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|horas?|departamento|puesto|categor[ií]a)\b/i;
 /* una celda parece un nombre: palabras con letras, sin números */
-const esNombre = v => typeof v==='string' && v.length<=70 && !/\d/.test(v) && !CABECERAS.test(v.trim()) && sinAcentos(v).split(/[\s,]+/).filter(w=>/^[A-Za-zÑñ'.·-]{2,}$/.test(w)).length >= 2;
+const esNombre = v => typeof v==='string' && v.length<=70 && !/\d/.test(v) && !CABECERAS.test(v.trim()) && !/^\s*(leyenda|cupos?)\b/i.test(v) && sinAcentos(v).split(/[\s,]+/).filter(w=>/^[A-Za-zÑñ'.·-]{2,}$/.test(w)).length >= 2;
 /* horas de una celda: 37,5 · 37:30 · 06:00-14:00 · 6-14 / 16-20; los códigos (R, F, X, LIBRE…) cuentan 0 */
 function horasDe(v){
   if(typeof v==='number') return isFinite(v) ? {h:v, num:true} : null;
